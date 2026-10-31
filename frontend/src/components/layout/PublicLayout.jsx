@@ -1,11 +1,10 @@
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { LayoutDashboard, LogIn, Megaphone, Menu, UserPlus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { ThemePicker, ThemeToggle } from '@/components/ThemeControls';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { usePlatformConfig } from '@/lib/hooks';
-import { SUPPORT_EMAIL } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
 
@@ -19,17 +18,11 @@ export const LANDING_SECTIONS = [
 
 function AnnouncementBar() {
   const { data } = usePlatformConfig();
-  const custom = data?.announcementBanner;
+  if (!data?.announcementBanner) return null;
   return (
-    <div className="border-b border-primary/20 bg-primary-soft px-4 py-2 text-center text-xs font-medium text-primary sm:text-sm">
-      {custom || (
-        <>
-          Free for individuals. Track training, nutrition and progress, then bring in a coach only when you want one.{' '}
-          <Link to="/register" className="inline-flex items-center gap-1 underline underline-offset-4 hover:no-underline">
-            Get started <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
-        </>
-      )}
+    <div role="status" className="flex items-center justify-center gap-2 border-b border-primary/20 bg-primary-soft px-4 py-2 text-center text-sm text-primary">
+      <Megaphone className="size-4 shrink-0" aria-hidden />
+      {data.announcementBanner}
     </div>
   );
 }
@@ -43,7 +36,7 @@ function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5">
+      <div className="mx-auto flex h-16 max-w-[76rem] items-center gap-4 px-4">
         <Link to="/" aria-label="FitSphere home" className="shrink-0">
           <Logo />
         </Link>
@@ -61,15 +54,21 @@ function SiteHeader() {
           <ThemeToggle />
           {authed ? (
             <Button asChild>
-              <Link to="/app">Open dashboard</Link>
+              <Link to="/app">
+                <LayoutDashboard /> Open dashboard
+              </Link>
             </Button>
           ) : (
             <>
               <Button asChild variant="ghost" className="hidden sm:inline-flex">
-                <Link to="/login">Log in</Link>
+                <Link to="/login">
+                  <LogIn /> Log in
+                </Link>
               </Button>
               <Button asChild>
-                <Link to="/register">Create account</Link>
+                <Link to="/register">
+                  <UserPlus /> Create account
+                </Link>
               </Button>
             </>
           )}
@@ -81,7 +80,7 @@ function SiteHeader() {
         </div>
       </div>
       {onLanding && open && (
-        <nav id="mobile-sections" className="border-t border-border px-5 py-3 lg:hidden" aria-label="Page sections">
+        <nav id="mobile-sections" className="border-t border-border px-4 py-3 lg:hidden" aria-label="Page sections">
           <div className="grid gap-1">
             {LANDING_SECTIONS.map((s) => (
               <a key={s.id} href={`#${s.id}`} onClick={() => setOpen(false)} className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-elevated hover:text-foreground">
@@ -89,8 +88,8 @@ function SiteHeader() {
               </a>
             ))}
             {!authed && (
-              <Link to="/login" className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-elevated hover:text-foreground sm:hidden">
-                Log in
+              <Link to="/login" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-elevated hover:text-foreground sm:hidden">
+                <LogIn className="size-4" aria-hidden /> Log in
               </Link>
             )}
           </div>
@@ -123,7 +122,7 @@ const FOOTER_COLUMNS = [
     links: [
       { label: 'Privacy Policy', to: '/privacy' },
       { label: 'Terms of Use', to: '/terms' },
-      { label: 'Contact', href: `mailto:${SUPPORT_EMAIL}` },
+      { label: 'Contact', to: '/contact' },
     ],
   },
 ];
@@ -131,7 +130,7 @@ const FOOTER_COLUMNS = [
 function SiteFooter() {
   return (
     <footer className="border-t border-border bg-card/40">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+      <div className="mx-auto grid max-w-[76rem] gap-8 px-4 pb-6 pt-10 md:grid-cols-[1.6fr_repeat(3,1fr)]">
         <div className="max-w-sm">
           <Logo />
           <p className="mt-3 text-sm text-muted-foreground">One account for your own training and every gym, trainer and nutritionist you choose to work with.</p>
@@ -147,15 +146,9 @@ function SiteFooter() {
             <ul className="mt-3 space-y-2">
               {col.links.map((l) => (
                 <li key={l.label}>
-                  {l.href ? (
-                    <a href={l.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-                      {l.label}
-                    </a>
-                  ) : (
-                    <Link to={l.to} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
-                      {l.label}
-                    </Link>
-                  )}
+                  <Link to={l.to} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                    {l.label}
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -163,9 +156,9 @@ function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 py-5 text-xs text-subtle sm:flex-row">
+        <div className="mx-auto flex max-w-[76rem] flex-col items-center justify-between gap-2 p-4 text-xs text-subtle sm:flex-row">
           <p>© {new Date().getFullYear()} FitSphere. All rights reserved.</p>
-          <p>Made in India · Your data stays yours</p>
+          <p>Made in India</p>
         </div>
       </div>
     </footer>

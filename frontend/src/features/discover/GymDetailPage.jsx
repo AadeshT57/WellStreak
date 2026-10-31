@@ -1,6 +1,7 @@
-import { ArrowLeft, Building2, Check, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowLeft, Building2, CalendarDays, Check, CheckCircle2, ClipboardList, Clock, Contact, CreditCard, Dumbbell, ImageIcon, Mail, MapPin, Phone, Send, Ticket, Users, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { CopyEmail } from '@/components/CopyEmail';
 import { ReportButton } from '@/components/ReportButton';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/overlays';
@@ -52,10 +53,10 @@ function RequestDialog({ gym, plans, plan, onOpenChange }) {
           </label>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              <X /> Cancel
             </Button>
             <Button type="submit" loading={request.isPending}>
-              Send request
+              {!request.isPending && <Send />} Send request
             </Button>
           </div>
         </form>
@@ -91,7 +92,7 @@ export default function GymDetailPage() {
                   <div className="pb-1">
                     <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{gym.name}</h1>
                     <p className="flex items-center gap-1 text-sm text-muted-foreground">
-                      <MapPin className="size-3.5" />
+                      <MapPin className="size-3.5 shrink-0" aria-hidden />
                       {gym.address.line1}, {gym.address.city}, {gym.address.state} {gym.address.postalCode}
                     </p>
                   </div>
@@ -104,7 +105,11 @@ export default function GymDetailPage() {
                       </Link>
                     </Button>
                   )}
-                  {canRequest && <Button onClick={() => setRequesting({ plan: null })}>Request membership</Button>}
+                  {canRequest && (
+                    <Button onClick={() => setRequesting({ plan: null })}>
+                      <CreditCard /> Request membership
+                    </Button>
+                  )}
                   {!viewerIsOwner && <ReportButton targetType="gym" targetId={gym._id} />}
                 </div>
               </div>
@@ -120,7 +125,7 @@ export default function GymDetailPage() {
 
                   <Card>
                     <CardHeader>
-                      <CardTitle>Membership plans</CardTitle>
+                      <CardTitle icon={ClipboardList}>Membership plans</CardTitle>
                     </CardHeader>
                     <CardContent>
                       {plans.length ? (
@@ -130,7 +135,8 @@ export default function GymDetailPage() {
                               <div className="flex items-start justify-between gap-2">
                                 <div>
                                   <p className="font-semibold">{p.name}</p>
-                                  <p className="text-xs text-muted-foreground">
+                                  <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                                    <CalendarDays className="size-3.5 shrink-0" aria-hidden />
                                     {titleCase(p.planType)} · {p.durationDays} days
                                   </p>
                                 </div>
@@ -141,7 +147,7 @@ export default function GymDetailPage() {
                                 <ul className="mt-3 space-y-1 text-sm">
                                   {p.benefits.map((b) => (
                                     <li key={b} className="flex items-start gap-2">
-                                      <Check className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                                      <Check className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
                                       {b}
                                     </li>
                                   ))}
@@ -155,7 +161,7 @@ export default function GymDetailPage() {
                               )}
                               {canRequest && (
                                 <Button size="sm" variant="secondary" className="mt-4" onClick={() => setRequesting({ plan: p })}>
-                                  Choose this plan
+                                  <Ticket /> Choose this plan
                                 </Button>
                               )}
                             </div>
@@ -170,7 +176,7 @@ export default function GymDetailPage() {
                   {gym.gallery?.length > 0 && (
                     <Card>
                       <CardHeader>
-                        <CardTitle>Gallery</CardTitle>
+                        <CardTitle icon={ImageIcon}>Gallery</CardTitle>
                       </CardHeader>
                       <CardContent className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                         {gym.gallery.map((img) => (
@@ -185,7 +191,7 @@ export default function GymDetailPage() {
                   {(trainers.length > 0 || nutritionists.length > 0) && (
                     <Card>
                       <CardHeader>
-                        <CardTitle>Professionals at this gym</CardTitle>
+                        <CardTitle icon={Users}>Professionals at this gym</CardTitle>
                       </CardHeader>
                       <CardContent className="grid gap-3 sm:grid-cols-2">
                         {[...trainers.map((t) => ({ ...t, kind: 'trainers' })), ...nutritionists.map((n) => ({ ...n, kind: 'nutritionists' }))].map((p) => (
@@ -207,9 +213,7 @@ export default function GymDetailPage() {
                 <div className="space-y-6">
                   <Card>
                     <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Clock className="size-4 text-primary" /> Opening hours
-                      </CardTitle>
+                      <CardTitle icon={Clock}>Opening hours</CardTitle>
                     </CardHeader>
                     <CardContent>
                       {gym.operatingHours?.length ? (
@@ -231,21 +235,21 @@ export default function GymDetailPage() {
                   </Card>
                   <Card>
                     <CardHeader>
-                      <CardTitle>Contact</CardTitle>
+                      <CardTitle icon={Contact}>Contact</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-2 text-sm">
                       <a href={`tel:${gym.contactPhone}`} className="flex items-center gap-2 hover:text-primary">
-                        <Phone className="size-4 text-muted-foreground" /> {gym.contactPhone}
+                        <Phone className="size-4 text-muted-foreground" aria-hidden /> {gym.contactPhone}
                       </a>
-                      <a href={`mailto:${gym.email}`} className="flex items-center gap-2 hover:text-primary">
-                        <Mail className="size-4 text-muted-foreground" /> {gym.email}
-                      </a>
+                      <div className="flex items-center gap-2">
+                        <Mail className="size-4 shrink-0 text-muted-foreground" aria-hidden /> <CopyEmail email={gym.email} className="font-normal text-foreground hover:text-primary" />
+                      </div>
                     </CardContent>
                   </Card>
                   {gym.facilities?.length > 0 && (
                     <Card>
                       <CardHeader>
-                        <CardTitle>Facilities</CardTitle>
+                        <CardTitle icon={CheckCircle2}>Facilities</CardTitle>
                       </CardHeader>
                       <CardContent className="flex flex-wrap gap-1.5">
                         {gym.facilities.map((f) => (
@@ -257,7 +261,7 @@ export default function GymDetailPage() {
                   {gym.workoutCategories?.length > 0 && (
                     <Card>
                       <CardHeader>
-                        <CardTitle>Workout types</CardTitle>
+                        <CardTitle icon={Dumbbell}>Workout types</CardTitle>
                       </CardHeader>
                       <CardContent className="flex flex-wrap gap-1.5">
                         {gym.workoutCategories.map((f) => (
@@ -270,7 +274,7 @@ export default function GymDetailPage() {
                   )}
                   {myMembership?.endDate && (
                     <Card className="p-4 text-sm">
-                      <Building2 className="mb-2 size-4 text-primary" />
+                      <Building2 className="mb-2 size-4 text-primary" aria-hidden />
                       Your {myMembership.planSnapshot?.name} membership runs until {formatDate(myMembership.endDate, timezone)}.
                     </Card>
                   )}

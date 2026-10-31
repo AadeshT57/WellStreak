@@ -1,3 +1,4 @@
+import { Calendar, CalendarX, Globe } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
@@ -17,7 +18,10 @@ export function SlotPicker({ professionalId, type, value, onChange }) {
   return (
     <div className="space-y-3">
       <label className="block space-y-1.5 text-sm">
-        <span className="font-medium">Date</span>
+        <span className="flex items-center gap-1.5 font-medium">
+          <Calendar className="size-3.5 text-muted-foreground" aria-hidden />
+          Date
+        </span>
         <Input
           type="date"
           value={date}
@@ -38,7 +42,10 @@ export function SlotPicker({ professionalId, type, value, onChange }) {
       ) : query.isError ? (
         <p className="text-sm text-danger">Couldn't load availability. Try another date.</p>
       ) : data.slots.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border p-4 text-center text-sm text-muted-foreground">No free slots on this day. Try another date.</p>
+        <p className="flex items-center justify-center gap-2 rounded-md border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+          <CalendarX className="size-4 shrink-0" aria-hidden />
+          No free slots on this day. Try another date.
+        </p>
       ) : (
         <>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Available times">
@@ -58,7 +65,8 @@ export function SlotPicker({ professionalId, type, value, onChange }) {
               );
             })}
           </div>
-          <p className="text-xs text-subtle">
+          <p className="flex items-center gap-1.5 text-xs text-subtle">
+            <Globe className="size-3.5 shrink-0" aria-hidden />
             {data.durationMinutes}-minute sessions · times shown in {timezone}
             {data.timezone !== timezone && ` (professional is in ${data.timezone})`}
           </p>

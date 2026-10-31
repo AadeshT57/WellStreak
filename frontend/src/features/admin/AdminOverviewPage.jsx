@@ -1,4 +1,4 @@
-import { BadgeCheck, Building2, CalendarDays, Flag, IdCard, Server, Users } from 'lucide-react';
+import { BadgeCheck, Building2, CalendarDays, Clock, Flag, IdCard, Server, UserPlus, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Button } from '@/components/ui/button';
@@ -51,7 +51,11 @@ function SystemHealthCard() {
         <CardTitle className="flex items-center gap-2">
           <Server className="size-4 text-primary" /> System health
         </CardTitle>
-        {h && <span className="text-xs text-subtle">Up {formatUptime(h.uptimeSeconds)}</span>}
+        {h && (
+          <span className="flex items-center gap-1 text-xs text-subtle">
+            <Clock className="size-3.5" aria-hidden /> Up {formatUptime(h.uptimeSeconds)}
+          </span>
+        )}
       </CardHeader>
       <CardContent>
         {query.isPending ? (
@@ -104,17 +108,23 @@ export default function AdminOverviewPage() {
                 <div className="mt-4 flex flex-wrap gap-2">
                   {d.gymsByStatus.pending > 0 && adminCan('gyms.review') && (
                     <Button asChild size="sm" variant="secondary">
-                      <Link to="/app/admin/gyms?status=pending">Review {d.gymsByStatus.pending} gyms</Link>
+                      <Link to="/app/admin/gyms?status=pending">
+                        <Building2 /> Review {d.gymsByStatus.pending} gyms
+                      </Link>
                     </Button>
                   )}
                   {d.pendingVerifications > 0 && adminCan('professionals.review') && (
                     <Button asChild size="sm" variant="secondary">
-                      <Link to="/app/admin/verifications">Review {d.pendingVerifications} verifications</Link>
+                      <Link to="/app/admin/verifications">
+                        <BadgeCheck /> Review {d.pendingVerifications} verifications
+                      </Link>
                     </Button>
                   )}
                   {d.openReports > 0 && adminCan('reports.manage') && (
                     <Button asChild size="sm" variant="secondary">
-                      <Link to="/app/admin/reports">Handle {d.openReports} reports</Link>
+                      <Link to="/app/admin/reports">
+                        <Flag /> Handle {d.openReports} reports
+                      </Link>
                     </Button>
                   )}
                 </div>
@@ -122,7 +132,7 @@ export default function AdminOverviewPage() {
               <div className="mt-6 grid gap-6 lg:grid-cols-3">
                 <Card className="lg:col-span-2">
                   <CardHeader>
-                    <CardTitle>Sign-ups, last 30 days</CardTitle>
+                    <CardTitle icon={UserPlus}>Sign-ups, last 30 days</CardTitle>
                   </CardHeader>
                   <CardContent className="h-64">
                     {d.signups.length ? (
@@ -144,7 +154,7 @@ export default function AdminOverviewPage() {
                   <SystemHealthCard />
                   <Card>
                     <CardHeader>
-                      <CardTitle>Users by role</CardTitle>
+                      <CardTitle icon={Users}>Users by role</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <Breakdown data={d.usersByRole} labels={ROLE_LABELS} />
@@ -152,7 +162,7 @@ export default function AdminOverviewPage() {
                   </Card>
                   <Card>
                     <CardHeader>
-                      <CardTitle>Gyms by status</CardTitle>
+                      <CardTitle icon={Building2}>Gyms by status</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <Breakdown data={d.gymsByStatus} />

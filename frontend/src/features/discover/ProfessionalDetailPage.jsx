@@ -1,4 +1,4 @@
-import { ArrowLeft, Award, Briefcase, CalendarPlus, Globe, GraduationCap, Languages, Link2, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Award, Briefcase, Building2, CalendarDays, CalendarPlus, Globe, GraduationCap, IndianRupee, Languages, Link2, MapPin, Send, ShieldCheck, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { ReportButton } from '@/components/ReportButton';
@@ -43,10 +43,10 @@ function ConnectDialog({ proType, professionalId, name, onOpenChange }) {
           </label>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              <X /> Cancel
             </Button>
             <Button type="submit" loading={connect.isPending}>
-              Send request
+              {!connect.isPending && <Send />} Send request
             </Button>
           </div>
         </form>
@@ -83,10 +83,10 @@ function BookDialog({ proType, professionalId, name, profile, onOpenChange }) {
           </label>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              <X /> Cancel
             </Button>
             <Button disabled={!slot} loading={book.isPending} onClick={() => book.mutate({ professionalId, professionalType: proType, startAt: slot, mode, ...(note.trim() ? { memberNote: note.trim() } : {}) })}>
-              Request booking
+              {!book.isPending && <CalendarPlus />} Request booking
             </Button>
           </div>
         </div>
@@ -123,25 +123,25 @@ export default function ProfessionalDetailPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <h1 className="text-2xl font-bold tracking-tight">{name}</h1>
                       <Badge tone="success">
-                        <ShieldCheck className="size-3" /> Verified
+                        <ShieldCheck className="size-3" aria-hidden /> Verified
                       </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">{profile.headline || (proType === 'trainer' ? 'Personal trainer' : 'Nutritionist')}</p>
                     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
-                        <Briefcase className="size-4" />
+                        <Briefcase className="size-4" aria-hidden />
                         {profile.experienceYears} years experience
                       </span>
                       {profile.city && (
                         <span className="inline-flex items-center gap-1">
-                          <MapPin className="size-4" />
+                          <MapPin className="size-4" aria-hidden />
                           {profile.city}
                           {profile.state ? `, ${profile.state}` : ''}
                         </span>
                       )}
                       {profile.languages?.length > 0 && (
                         <span className="inline-flex items-center gap-1">
-                          <Languages className="size-4" />
+                          <Languages className="size-4" aria-hidden />
                           {profile.languages.join(', ')}
                         </span>
                       )}
@@ -163,18 +163,18 @@ export default function ProfessionalDetailPage() {
               {(profile.qualifications?.length > 0 || profile.certifications?.length > 0) && (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Qualifications & certifications</CardTitle>
+                    <CardTitle icon={Award}>Qualifications & certifications</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm">
                     {profile.qualifications?.map((q) => (
                       <p key={q} className="flex items-start gap-2">
-                        <GraduationCap className="mt-0.5 size-4 shrink-0 text-primary" />
+                        <GraduationCap className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                         {q}
                       </p>
                     ))}
                     {profile.certifications?.map((c, i) => (
                       <p key={i} className="flex items-start gap-2">
-                        <Award className="mt-0.5 size-4 shrink-0 text-primary" />
+                        <Award className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                         <span>
                           {c.name}
                           {(c.issuer || c.year) && <span className="text-muted-foreground"> · {[c.issuer, c.year].filter(Boolean).join(', ')}</span>}
@@ -188,7 +188,7 @@ export default function ProfessionalDetailPage() {
               {gyms.length > 0 && (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Works at</CardTitle>
+                    <CardTitle icon={Building2}>Works at</CardTitle>
                   </CardHeader>
                   <CardContent className="grid gap-3 sm:grid-cols-2">
                     {gyms.map((g) => (
@@ -207,13 +207,19 @@ export default function ProfessionalDetailPage() {
 
             <div className="space-y-6">
               <Card className="p-5">
-                <p className="text-sm text-muted-foreground">Session fee</p>
+                <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                  <IndianRupee className="size-3.5" aria-hidden /> Session fee
+                </p>
                 <p className="text-3xl font-bold">{profile.fee ? formatCurrency(profile.fee, profile.currency) : 'On request'}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                  {profile.offersInPerson && <Badge>In person</Badge>}
+                  {profile.offersInPerson && (
+                    <Badge>
+                      <MapPin className="size-3" aria-hidden /> In person
+                    </Badge>
+                  )}
                   {profile.offersOnline && (
                     <Badge>
-                      <Globe className="size-3" /> Online
+                      <Globe className="size-3" aria-hidden /> Online
                     </Badge>
                   )}
                 </div>
@@ -240,7 +246,7 @@ export default function ProfessionalDetailPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Weekly availability</CardTitle>
+                  <CardTitle icon={CalendarDays}>Weekly availability</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {availability?.weekly?.length ? (

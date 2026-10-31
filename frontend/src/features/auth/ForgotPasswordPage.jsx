@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { MailCheck } from 'lucide-react';
+import { ArrowLeft, MailCheck, Send } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
@@ -29,7 +29,8 @@ export default function ForgotPasswordPage() {
   };
 
   const back = (
-    <Link to="/login" className="font-medium text-primary hover:underline">
+    <Link to="/login" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+      <ArrowLeft className="size-3.5" aria-hidden />
       Back to sign in
     </Link>
   );
@@ -38,7 +39,7 @@ export default function ForgotPasswordPage() {
     return (
       <AuthLayout title="Check your inbox" footer={back}>
         <div className="flex flex-col items-center rounded-lg border border-border bg-card p-6 text-center">
-          <MailCheck className="mb-3 size-8 text-primary" />
+          <MailCheck className="mb-3 size-8 text-primary" aria-hidden />
           <p className="text-sm text-muted-foreground">
             If an account exists for <span className="font-medium text-foreground">{sentTo}</span>, a password reset link is on its way. The link expires in 1 hour.
           </p>
@@ -54,7 +55,7 @@ export default function ForgotPasswordPage() {
           {(p) => <Input type="email" autoComplete="email" {...p} {...register('email')} />}
         </Field>
         <Button type="submit" className="w-full" loading={isSubmitting}>
-          Send reset link
+          {!isSubmitting && <Send />} Send reset link
         </Button>
       </form>
     </AuthLayout>

@@ -1,4 +1,4 @@
-import { AlertTriangle, CalendarClock, ClipboardList, Inbox, QrCode, UserCheck, Users, UserCog } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, BarChart3, CalendarClock, ClipboardList, Inbox, QrCode, UserCheck, Users, UserCog } from 'lucide-react';
 import { Link } from 'react-router';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ export function VerificationBanner({ gym }) {
   const tone = gym.status === 'pending' && !v.infoRequest ? 'border-info/30 bg-info/5' : 'border-warning/30 bg-warning/5';
   return (
     <Card className={`mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center ${tone}`}>
-      <AlertTriangle className="size-5 shrink-0 text-warning" />
+      <AlertTriangle className="size-5 shrink-0 text-warning" aria-hidden />
       <div className="flex-1 text-sm">
         <p className="font-medium">
           {gym.status === 'pending' && (v.infoRequest ? 'The FitSphere team needs more information' : 'Your gym is awaiting verification')}
@@ -25,7 +25,9 @@ export function VerificationBanner({ gym }) {
         <p className="text-muted-foreground">{v.infoRequest || v.reviewNote || 'It will appear in discovery and can accept members once approved.'}</p>
       </div>
       <Button asChild size="sm" variant="secondary">
-        <Link to="/app/gym/profile">View details</Link>
+        <Link to="/app/gym/profile">
+          View details <ArrowRight />
+        </Link>
       </Button>
     </Card>
   );
@@ -54,9 +56,11 @@ export default function GymOverviewPage() {
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
             <Card className="lg:col-span-2">
               <CardHeader className="flex-row items-center justify-between">
-                <CardTitle>Attendance · last 30 days</CardTitle>
+                <CardTitle icon={BarChart3}>Attendance · last 30 days</CardTitle>
                 <Button asChild size="sm" variant="ghost">
-                  <Link to="/app/gym/attendance">Check-in</Link>
+                  <Link to="/app/gym/attendance">
+                    <QrCode /> Check-in
+                  </Link>
                 </Button>
               </CardHeader>
               <CardContent className="h-64">
@@ -77,9 +81,11 @@ export default function GymOverviewPage() {
             </Card>
             <Card>
               <CardHeader className="flex-row items-center justify-between">
-                <CardTitle>Active by plan</CardTitle>
+                <CardTitle icon={ClipboardList}>Active by plan</CardTitle>
                 <Button asChild size="sm" variant="ghost">
-                  <Link to="/app/gym/plans">Plans</Link>
+                  <Link to="/app/gym/plans">
+                    Plans <ArrowRight />
+                  </Link>
                 </Button>
               </CardHeader>
               <CardContent>
@@ -88,7 +94,7 @@ export default function GymOverviewPage() {
                     {d.planOverview.map((p) => (
                       <li key={p.plan || 'none'} className="flex items-center justify-between">
                         <span className="flex items-center gap-2">
-                          <ClipboardList className="size-4 text-primary" />
+                          <ClipboardList className="size-4 text-primary" aria-hidden />
                           {p.plan || 'Unassigned'}
                         </span>
                         <span className="font-semibold">{p.members}</span>
@@ -102,9 +108,11 @@ export default function GymOverviewPage() {
             </Card>
             <Card className="lg:col-span-3">
               <CardHeader className="flex-row items-center justify-between">
-                <CardTitle>Recent membership activity</CardTitle>
+                <CardTitle icon={Activity}>Recent membership activity</CardTitle>
                 <Button asChild size="sm" variant="ghost">
-                  <Link to="/app/gym/members">Members</Link>
+                  <Link to="/app/gym/members">
+                    Members <ArrowRight />
+                  </Link>
                 </Button>
               </CardHeader>
               <CardContent>

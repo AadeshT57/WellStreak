@@ -1,4 +1,4 @@
-import { Building2, Search } from 'lucide-react';
+import { Ban, Building2, Calendar, Check, Clock, Dumbbell, History, MapPin, MessageSquareMore, Phone, RotateCcw, Search, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmButton';
@@ -21,11 +21,11 @@ const STATUS_FILTER = [
 ];
 
 const ACTIONS = {
-  approve: { label: 'Approve', from: ['pending', 'rejected'], noteRequired: false, destructive: false, description: 'The gym becomes publicly discoverable and the owner is notified by email.' },
-  request_info: { label: 'Request info', from: ['pending'], noteRequired: true, destructive: false, description: 'Explain what is missing. The gym stays pending until the owner responds.' },
-  reject: { label: 'Reject', from: ['pending'], noteRequired: true, destructive: true, description: 'The owner is told why and can update and resubmit.' },
-  suspend: { label: 'Suspend', from: ['approved'], noteRequired: true, destructive: true, description: 'The gym is hidden from discovery and check-ins stop working.' },
-  reinstate: { label: 'Reinstate', from: ['suspended'], noteRequired: false, destructive: false, description: 'The gym becomes visible again.' },
+  approve: { label: 'Approve', icon: Check, from: ['pending', 'rejected'], noteRequired: false, destructive: false, description: 'The gym becomes publicly discoverable and the owner is notified by email.' },
+  request_info: { label: 'Request info', icon: MessageSquareMore, from: ['pending'], noteRequired: true, destructive: false, description: 'Explain what is missing. The gym stays pending until the owner responds.' },
+  reject: { label: 'Reject', icon: XCircle, from: ['pending'], noteRequired: true, destructive: true, description: 'The owner is told why and can update and resubmit.' },
+  suspend: { label: 'Suspend', icon: Ban, from: ['approved'], noteRequired: true, destructive: true, description: 'The gym is hidden from discovery and check-ins stop working.' },
+  reinstate: { label: 'Reinstate', icon: RotateCcw, from: ['suspended'], noteRequired: false, destructive: false, description: 'The gym becomes visible again.' },
 };
 
 function GymDetail({ gym, onOpenChange, onAction }) {
@@ -38,29 +38,39 @@ function GymDetail({ gym, onOpenChange, onAction }) {
           {gym.coverImage?.url && <img src={gym.coverImage.url} alt="" className="h-36 w-full rounded-lg object-cover" />}
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={gym.status} />
-            <span className="text-muted-foreground">Submitted {formatDate(v.submittedAt, timezone)}</span>
+            <span className="flex items-center gap-1.5 text-muted-foreground">
+              <Calendar className="size-3.5" aria-hidden /> Submitted {formatDate(v.submittedAt, timezone)}
+            </span>
           </div>
           {gym.description && <p className="whitespace-pre-line text-muted-foreground">{gym.description}</p>}
           <dl className="grid gap-3 sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-muted-foreground">Address</dt>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <MapPin className="size-3.5" aria-hidden /> Address
+              </dt>
               <dd>
                 {gym.address?.line1}
                 {gym.address?.line2 && `, ${gym.address.line2}`}, {gym.address?.city}, {gym.address?.state} {gym.address?.postalCode}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Contact</dt>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Phone className="size-3.5" aria-hidden /> Contact
+              </dt>
               <dd>
                 {gym.contactPhone} · {gym.email}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Facilities</dt>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Dumbbell className="size-3.5" aria-hidden /> Facilities
+              </dt>
               <dd className="mt-1 flex flex-wrap gap-1">{gym.facilities?.length ? gym.facilities.map((f) => <Badge key={f}>{f}</Badge>) : '—'}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Hours</dt>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Clock className="size-3.5" aria-hidden /> Hours
+              </dt>
               <dd>
                 {gym.operatingHours?.length
                   ? gym.operatingHours.map((h) => (
@@ -93,7 +103,10 @@ function GymDetail({ gym, onOpenChange, onAction }) {
           )}
           {v.history?.length > 0 && (
             <details className="text-xs text-muted-foreground">
-              <summary className="cursor-pointer">Verification history</summary>
+              <summary className="cursor-pointer">
+                <History className="mr-1 inline size-3.5 align-[-2px]" aria-hidden />
+                Verification history
+              </summary>
               <ul className="mt-2 space-y-1">
                 {[...v.history].reverse().map((h, i) => (
                   <li key={i}>
@@ -109,7 +122,7 @@ function GymDetail({ gym, onOpenChange, onAction }) {
               .filter(([, a]) => a.from.includes(gym.status))
               .map(([key, a]) => (
                 <Button key={key} variant={key === 'approve' || key === 'reinstate' ? 'default' : a.destructive ? 'destructive' : 'secondary'} onClick={() => onAction(gym, key)}>
-                  {a.label}
+                  <a.icon /> {a.label}
                 </Button>
               ))}
           </div>
@@ -159,8 +172,11 @@ export default function AdminGymsPage() {
                   <Avatar src={g.logo?.url} name={g.name} className="size-10 rounded-md" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{g.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {g.address?.city} · {g.owner?.name} · submitted {formatDate(g.verification?.submittedAt, timezone)}
+                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <MapPin className="size-3.5 shrink-0" aria-hidden />
+                      <span className="truncate">
+                        {g.address?.city} · {g.owner?.name} · submitted {formatDate(g.verification?.submittedAt, timezone)}
+                      </span>
                     </p>
                   </div>
                   <StatusBadge status={g.status} />
@@ -178,6 +194,7 @@ export default function AdminGymsPage() {
         title={action ? `${action.label}: ${pending.gym.name}` : ''}
         description={action?.description}
         confirmLabel={action?.label}
+        confirmIcon={action?.icon}
         destructive={action?.destructive}
         withReason
         reasonLabel={action?.noteRequired ? 'Note to the owner (required)' : 'Note to the owner (optional)'}

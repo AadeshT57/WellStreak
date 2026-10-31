@@ -1,4 +1,4 @@
-import { Flag } from 'lucide-react';
+import { ArrowRight, Clock, Filter, Flag, Save } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -41,7 +41,9 @@ function ReportDialog({ report, onOpenChange }) {
             <Badge>{titleCase(report.targetType)}</Badge>
             <code className="text-xs text-muted-foreground">{report.targetId}</code>
             <Button asChild size="sm" variant="link">
-              <Link to={targetLink(report)}>Open {report.targetType} admin</Link>
+              <Link to={targetLink(report)}>
+                Open {report.targetType} admin <ArrowRight />
+              </Link>
             </Button>
           </div>
           {report.details ? <p className="whitespace-pre-line rounded-md bg-background p-3">{report.details}</p> : <p className="text-muted-foreground">No details provided.</p>}
@@ -55,7 +57,7 @@ function ReportDialog({ report, onOpenChange }) {
           </label>
           <div className="flex justify-end">
             <Button onClick={() => save.mutate()} loading={save.isPending}>
-              Save
+              {!save.isPending && <Save />} Save
             </Button>
           </div>
         </div>
@@ -72,7 +74,8 @@ export default function AdminReportsPage() {
   return (
     <>
       <PageHeader title="Reports" description="Content and accounts flagged by users." />
-      <Card className="mb-4 p-3">
+      <Card className="mb-4 flex items-center gap-2 p-3">
+        <Filter className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <Select className="sm:w-48" value={filters.status} onChange={(e) => setFilters({ status: e.target.value, page: 1 })} options={[...STATUS_OPTIONS, { value: '', label: 'All' }]} aria-label="Filter by status" />
       </Card>
       <QueryState query={query} isEmpty={(d) => !d.items.length} empty={<EmptyState icon={Flag} title="No reports" description={filters.status === 'open' ? 'Nothing needs attention right now.' : undefined} />}>
@@ -85,9 +88,12 @@ export default function AdminReportsPage() {
                     <p className="truncate font-medium">
                       {titleCase(r.reason)} · {titleCase(r.targetType)}
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {r.reporter?.name} · {relativeTime(r.createdAt)}
-                      {r.details && ` · ${r.details}`}
+                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Clock className="size-3.5 shrink-0" aria-hidden />
+                      <span className="truncate">
+                        {r.reporter?.name} · {relativeTime(r.createdAt)}
+                        {r.details && ` · ${r.details}`}
+                      </span>
                     </p>
                   </div>
                   <StatusBadge status={r.status} />

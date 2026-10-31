@@ -1,4 +1,4 @@
-import { ArrowLeft, ClipboardPlus, Lock, MessageSquarePlus } from 'lucide-react';
+import { Archive, ArrowLeft, ArrowRight, CheckCircle2, ClipboardList, ClipboardPlus, Dumbbell, LayoutDashboard, Lock, MessageSquarePlus, Scale, Send, StickyNote, Target, TrendingUp, UserRound, UtensilsCrossed } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -21,7 +21,7 @@ function NotShared({ what }) {
 }
 
 /** Loads one scoped resource; a 403 NO_DATA_ACCESS renders the "not shared" state. */
-function ScopedResource({ type, memberId, resource, what, empty, children }) {
+function ScopedResource({ type, memberId, resource, what, empty, emptyIcon, children }) {
   const [page, setPage] = useState(1);
   const query = useApi(proKey(type, 'client', memberId, resource), `${apiBase(type)}/clients/${memberId}/${resource}`, {
     params: { page, limit: 20 },
@@ -36,7 +36,7 @@ function ScopedResource({ type, memberId, resource, what, empty, children }) {
   }
   if (query.isPending) return <LoadingList rows={4} />;
   const { items, meta } = query.data;
-  if (!items.length) return <EmptyState title={empty} />;
+  if (!items.length) return <EmptyState icon={emptyIcon} title={empty} />;
   return (
     <>
       {children(items)}
@@ -115,7 +115,10 @@ function MeasurementView({ items, timezone }) {
     <div className="space-y-4">
       {weights.length > 1 && (
         <Card className="p-4">
-          <p className="mb-2 text-sm font-medium">Weight trend</p>
+          <p className="mb-2 flex items-center gap-2 text-sm font-medium">
+            <TrendingUp className="size-4 text-muted-foreground" aria-hidden />
+            Weight trend
+          </p>
           <div className="h-56">
             <ResponsiveContainer>
               <LineChart data={weights}>
@@ -197,17 +200,20 @@ function AssignDialog({ open, onOpenChange, type, memberId }) {
             </label>
             <div className="flex justify-end">
               <Button type="submit" disabled={!templateId} loading={assign.isPending}>
-                Assign plan
+                {!assign.isPending && <Send />} Assign plan
               </Button>
             </div>
           </form>
         ) : (
           <EmptyState
+            icon={ClipboardList}
             title="No templates yet"
             description={`Create a ${planNoun(type)} in your library first.`}
             action={
               <Button asChild>
-                <Link to={`${appBase(type)}/plans`}>Go to plan library</Link>
+                <Link to={`${appBase(type)}/plans`}>
+                  Go to plan library <ArrowRight />
+                </Link>
               </Button>
             }
           />
@@ -239,12 +245,12 @@ function AssignedPlans({ plans, type, memberId, timezone }) {
               <StatusBadge status={p.status} />
               {p.status === 'active' && (
                 <Button size="sm" variant="ghost" onClick={() => update.mutate({ id: p._id, status: 'completed' })} loading={update.isPending && update.variables?.id === p._id}>
-                  Mark complete
+                  {!(update.isPending && update.variables?.id === p._id) && <CheckCircle2 />} Mark complete
                 </Button>
               )}
               {p.status !== 'archived' && (
                 <Button size="sm" variant="ghost" onClick={() => update.mutate({ id: p._id, status: 'archived' })}>
-                  Archive
+                  <Archive /> Archive
                 </Button>
               )}
             </div>
@@ -283,7 +289,7 @@ function Notes({ connectionId, canWrite, timezone }) {
           <Textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} maxLength={4000} placeholder="Session notes, cues, progress observations… The client can read these notes." aria-label="New coaching note" />
           <div className="flex justify-end">
             <Button type="submit" disabled={!body.trim()} loading={add.isPending}>
-              <MessageSquarePlus /> Add note
+              {!add.isPending && <MessageSquarePlus />} Add note
             </Button>
           </div>
         </form>
@@ -337,7 +343,7 @@ export default function ProClientDetailPage({ type }) {
   const { timezone } = useAuth();
   const [assignOpen, setAssignOpen] = useState(false);
   const query = useApi(proKey(type, 'client', memberId), `${apiBase(type)}/clients/${memberId}`);
-  const primaryLog = type === 'trainer' ? { value: 'workouts', label: 'Workouts', what: 'workout history' } : { value: 'nutrition-logs', label: 'Food logs', what: 'nutrition logs' };
+  const primaryLog = type === 'trainer' ? { value: 'workouts', label: 'Workouts', what: 'workout history', icon: Dumbbell } : { value: 'nutrition-logs', label: 'Food logs', what: 'nutrition logs', icon: UtensilsCrossed };
 
   return (
     <>
@@ -369,19 +375,31 @@ export default function ProClientDetailPage({ type }) {
             <Tabs defaultValue="overview">
               <div className="scrollbar-thin overflow-x-auto">
                 <TabsList>
-                  <TabsTrigger value="overview">Overview</TabsTrigger>
-                  <TabsTrigger value="log">{primaryLog.label}</TabsTrigger>
-                  <TabsTrigger value="measurements">Body</TabsTrigger>
-                  <TabsTrigger value="goals">Goals</TabsTrigger>
-                  <TabsTrigger value="all-plans">All plans</TabsTrigger>
-                  <TabsTrigger value="notes">Notes</TabsTrigger>
+                  <TabsTrigger value="overview">
+                    <LayoutDashboard /> Overview
+                  </TabsTrigger>
+                  <TabsTrigger value="log">
+                    <primaryLog.icon /> {primaryLog.label}
+                  </TabsTrigger>
+                  <TabsTrigger value="measurements">
+                    <Scale /> Body
+                  </TabsTrigger>
+                  <TabsTrigger value="goals">
+                    <Target /> Goals
+                  </TabsTrigger>
+                  <TabsTrigger value="all-plans">
+                    <ClipboardList /> All plans
+                  </TabsTrigger>
+                  <TabsTrigger value="notes">
+                    <StickyNote /> Notes
+                  </TabsTrigger>
                 </TabsList>
               </div>
               <TabsContent value="overview">
                 <div className="grid gap-6 lg:grid-cols-2">
                   <Card>
                     <CardHeader>
-                      <CardTitle>Shared profile</CardTitle>
+                      <CardTitle icon={UserRound}>Shared profile</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <ProfileFacts profile={c.profile || {}} />
@@ -389,7 +407,7 @@ export default function ProClientDetailPage({ type }) {
                   </Card>
                   <Card>
                     <CardHeader>
-                      <CardTitle>Plans you assigned</CardTitle>
+                      <CardTitle icon={ClipboardList}>Plans you assigned</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <AssignedPlans plans={c.plans} type={type} memberId={memberId} timezone={timezone} />
@@ -398,17 +416,17 @@ export default function ProClientDetailPage({ type }) {
                 </div>
               </TabsContent>
               <TabsContent value="log">
-                <ScopedResource type={type} memberId={memberId} resource={primaryLog.value} what={primaryLog.what} empty="Nothing logged yet">
+                <ScopedResource type={type} memberId={memberId} resource={primaryLog.value} what={primaryLog.what} empty="Nothing logged yet" emptyIcon={primaryLog.icon}>
                   {(items) => (type === 'trainer' ? <WorkoutList items={items} timezone={timezone} /> : <NutritionList items={items} timezone={timezone} />)}
                 </ScopedResource>
               </TabsContent>
               <TabsContent value="measurements">
-                <ScopedResource type={type} memberId={memberId} resource="measurements" what="weight or body measurements" empty="No measurements logged yet">
+                <ScopedResource type={type} memberId={memberId} resource="measurements" what="weight or body measurements" empty="No measurements logged yet" emptyIcon={Scale}>
                   {(items) => <MeasurementView items={items} timezone={timezone} />}
                 </ScopedResource>
               </TabsContent>
               <TabsContent value="goals">
-                <ScopedResource type={type} memberId={memberId} resource="goals" what="fitness goals" empty="No goals set yet">
+                <ScopedResource type={type} memberId={memberId} resource="goals" what="fitness goals" empty="No goals set yet" emptyIcon={Target}>
                   {(items) => (
                     <Card className="space-y-5 p-5">
                       {items.map((g) => (
@@ -419,7 +437,7 @@ export default function ProClientDetailPage({ type }) {
                 </ScopedResource>
               </TabsContent>
               <TabsContent value="all-plans">
-                <ScopedResource type={type} memberId={memberId} resource="plans" what="assigned plans from other professionals" empty="No plans assigned yet">
+                <ScopedResource type={type} memberId={memberId} resource="plans" what="assigned plans from other professionals" empty="No plans assigned yet" emptyIcon={ClipboardList}>
                   {(items) => (
                     <Card className="divide-y divide-border">
                       {items.map((p) => (

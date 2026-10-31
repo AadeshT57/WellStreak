@@ -9,8 +9,8 @@ const page = (loader) => lazy(loader);
 
 // Public & auth
 const LandingPage = page(() => import('./features/landing/LandingPage'));
-const LoginPage = page(() => import('./features/auth/LoginPage'));
-const RegisterPage = page(() => import('./features/auth/RegisterPage'));
+const AuthPage = page(() => import('./features/auth/AuthPage'));
+const ContactPage = page(() => import('./features/legal/ContactPage'));
 const ForgotPasswordPage = page(() => import('./features/auth/ForgotPasswordPage'));
 const ResetPasswordPage = page(() => import('./features/auth/ResetPasswordPage'));
 const VerifyEmailPage = page(() => import('./features/auth/VerifyEmailPage'));
@@ -91,13 +91,16 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>
         <Route path="/auth/google/complete" element={<GoogleCompletePage />} />
         <Route element={<GuestOnly />}>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route element={<AuthPage />}>
+            <Route path="/login" element={null} />
+            <Route path="/register" element={null} />
+          </Route>
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         </Route>
         <Route path="/reset-password" element={<ResetPasswordPage />} />

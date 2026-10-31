@@ -1,4 +1,4 @@
-import { Search, Users } from 'lucide-react';
+import { Ban, Calendar, Clock, Flag, Mail, RotateCcw, Search, Users } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmButton';
 import { Button } from '@/components/ui/button';
@@ -37,7 +37,9 @@ function UserDetail({ id, onOpenChange }) {
               <dd className="font-medium">{query.data.user.name}</dd>
             </div>
             <div className="col-span-2">
-              <dt className="text-xs text-muted-foreground">Email</dt>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Mail className="size-3.5" aria-hidden /> Email
+              </dt>
               <dd>
                 {query.data.user.email} {query.data.user.emailVerified ? <Badge tone="success">Verified</Badge> : <Badge tone="warning">Unverified</Badge>}
               </dd>
@@ -49,7 +51,9 @@ function UserDetail({ id, onOpenChange }) {
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Joined</dt>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Calendar className="size-3.5" aria-hidden /> Joined
+              </dt>
               <dd>{formatDate(query.data.user.createdAt, timezone)}</dd>
             </div>
             <div className="col-span-2">
@@ -89,12 +93,16 @@ function UserDetail({ id, onOpenChange }) {
               </div>
             )}
             <div>
-              <dt className="text-xs text-muted-foreground">Reports against</dt>
+              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Flag className="size-3.5" aria-hidden /> Reports against
+              </dt>
               <dd>{query.data.reports}</dd>
             </div>
             {query.data.user.lastLoginAt && (
               <div>
-                <dt className="text-xs text-muted-foreground">Last sign-in</dt>
+                <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Clock className="size-3.5" aria-hidden /> Last sign-in
+                </dt>
                 <dd>{formatDateTime(query.data.user.lastLoginAt, timezone)}</dd>
               </div>
             )}
@@ -151,8 +159,11 @@ export default function AdminUsersPage() {
                   <div key={u._id} className="flex flex-col gap-2 p-4 md:flex-row md:items-center">
                     <button type="button" className="min-w-0 flex-1 cursor-pointer text-left" onClick={() => setDetail(u._id)}>
                       <p className="truncate font-medium hover:text-primary">{u.name}</p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {u.email} · joined {formatDate(u.createdAt, timezone)}
+                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <Mail className="size-3.5 shrink-0" aria-hidden />
+                        <span className="truncate">
+                          {u.email} · joined {formatDate(u.createdAt, timezone)}
+                        </span>
                       </p>
                     </button>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -162,7 +173,15 @@ export default function AdminUsersPage() {
                       <StatusBadge status={u.status} />
                       {canManage && !isAdmin && !isMe && ['active', 'suspended'].includes(u.status) && (
                         <Button size="sm" variant={u.status === 'active' ? 'ghost' : 'secondary'} onClick={() => setTarget(u)}>
-                          {u.status === 'active' ? 'Suspend' : 'Reactivate'}
+                          {u.status === 'active' ? (
+                            <>
+                              <Ban /> Suspend
+                            </>
+                          ) : (
+                            <>
+                              <RotateCcw /> Reactivate
+                            </>
+                          )}
                         </Button>
                       )}
                     </div>
@@ -181,6 +200,7 @@ export default function AdminUsersPage() {
         title={suspending ? `Suspend ${target?.name}?` : `Reactivate ${target?.name}?`}
         description={suspending ? 'They will be signed out on every device and cannot sign in until reactivated. This action is audit-logged.' : 'They will be able to sign in again. This action is audit-logged.'}
         confirmLabel={suspending ? 'Suspend account' : 'Reactivate'}
+        confirmIcon={suspending ? Ban : RotateCcw}
         destructive={suspending}
         withReason
         reasonRequired={suspending}

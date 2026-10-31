@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2, Download, Dumbbell, KeyRound, LogOut, Mail, Monitor, ShieldAlert, Utensils } from 'lucide-react';
+import { ArrowRight, Bell, Building2, Download, Dumbbell, KeyRound, Layers, Lock, LogIn, LogOut, Mail, Monitor, MonitorSmartphone, Palette, Plus, PowerOff, Save, ShieldAlert, ShieldCheck, Trash2, User, UserRound, Utensils } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
@@ -92,14 +92,17 @@ function AccountTab() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Personal details</CardTitle>
+        <CardTitle icon={User}>Personal details</CardTitle>
         <CardDescription>Only you can see this unless you explicitly share data with a professional.</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="mb-6 flex items-center gap-4">
           <ImageUpload purpose="avatar" target="user" shape="circle" currentUrl={profile?.avatar?.url} onUploaded={() => refreshMe()} />
           <div className="text-sm">
-            <p className="font-medium">{user?.email}</p>
+            <p className="flex items-center gap-1.5 font-medium">
+              <Mail className="size-3.5 text-muted-foreground" aria-hidden />
+              {user?.email}
+            </p>
             <p className="text-muted-foreground">
               {user?.emailVerified ? <Badge tone="success">Email verified</Badge> : <Badge tone="warning">Email not verified</Badge>} · Member since {formatDate(user?.createdAt, timezone)}
             </p>
@@ -130,7 +133,7 @@ function AccountTab() {
           </Field>
           <div className="sm:col-span-2 flex justify-end">
             <Button type="submit" loading={isSubmitting} disabled={!isDirty}>
-              Save changes
+              {!isSubmitting && <Save />} Save changes
             </Button>
           </div>
         </form>
@@ -156,7 +159,7 @@ function RolesTab() {
     return (
       <Card key={role} className="flex flex-col p-5">
         <span className={cn('mb-3 flex size-10 items-center justify-center rounded-md', ROLE_CHIP[role])}>
-          <Icon className="size-5" />
+          <Icon className="size-5" aria-hidden />
         </span>
         <div className="flex items-center gap-2">
           <h3 className="font-semibold">{ROLE_LABELS[role]}</h3>
@@ -165,11 +168,13 @@ function RolesTab() {
         <p className="mt-1 flex-1 text-sm text-muted-foreground">{text}</p>
         {has ? (
           <Button asChild variant="secondary" className="mt-4">
-            <Link to={ROLE_HOME[role]}>Open dashboard</Link>
+            <Link to={ROLE_HOME[role]}>
+              Open dashboard <ArrowRight />
+            </Link>
           </Button>
         ) : (
           <Button className="mt-4" onClick={() => addRole.mutate(role)} loading={addRole.isPending && addRole.variables === role}>
-            Become a {ROLE_LABELS[role].toLowerCase()}
+            {!(addRole.isPending && addRole.variables === role) && <Plus />} Become a {ROLE_LABELS[role].toLowerCase()}
           </Button>
         )}
       </Card>
@@ -183,7 +188,7 @@ function RolesTab() {
         {proCard('trainer', Dumbbell, 'Offer training sessions, manage clients who connect with you and build workout plans. Profiles go live after admin verification.')}
         {proCard('nutritionist', Utensils, 'Offer consultations, review food logs your clients share and create meal plans. Profiles go live after admin verification.')}
         <Card className="flex flex-col p-5">
-          <Building2 className="mb-3 size-6 text-primary" />
+          <Building2 className="mb-3 size-6 text-primary" aria-hidden />
           <h3 className="font-semibold">Gym owner</h3>
           <p className="mt-1 flex-1 text-sm text-muted-foreground">Register your gym, publish membership plans and run QR check-ins. Gyms appear in discovery once approved.</p>
           {gyms.length > 0 && (
@@ -197,7 +202,9 @@ function RolesTab() {
             </ul>
           )}
           <Button asChild className="mt-4" variant={gyms.length ? 'secondary' : 'default'}>
-            <Link to="/app/gym/register">{gyms.length ? 'Register another gym' : 'Register a gym'}</Link>
+            <Link to="/app/gym/register">
+              <Plus /> {gyms.length ? 'Register another gym' : 'Register a gym'}
+            </Link>
           </Button>
         </Card>
       </div>
@@ -231,7 +238,7 @@ function PasswordCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{hasPassword ? 'Change password' : 'Set a password'}</CardTitle>
+        <CardTitle icon={Lock}>{hasPassword ? 'Change password' : 'Set a password'}</CardTitle>
         {!hasPassword && <CardDescription>You sign in with Google. Add a password to also sign in with your email address.</CardDescription>}
       </CardHeader>
       <CardContent>
@@ -248,6 +255,7 @@ function PasswordCard() {
             {(p) => <Input type="password" autoComplete="new-password" {...p} {...register('confirmPassword')} />}
           </Field>
           <Button type="submit" loading={isSubmitting}>
+            {!isSubmitting && <KeyRound />}
             {hasPassword ? 'Update password' : 'Set password'}
           </Button>
         </form>
@@ -263,19 +271,19 @@ function SignInMethodsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Sign-in methods</CardTitle>
+        <CardTitle icon={LogIn}>Sign-in methods</CardTitle>
       </CardHeader>
       <CardContent className="divide-y divide-border">
         <div className="flex items-center justify-between gap-3 pb-3">
           <span className="flex items-center gap-2 text-sm">
-            <KeyRound className="size-4 text-subtle" /> Email and password
+            <KeyRound className="size-4 text-subtle" aria-hidden /> Email and password
           </span>
           {user?.hasPassword === false ? <Badge tone="neutral">Not set</Badge> : <Badge tone="success">Active</Badge>}
         </div>
         <div className="pt-3">
           <div className="flex items-center justify-between gap-3">
             <span className="flex items-center gap-2 text-sm">
-              <Mail className="size-4 text-subtle" /> Google
+              <Mail className="size-4 text-subtle" aria-hidden /> Google
             </span>
             {user?.googleLinked ? <Badge tone="success">Connected</Badge> : <Badge tone="neutral">{hasRole('admin') ? 'Not available for admins' : 'Not connected'}</Badge>}
           </div>
@@ -313,7 +321,7 @@ function SessionsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Active sessions</CardTitle>
+        <CardTitle icon={MonitorSmartphone}>Active sessions</CardTitle>
         <CardDescription>Devices signed in to your account. Sign out any you don&apos;t recognise.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -325,7 +333,7 @@ function SessionsCard() {
           <ul className="divide-y divide-border rounded-md border border-border">
             {sessions.data.map((s) => (
               <li key={s._id} className="flex items-center gap-3 px-4 py-3">
-                <Monitor className="size-4 shrink-0 text-subtle" />
+                <Monitor className="size-4 shrink-0 text-subtle" aria-hidden />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 text-sm font-medium">
                     {deviceLabel(s.userAgent)} {s.current && <Badge tone="success">This device</Badge>}
@@ -334,7 +342,7 @@ function SessionsCard() {
                 </div>
                 {!s.current && (
                   <Button size="sm" variant="ghost" loading={revoke.isPending && revoke.variables === s._id} onClick={() => revoke.mutate(s._id)}>
-                    Sign out
+                    {!(revoke.isPending && revoke.variables === s._id) && <LogOut />} Sign out
                   </Button>
                 )}
               </li>
@@ -342,7 +350,7 @@ function SessionsCard() {
           </ul>
         )}
         <Button variant="secondary" className="mt-4" onClick={() => logoutAll.mutate()} loading={logoutAll.isPending}>
-          <LogOut /> Sign out of all devices
+          {!logoutAll.isPending && <LogOut />} Sign out of all devices
         </Button>
       </CardContent>
     </Card>
@@ -364,7 +372,7 @@ function AppearanceTab() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Appearance</CardTitle>
+        <CardTitle icon={Palette}>Appearance</CardTitle>
         <CardDescription>Choose a theme. System follows your device&apos;s light or dark setting. Saved on this device.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -400,7 +408,7 @@ function NotificationsTab() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Notification preferences</CardTitle>
+        <CardTitle icon={Bell}>Notification preferences</CardTitle>
         <CardDescription>Account and security messages are always sent.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -429,7 +437,7 @@ function NotificationsTab() {
         </div>
         <div className="mt-4 flex justify-end">
           <Button onClick={() => save.mutate({ email: Object.fromEntries(Object.keys(CATEGORY_LABELS).filter((c) => c !== 'account').map((c) => [c, value('email', c)])), inApp: Object.fromEntries(Object.keys(CATEGORY_LABELS).filter((c) => c !== 'account').map((c) => [c, value('inApp', c)])) })} loading={save.isPending}>
-            Save preferences
+            {!save.isPending && <Save />} Save preferences
           </Button>
         </div>
       </CardContent>
@@ -477,19 +485,19 @@ function PrivacyTab() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Export your data</CardTitle>
+          <CardTitle icon={ShieldCheck}>Export your data</CardTitle>
           <CardDescription>Download everything FitSphere stores about you as a JSON file.</CardDescription>
         </CardHeader>
         <CardContent>
           <Button variant="secondary" onClick={exportData} loading={exporting}>
-            <Download /> Download my data
+            {!exporting && <Download />} Download my data
           </Button>
         </CardContent>
       </Card>
       <Card className="border-danger/30">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-danger">
-            <ShieldAlert className="size-4" /> Danger zone
+            <ShieldAlert className="size-4" aria-hidden /> Danger zone
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -499,7 +507,7 @@ function PrivacyTab() {
               <p className="text-sm text-muted-foreground">Hide your account and sign out everywhere. Signing in again reactivates it.</p>
             </div>
             <Button variant="secondary" onClick={() => setDialog('deactivate')}>
-              Deactivate
+              <PowerOff /> Deactivate
             </Button>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -508,7 +516,7 @@ function PrivacyTab() {
               <p className="text-sm text-muted-foreground">Personal and health data is erased after a 30-day grace period. Some records may be retained where legally required.</p>
             </div>
             <Button variant="destructive" onClick={() => setDialog('delete')} disabled={hasRole('admin')}>
-              Request deletion
+              <Trash2 /> Request deletion
             </Button>
           </div>
         </CardContent>
@@ -540,6 +548,7 @@ function PrivacyTab() {
           </span>
         }
         confirmLabel={dialog === 'delete' ? 'Delete my account' : 'Deactivate'}
+        confirmIcon={dialog === 'delete' ? Trash2 : PowerOff}
         destructive
         onConfirm={run}
       />
@@ -553,12 +562,24 @@ export default function ProfilePage() {
       <PageHeader title="Account & settings" description="Manage your profile, roles, security, notifications and privacy." />
       <Tabs defaultValue="account">
         <TabsList>
-          <TabsTrigger value="account">Profile</TabsTrigger>
-          <TabsTrigger value="roles">Roles</TabsTrigger>
-          <TabsTrigger value="security">Security</TabsTrigger>
-          <TabsTrigger value="notifications">Notifications</TabsTrigger>
-          <TabsTrigger value="appearance">Appearance</TabsTrigger>
-          <TabsTrigger value="privacy">Privacy</TabsTrigger>
+          <TabsTrigger value="account">
+            <UserRound /> Profile
+          </TabsTrigger>
+          <TabsTrigger value="roles">
+            <Layers /> Roles
+          </TabsTrigger>
+          <TabsTrigger value="security">
+            <Lock /> Security
+          </TabsTrigger>
+          <TabsTrigger value="notifications">
+            <Bell /> Notifications
+          </TabsTrigger>
+          <TabsTrigger value="appearance">
+            <Palette /> Appearance
+          </TabsTrigger>
+          <TabsTrigger value="privacy">
+            <ShieldCheck /> Privacy
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="account">
           <AccountTab />

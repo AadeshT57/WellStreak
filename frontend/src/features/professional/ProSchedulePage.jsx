@@ -1,4 +1,4 @@
-import { CalendarOff, Plus, Trash2 } from 'lucide-react';
+import { CalendarClock, CalendarOff, CalendarPlus, Save, Timer, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Select } from '@/components/ui/primitives';
@@ -58,7 +58,7 @@ function ScheduleForm({ type, initial }) {
     <form onSubmit={submit} className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Session settings</CardTitle>
+          <CardTitle icon={Timer}>Session settings</CardTitle>
           <CardDescription>Clients see bookable slots generated from your weekly hours in this timezone.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">
@@ -79,7 +79,7 @@ function ScheduleForm({ type, initial }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Weekly hours</CardTitle>
+          <CardTitle icon={CalendarClock}>Weekly hours</CardTitle>
           <CardDescription>Add one or more windows per day. Days without windows are unavailable.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -102,7 +102,7 @@ function ScheduleForm({ type, initial }) {
                   ))}
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => addWindow(d)}>
-                  <Plus /> Add hours
+                  <CalendarPlus /> Add hours
                 </Button>
               </div>
             );
@@ -113,7 +113,7 @@ function ScheduleForm({ type, initial }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Blocked dates</CardTitle>
+          <CardTitle icon={CalendarOff}>Blocked dates</CardTitle>
           <CardDescription>Holidays or days off. Existing bookings on these dates are not cancelled automatically.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -153,7 +153,7 @@ function ScheduleForm({ type, initial }) {
 
       <div className="sticky bottom-20 flex justify-end md:bottom-4">
         <Button type="submit" size="lg" loading={save.isPending} disabled={Boolean(error)}>
-          Save availability
+          {!save.isPending && <Save />} Save availability
         </Button>
       </div>
     </form>

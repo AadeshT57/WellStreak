@@ -1,4 +1,4 @@
-import { Bell, CheckCheck } from 'lucide-react';
+import { Bell, BellDot, CheckCheck, Inbox } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,7 @@ export default function NotificationsPage() {
         description="Updates about memberships, connections, bookings and plans."
         actions={
           <Button variant="secondary" onClick={() => markAll.mutate()} loading={markAll.isPending}>
-            <CheckCheck /> Mark all as read
+            {!markAll.isPending && <CheckCheck />} Mark all as read
           </Button>
         }
       />
@@ -43,8 +43,12 @@ export default function NotificationsPage() {
         className="mb-4"
       >
         <TabsList>
-          <TabsTrigger value="false">All</TabsTrigger>
-          <TabsTrigger value="true">Unread</TabsTrigger>
+          <TabsTrigger value="false">
+            <Inbox /> All
+          </TabsTrigger>
+          <TabsTrigger value="true">
+            <BellDot /> Unread
+          </TabsTrigger>
         </TabsList>
       </Tabs>
       <QueryState query={query} empty={<EmptyState icon={Bell} title={unreadOnly === 'true' ? "You're all caught up" : 'No notifications yet'} description="We'll let you know when something needs your attention." />}>

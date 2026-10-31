@@ -1,3 +1,4 @@
+import { Save, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, Input } from '@/components/ui/primitives';
@@ -35,7 +36,7 @@ function SettingRow({ setting, readOnly }) {
         )}
         {!readOnly && (
           <Button size="sm" className="ml-auto" disabled={!dirty} loading={save.isPending} onClick={() => save.mutate()}>
-            Save
+            {!save.isPending && <Save />} Save
           </Button>
         )}
       </div>
@@ -54,7 +55,7 @@ export default function AdminSettingsPage() {
         {(settings) => (
           <Card>
             <CardHeader>
-              <CardTitle>Configuration</CardTitle>
+              <CardTitle icon={Settings}>Configuration</CardTitle>
               <CardDescription>
                 Signed in as {user?.email}. Secrets such as API keys are managed through environment variables, never here.
                 {readOnly && ' You can view these settings; changing them requires the “Change platform settings” privilege.'}

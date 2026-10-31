@@ -1,4 +1,4 @@
-import { Building2 } from 'lucide-react';
+import { Building2, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -33,7 +33,9 @@ export function NoGym() {
       description="Register your gym to publish plans, manage members and run QR check-ins."
       action={
         <Button asChild>
-          <Link to="/app/gym/register">Register a gym</Link>
+          <Link to="/app/gym/register">
+            <Plus /> Register a gym
+          </Link>
         </Button>
       }
     />

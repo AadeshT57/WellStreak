@@ -1,4 +1,4 @@
-import { MailWarning } from 'lucide-react';
+import { MailWarning, Send } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Card } from '@/components/ui/primitives';
@@ -25,11 +25,11 @@ export default function GymRegisterPage() {
       <PageHeader title="Register your gym" description="Your gym appears in discovery after a FitSphere administrator verifies it. You'll be notified by email." />
       {!user?.emailVerified ? (
         <Card className="flex items-start gap-3 border-warning/30 bg-warning/5 p-5 text-sm">
-          <MailWarning className="size-5 shrink-0 text-warning" />
+          <MailWarning className="size-5 shrink-0 text-warning" aria-hidden />
           <p>Please verify your email address before registering a gym. Use the banner at the top of the page to resend the verification email.</p>
         </Card>
       ) : (
-        <GymForm onSubmit={create} submitLabel="Submit for verification" />
+        <GymForm onSubmit={create} submitLabel="Submit for verification" submitIcon={Send} />
       )}
     </div>
   );

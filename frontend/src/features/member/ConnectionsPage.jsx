@@ -1,4 +1,4 @@
-import { Building2, CalendarPlus, Check, Link2, MessageSquareText, ShieldCheck, Users, X } from 'lucide-react';
+import { ArrowRight, Ban, Building2, CalendarPlus, Check, Hourglass, Link2, MessageSquareText, Save, Search, ShieldCheck, ShieldOff, Unlink, Users, X, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ConfirmButton } from '@/components/ConfirmButton';
@@ -43,13 +43,13 @@ function SharingDialog({ connection, grant, onOpenChange }) {
         <div className="mt-5 flex flex-wrap justify-between gap-2">
           {grant ? (
             <Button variant="destructive" onClick={() => revoke.mutate(grant._id)} loading={revoke.isPending}>
-              Stop sharing everything
+              {!revoke.isPending && <ShieldOff />} Stop sharing everything
             </Button>
           ) : (
             <span />
           )}
           <Button onClick={() => save.mutate({ connectionId: connection._id, scopes })} loading={save.isPending}>
-            Save
+            {!save.isPending && <Save />} Save
           </Button>
         </div>
       </DialogContent>
@@ -107,10 +107,18 @@ export default function ConnectionsPage() {
         className="mb-4"
       >
         <TabsList>
-          <TabsTrigger value="">All</TabsTrigger>
-          <TabsTrigger value="pending">Pending</TabsTrigger>
-          <TabsTrigger value="accepted">Active</TabsTrigger>
-          <TabsTrigger value="revoked">Ended</TabsTrigger>
+          <TabsTrigger value="">
+            <Users /> All
+          </TabsTrigger>
+          <TabsTrigger value="pending">
+            <Hourglass /> Pending
+          </TabsTrigger>
+          <TabsTrigger value="accepted">
+            <Link2 /> Active
+          </TabsTrigger>
+          <TabsTrigger value="revoked">
+            <Unlink /> Ended
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
@@ -124,7 +132,9 @@ export default function ConnectionsPage() {
             action={
               activeRole === 'member' && (
                 <Button asChild>
-                  <Link to="/app/discover?tab=trainers">Find a professional</Link>
+                  <Link to="/app/discover?tab=trainers">
+                    <Search /> Find a professional
+                  </Link>
                 </Button>
               )
             }
@@ -146,7 +156,7 @@ export default function ConnectionsPage() {
                         {other.isGym ? (
                           <Avatar src={other.logo} name={other.name} className="rounded-lg" />
                         ) : (
-                          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">{c.gym ? <Building2 className="size-4" /> : <Users className="size-4" />}</div>
+                          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">{c.gym ? <Building2 className="size-4" aria-hidden /> : <Users className="size-4" aria-hidden />}</div>
                         )}
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
@@ -159,7 +169,7 @@ export default function ConnectionsPage() {
                           {c.message && c.status === 'pending' && <p className="mt-2 rounded-md bg-background px-3 py-2 text-sm text-muted-foreground">“{c.message}”</p>}
                           {isClient(c) && (c.status === 'accepted' || c.status === 'pending') && (
                             <div className="mt-2 flex flex-wrap gap-1.5">
-                              <ShieldCheck className="size-4 text-primary" />
+                              <ShieldCheck className="size-4 text-primary" aria-hidden />
                               {(c.status === 'pending' ? c.requestedPermissions : shared)?.length ? (
                                 (c.status === 'pending' ? c.requestedPermissions : shared).map((s) => (
                                   <Badge key={s} tone={c.status === 'pending' ? 'neutral' : 'primary'}>
@@ -179,10 +189,10 @@ export default function ConnectionsPage() {
                         {c.canRespond && (
                           <>
                             <Button size="sm" onClick={() => respond.mutate({ id: c._id, action: 'accept' })} loading={respond.isPending && respond.variables?.id === c._id && respond.variables?.action === 'accept'}>
-                              <Check /> Accept
+                              {!(respond.isPending && respond.variables?.id === c._id && respond.variables?.action === 'accept') && <Check />} Accept
                             </Button>
                             <Button size="sm" variant="secondary" onClick={() => respond.mutate({ id: c._id, action: 'reject' })}>
-                              <X /> Decline
+                              <XCircle /> Decline
                             </Button>
                           </>
                         )}
@@ -203,12 +213,14 @@ export default function ConnectionsPage() {
                         )}
                         {c.viewer === 'professional' && isClient(c) && c.status === 'accepted' && (
                           <Button asChild size="sm" variant="secondary">
-                            <Link to={`/app/${proType(c)}/clients/${c.member?._id}`}>Open client</Link>
+                            <Link to={`/app/${proType(c)}/clients/${c.member?._id}`}>
+                              Open client <ArrowRight />
+                            </Link>
                           </Button>
                         )}
                         {c.status === 'pending' && initiatedByMe && !c.canRespond && (
-                          <ConfirmButton size="sm" variant="ghost" title="Cancel this request?" confirmLabel="Cancel request" destructive onConfirm={() => end.mutateAsync(c._id)}>
-                            Cancel request
+                          <ConfirmButton size="sm" variant="ghost" title="Cancel this request?" confirmLabel="Cancel request" confirmIcon={Ban} destructive onConfirm={() => end.mutateAsync(c._id)}>
+                            <X /> Cancel request
                           </ConfirmButton>
                         )}
                         {c.status === 'accepted' && (
@@ -218,10 +230,11 @@ export default function ConnectionsPage() {
                             title="End this connection?"
                             description={isClient(c) ? 'All data-sharing permissions are revoked immediately. Existing assigned plans remain visible to you.' : 'The association will end immediately.'}
                             confirmLabel="End connection"
+                            confirmIcon={Unlink}
                             destructive
                             onConfirm={() => end.mutateAsync(c._id)}
                           >
-                            End
+                            <Unlink /> End
                           </ConfirmButton>
                         )}
                       </div>

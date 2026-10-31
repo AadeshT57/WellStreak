@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowDownRight, ArrowUpRight, LineChart as LineIcon, Minus, Pencil, Plus, Ruler, Trash2 } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, BarChart3, Dumbbell, History, LineChart as LineIcon, Minus, Pencil, PieChart as PieChartIcon, Plus, Ruler, Save, Scale, Trash2, TrendingUp, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
@@ -72,10 +72,10 @@ function MeasurementDialog({ open, onOpenChange, entry }) {
           <Field label="Notes">{(p) => <Textarea rows={2} {...p} {...register('notes')} />}</Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              <X /> Cancel
             </Button>
             <Button type="submit" loading={isSubmitting}>
-              Save
+              {!isSubmitting && <Save />} Save
             </Button>
           </div>
         </form>
@@ -89,14 +89,14 @@ function Delta({ value, unit, lowerIsBetter = true }) {
   if (Math.abs(value) < 0.05)
     return (
       <span className="inline-flex items-center gap-0.5 text-muted-foreground">
-        <Minus className="size-3.5" /> 0 {unit}
+        <Minus className="size-3.5" aria-hidden /> 0 {unit}
       </span>
     );
   const good = lowerIsBetter ? value < 0 : value > 0;
   const Icon = value < 0 ? ArrowDownRight : ArrowUpRight;
   return (
     <span className={cn('inline-flex items-center gap-0.5', good ? 'text-success' : 'text-warning')}>
-      <Icon className="size-3.5" />
+      <Icon className="size-3.5" aria-hidden />
       {value > 0 ? '+' : ''}
       {formatNumber(value, 1)} {unit}
     </span>
@@ -142,7 +142,7 @@ function MeasurementsTab() {
           <>
             <Card>
               <CardHeader className="flex-row flex-wrap items-center justify-between gap-3">
-                <CardTitle>{field.label} trend</CardTitle>
+                <CardTitle icon={metric === 'weightKg' ? Scale : Ruler}>{field.label} trend</CardTitle>
                 <div className="flex gap-2">
                   <Select className="h-9 w-36" value={metric} onChange={(e) => setMetric(e.target.value)} options={FIELDS.map((f) => ({ value: f.key, label: f.label }))} aria-label="Metric" />
                   {newButton}
@@ -170,7 +170,7 @@ function MeasurementsTab() {
             {comparison.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Since you started</CardTitle>
+                  <CardTitle icon={TrendingUp}>Since you started</CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {comparison.map((c) => (
@@ -194,7 +194,7 @@ function MeasurementsTab() {
 
       <Card>
         <CardHeader>
-          <CardTitle>History</CardTitle>
+          <CardTitle icon={History}>History</CardTitle>
         </CardHeader>
         <CardContent>
           <QueryState query={list} empty={<p className="text-sm text-muted-foreground">No entries yet.</p>}>
@@ -250,7 +250,7 @@ function MeasurementsTab() {
           if (!o && params.get('new')) setParams({}, { replace: true });
         }}
       />
-      <ConfirmDialog open={Boolean(deleting)} onOpenChange={(o) => !o && setDeleting(null)} title="Delete this entry?" confirmLabel="Delete" destructive onConfirm={() => remove.mutateAsync(deleting._id)} />
+      <ConfirmDialog open={Boolean(deleting)} onOpenChange={(o) => !o && setDeleting(null)} title="Delete this entry?" confirmLabel="Delete" confirmIcon={Trash2} destructive onConfirm={() => remove.mutateAsync(deleting._id)} />
     </div>
   );
 }
@@ -266,7 +266,7 @@ function TrainingTab() {
           <div className="grid gap-6 lg:grid-cols-3">
             <Card className="lg:col-span-2">
               <CardHeader>
-                <CardTitle>Workouts & minutes per week</CardTitle>
+                <CardTitle icon={BarChart3}>Workouts & minutes per week</CardTitle>
               </CardHeader>
               <CardContent className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
@@ -285,7 +285,7 @@ function TrainingTab() {
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>By category</CardTitle>
+                <CardTitle icon={PieChartIcon}>By category</CardTitle>
               </CardHeader>
               <CardContent className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
@@ -303,7 +303,7 @@ function TrainingTab() {
             </Card>
             <Card className="lg:col-span-3">
               <CardHeader>
-                <CardTitle>Training volume (reps × kg)</CardTitle>
+                <CardTitle icon={Dumbbell}>Training volume (reps × kg)</CardTitle>
               </CardHeader>
               <CardContent className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
@@ -330,8 +330,12 @@ export default function ProgressPage() {
       <PageHeader title="Progress" description="Your body measurements and training trends over time." />
       <Tabs defaultValue="body">
         <TabsList>
-          <TabsTrigger value="body">Body</TabsTrigger>
-          <TabsTrigger value="training">Training</TabsTrigger>
+          <TabsTrigger value="body">
+            <Ruler /> Body
+          </TabsTrigger>
+          <TabsTrigger value="training">
+            <Dumbbell /> Training
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="body">
           <MeasurementsTab />

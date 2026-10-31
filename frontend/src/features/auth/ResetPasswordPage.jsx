@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { KeyRound, Send } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -37,7 +38,9 @@ export default function ResetPasswordPage() {
     return (
       <AuthLayout title="Invalid reset link" description="This link is incomplete or has expired.">
         <Button asChild className="w-full">
-          <Link to="/forgot-password">Request a new link</Link>
+          <Link to="/forgot-password">
+            <Send /> Request a new link
+          </Link>
         </Button>
       </AuthLayout>
     );
@@ -53,7 +56,7 @@ export default function ResetPasswordPage() {
           {(p) => <Input type="password" autoComplete="new-password" {...p} {...register('confirmPassword')} />}
         </Field>
         <Button type="submit" className="w-full" loading={isSubmitting}>
-          Update password
+          {!isSubmitting && <KeyRound />} Update password
         </Button>
       </form>
     </AuthLayout>

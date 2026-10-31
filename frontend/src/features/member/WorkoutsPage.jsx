@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CalendarDays, Dumbbell, Flame, MoreHorizontal, Pencil, Plus, Timer, Trash2, X } from 'lucide-react';
+import { CalendarDays, Dumbbell, Flame, ListPlus, MoreHorizontal, Pencil, Plus, Repeat, Save, StickyNote, Timer, Trash2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
@@ -197,7 +197,7 @@ export function WorkoutDialog({ open, onOpenChange, workout, defaultPlanId }) {
                     <div className="flex gap-2">
                       <Select options={planDays.map((d) => ({ value: String(d), label: `Day ${d}` }))} placeholder="Select day" {...p} {...register('planDay')} />
                       <Button variant="secondary" onClick={() => fillFromPlanDay(watch('planDay'))} disabled={!watch('planDay')}>
-                        Fill
+                        <ListPlus /> Fill
                       </Button>
                     </div>
                   )}
@@ -207,7 +207,10 @@ export function WorkoutDialog({ open, onOpenChange, workout, defaultPlanId }) {
           )}
 
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold">Exercises</h3>
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+              <Dumbbell className="size-4 text-muted-foreground" aria-hidden />
+              Exercises
+            </h3>
             {fields.map((f, i) => (
               <div key={f.id} className="rounded-md border border-border p-4">
                 <div className="mb-3 flex items-center justify-between gap-2">
@@ -229,9 +232,10 @@ export function WorkoutDialog({ open, onOpenChange, workout, defaultPlanId }) {
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              <X /> Cancel
             </Button>
             <Button type="submit" loading={isSubmitting}>
+              {!isSubmitting && <Save />}
               {editing ? 'Save changes' : 'Save workout'}
             </Button>
           </div>
@@ -301,18 +305,18 @@ export default function WorkoutsPage() {
                       </div>
                       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1">
-                          <CalendarDays className="size-3.5" />
+                          <CalendarDays className="size-3.5" aria-hidden />
                           {formatDate(w.date, timezone, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
                         </span>
                         {w.durationMinutes != null && (
                           <span className="inline-flex items-center gap-1">
-                            <Timer className="size-3.5" />
+                            <Timer className="size-3.5" aria-hidden />
                             {w.durationMinutes} min
                           </span>
                         )}
                         {w.caloriesBurned != null && (
                           <span className="inline-flex items-center gap-1">
-                            <Flame className="size-3.5" />
+                            <Flame className="size-3.5" aria-hidden />
                             {formatNumber(w.caloriesBurned)} kcal
                           </span>
                         )}
@@ -339,12 +343,20 @@ export default function WorkoutsPage() {
                       {w.exercises.map((ex, i) => (
                         <li key={i} className="flex justify-between gap-2 rounded bg-background px-3 py-2 text-sm">
                           <span className="truncate">{ex.name}</span>
-                          <span className="shrink-0 text-muted-foreground">{setSummary(ex)}</span>
+                          <span className="inline-flex shrink-0 items-center gap-1 text-muted-foreground">
+                            <Repeat className="size-3.5" aria-hidden />
+                            {setSummary(ex)}
+                          </span>
                         </li>
                       ))}
                     </ul>
                   )}
-                  {w.notes && <p className="mt-3 text-sm text-muted-foreground">{w.notes}</p>}
+                  {w.notes && (
+                    <p className="mt-3 flex items-start gap-1.5 text-sm text-muted-foreground">
+                      <StickyNote className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                      {w.notes}
+                    </p>
+                  )}
                 </Card>
               ))}
             </div>
@@ -359,6 +371,7 @@ export default function WorkoutsPage() {
         title="Delete this workout?"
         description={deleting ? `"${deleting.title}" will be permanently removed.` : ''}
         confirmLabel="Delete"
+        confirmIcon={Trash2}
         destructive
         onConfirm={() => remove.mutateAsync(deleting._id)}
       />

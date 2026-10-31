@@ -1,4 +1,4 @@
-import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Loader2, LogIn, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -35,15 +35,25 @@ export default function VerifyEmailPage() {
   return (
     <AuthLayout title="Email verification">
       <div className="flex flex-col items-center rounded-lg border border-border bg-card p-6 text-center">
-        {state.status === 'verifying' && <Loader2 className="mb-3 size-8 animate-spin text-primary" />}
-        {state.status === 'success' && <CheckCircle2 className="mb-3 size-8 text-success" />}
-        {state.status === 'error' && <XCircle className="mb-3 size-8 text-danger" />}
+        {state.status === 'verifying' && <Loader2 className="mb-3 size-8 animate-spin text-primary" aria-hidden />}
+        {state.status === 'success' && <CheckCircle2 className="mb-3 size-8 text-success" aria-hidden />}
+        {state.status === 'error' && <XCircle className="mb-3 size-8 text-danger" aria-hidden />}
         <p className="text-sm text-muted-foreground">{state.status === 'verifying' ? 'Verifying your email…' : state.message}</p>
         {state.status === 'error' && authStatus === 'authenticated' && <p className="mt-2 text-xs text-subtle">You can request a new link from the banner inside the app.</p>}
       </div>
       {state.status !== 'verifying' && (
         <Button asChild className="mt-6 w-full">
-          <Link to={next}>{authStatus === 'authenticated' ? 'Go to dashboard' : 'Sign in'}</Link>
+          <Link to={next}>
+            {authStatus === 'authenticated' ? (
+              <>
+                Go to dashboard <ArrowRight />
+              </>
+            ) : (
+              <>
+                <LogIn /> Sign in
+              </>
+            )}
+          </Link>
         </Button>
       )}
     </AuthLayout>

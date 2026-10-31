@@ -7,7 +7,16 @@ import { cn, initials } from '@/lib/utils';
 /* ---------------- Card ---------------- */
 export const Card = ({ className, ...props }) => <div className={cn('rounded-lg border border-border bg-card text-card-foreground shadow-card', className)} {...props} />;
 export const CardHeader = ({ className, ...props }) => <div className={cn('flex flex-col gap-1 p-5 pb-3', className)} {...props} />;
-export const CardTitle = ({ className, ...props }) => <h3 className={cn('text-base font-semibold tracking-tight', className)} {...props} />;
+export const CardTitle = ({ className, icon: Icon, children, ...props }) => (
+  <h3 className={cn('flex items-center gap-2 text-base font-semibold tracking-tight', className)} {...props}>
+    {Icon && (
+      <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
+        <Icon className="size-4" />
+      </span>
+    )}
+    {children}
+  </h3>
+);
 export const CardDescription = ({ className, ...props }) => <p className={cn('text-sm text-muted-foreground', className)} {...props} />;
 export const CardContent = ({ className, ...props }) => <div className={cn('p-5 pt-0', className)} {...props} />;
 export const CardFooter = ({ className, ...props }) => <div className={cn('flex items-center gap-2 p-5 pt-0', className)} {...props} />;

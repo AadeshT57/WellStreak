@@ -1,4 +1,4 @@
-import { Briefcase, Building2, Dumbbell, LocateFixed, MapPin, Search, Utensils, X } from 'lucide-react';
+import { Briefcase, Building2, Dumbbell, IndianRupee, LocateFixed, MapPin, Search, Utensils, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -22,7 +22,7 @@ function useDebounced(value, ms = 300) {
 function SearchInput({ value, onChange, placeholder }) {
   return (
     <div className="relative flex-1">
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
+      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
       <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="pl-9" aria-label={placeholder} />
     </div>
   );
@@ -73,7 +73,7 @@ function GymsTab() {
         <Select className="sm:w-40" value={planType} onChange={(e) => setPlanType(e.target.value)} options={PLAN_TYPES} placeholder="Any plan" aria-label="Plan type" />
         <Input className="sm:w-36" type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Max price" aria-label="Maximum price" />
         <Button variant={coords ? 'default' : 'secondary'} onClick={nearMe} loading={locating}>
-          <LocateFixed /> {coords ? 'Near me · on' : 'Near me'}
+          {!locating && <LocateFixed />} {coords ? 'Near me · on' : 'Near me'}
         </Button>
       </div>
       {filters.data?.facilities?.length > 0 && (
@@ -85,7 +85,7 @@ function GymsTab() {
           ))}
           {facilities.length > 0 && (
             <button type="button" onClick={() => setFacilities([])} className="inline-flex shrink-0 cursor-pointer items-center gap-1 px-2 text-xs text-muted-foreground hover:text-foreground">
-              <X className="size-3" /> Clear
+              <X className="size-3" aria-hidden /> Clear
             </button>
           )}
         </div>
@@ -97,13 +97,13 @@ function GymsTab() {
               {items.map((g) => (
                 <Link key={g._id} to={`/app/discover/gyms/${g._id}`} className="group overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/50">
                   <div className="relative h-32 bg-elevated">
-                    {g.coverImage?.url ? <img src={g.coverImage.url} alt="" className="size-full object-cover" loading="lazy" /> : <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/15 to-transparent"><Building2 className="size-8 text-primary/60" /></div>}
+                    {g.coverImage?.url ? <img src={g.coverImage.url} alt="" className="size-full object-cover" loading="lazy" /> : <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/15 to-transparent"><Building2 className="size-8 text-primary/60" aria-hidden /></div>}
                     <Avatar src={g.logo?.url} name={g.name} className="absolute -bottom-5 left-4 size-12 rounded-lg border-2 border-card" />
                   </div>
                   <div className="p-4 pt-7">
                     <h3 className="font-semibold group-hover:text-primary">{g.name}</h3>
                     <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <MapPin className="size-3" />
+                      <MapPin className="size-3 shrink-0" aria-hidden />
                       {g.address?.city}, {g.address?.state}
                     </p>
                     {g.facilities?.length > 0 && (
@@ -114,7 +114,10 @@ function GymsTab() {
                         {g.facilities.length > 3 && <Badge>+{g.facilities.length - 3}</Badge>}
                       </div>
                     )}
-                    <p className="mt-3 text-sm">{g.pricing ? <>From <span className="font-semibold text-primary">{formatCurrency(g.pricing.minPrice, g.pricing.currency)}</span> · {g.pricing.plans} plan{g.pricing.plans === 1 ? '' : 's'}</> : <span className="text-muted-foreground">Plans coming soon</span>}</p>
+                    <p className="mt-3 flex items-center gap-1.5 text-sm">
+                      <IndianRupee className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                      {g.pricing ? <span>From <span className="font-semibold text-primary">{formatCurrency(g.pricing.minPrice, g.pricing.currency)}</span> · {g.pricing.plans} plan{g.pricing.plans === 1 ? '' : 's'}</span> : <span className="text-muted-foreground">Plans coming soon</span>}
+                    </p>
                   </div>
                 </Link>
               ))}
@@ -178,7 +181,7 @@ function ProfessionalsTab({ type }) {
                   </div>
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span className="inline-flex items-center gap-1 text-muted-foreground">
-                      <Briefcase className="size-3.5" />
+                      <Briefcase className="size-3.5" aria-hidden />
                       {p.experienceYears} yrs{p.city ? ` · ${p.city}` : ''}
                     </span>
                     <span className="font-semibold">{p.fee ? `${formatCurrency(p.fee, p.currency)}/session` : 'Free consult'}</span>
@@ -208,16 +211,13 @@ export default function DiscoverPage() {
       <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
         <TabsList>
           <TabsTrigger value="gyms">
-            <Building2 className="mr-1.5 inline size-4" />
-            Gyms
+            <Building2 /> Gyms
           </TabsTrigger>
           <TabsTrigger value="trainers">
-            <Dumbbell className="mr-1.5 inline size-4" />
-            Trainers
+            <Dumbbell /> Trainers
           </TabsTrigger>
           <TabsTrigger value="nutritionists">
-            <Utensils className="mr-1.5 inline size-4" />
-            Nutritionists
+            <Utensils /> Nutritionists
           </TabsTrigger>
         </TabsList>
         <TabsContent value="gyms">

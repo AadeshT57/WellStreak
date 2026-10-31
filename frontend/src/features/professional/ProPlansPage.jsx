@@ -1,4 +1,4 @@
-import { ClipboardList, Eye, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ClipboardList, Eye, History, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmButton';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,10 @@ export default function ProPlansPage({ type }) {
                   {isWorkout ? `${p.durationWeeks} weeks · ${p.frequencyPerWeek}×/week · ${p.exercises.length} exercises` : `${p.durationDays} days · ${p.meals.length} meals/day`}
                 </p>
                 {p.description && <p className="mt-2 line-clamp-3 flex-1 text-sm text-muted-foreground">{p.description}</p>}
-                <p className="mt-3 text-xs text-subtle">Updated {relativeTime(p.updatedAt)}</p>
+                <p className="mt-3 flex items-center gap-1.5 text-xs text-subtle">
+                  <History className="size-3.5" aria-hidden />
+                  Updated {relativeTime(p.updatedAt)}
+                </p>
                 <div className="mt-3 flex gap-1">
                   <Button size="sm" variant="secondary" onClick={() => setPreview(p)}>
                     <Eye /> View
@@ -69,6 +72,7 @@ export default function ProPlansPage({ type }) {
         title={`Delete “${toDelete?.name}”?`}
         description="Clients who were already assigned this plan keep their copy."
         confirmLabel="Delete"
+        confirmIcon={Trash2}
         destructive
         onConfirm={() => remove.mutateAsync(toDelete._id)}
       />

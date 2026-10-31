@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Dumbbell, SkipForward, SlidersHorizontal, Target, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
@@ -36,6 +36,7 @@ const schema = z.object({
 });
 
 const STEPS = ['About you', 'Your goals', 'Preferences'];
+const STEP_ICONS = [UserRound, Target, SlidersHorizontal];
 const STEP_FIELDS = [['name', 'dateOfBirth', 'heightCm', 'currentWeightKg'], ['targetWeightKg'], ['city', 'timezone']];
 
 function ChipGroup({ options, value, onChange }) {
@@ -137,19 +138,24 @@ export default function OnboardingPage() {
     if (first >= 0) setStep(first);
   };
 
+  const StepIcon = STEP_ICONS[step];
+
   return (
     <div className="min-h-dvh px-4 py-8">
       <div className="mx-auto max-w-xl">
         <div className="mb-8 flex items-center justify-between">
           <Logo />
           <Button variant="ghost" size="sm" onClick={skip}>
-            Skip for now
+            Skip for now <SkipForward />
           </Button>
         </div>
         <p className="text-xs font-semibold uppercase tracking-wider text-primary">
           Step {step + 1} of {STEPS.length}
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight">{STEPS[step]}</h1>
+        <h1 className="mt-1 flex items-center gap-2 text-2xl font-bold tracking-tight">
+          <StepIcon className="size-6 text-primary" aria-hidden />
+          {STEPS[step]}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">Everything here is optional and private to you. You can change it any time.</p>
         <Progress value={((step + 1) / STEPS.length) * 100} className="mt-4" />
 
@@ -206,7 +212,10 @@ export default function OnboardingPage() {
             {step === 2 && (
               <div className="space-y-5">
                 <div className="space-y-2">
-                  <p className="text-sm font-medium">Preferred workout types</p>
+                  <p className="flex items-center gap-1.5 text-sm font-medium">
+                    <Dumbbell className="size-4 text-muted-foreground" aria-hidden />
+                    Preferred workout types
+                  </p>
                   <ChipGroup options={WORKOUT_CATEGORIES} value={watch('preferredWorkoutTypes')} onChange={(v) => setValue('preferredWorkoutTypes', v)} />
                 </div>
                 <Field label="Dietary preference">{(p) => <Select options={DIETARY_PREFERENCES} placeholder="Select" {...p} {...register('dietaryPreference')} />}</Field>
@@ -231,7 +240,7 @@ export default function OnboardingPage() {
                 </Button>
               ) : (
                 <Button type="submit" loading={isSubmitting}>
-                  Finish
+                  {!isSubmitting && <CheckCircle2 />} Finish
                 </Button>
               )}
             </div>

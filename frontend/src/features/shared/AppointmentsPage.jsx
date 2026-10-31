@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarClock, Globe, MapPin, Video } from 'lucide-react';
+import { CalendarCheck, CalendarClock, CalendarPlus, CalendarX, Check, CheckCircle2, ChevronRight, Clock, Globe, History, Inbox, MapPin, Save, Search, Send, Users, UserX, Video, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { ConfirmButton } from '@/components/ConfirmButton';
@@ -29,7 +29,7 @@ function RescheduleDialog({ booking, onOpenChange }) {
           </label>
           <div className="flex justify-end">
             <Button disabled={!slot} loading={propose.isPending} onClick={() => propose.mutate({ action: 'propose_reschedule', startAt: slot, ...(reason.trim() ? { reason: reason.trim() } : {}) })}>
-              Send proposal
+              {!propose.isPending && <Send />} Send proposal
             </Button>
           </div>
         </div>
@@ -73,6 +73,7 @@ function DetailsDialog({ booking, action, onOpenChange }) {
           )}
           <div className="flex justify-end">
             <Button type="submit" loading={save.isPending}>
+              {!save.isPending && (confirming ? <Check /> : <Save />)}
               {confirming ? 'Confirm' : 'Save'}
             </Button>
           </div>
@@ -107,15 +108,16 @@ function BookingCard({ b, as, onReschedule, onDetails }) {
             <p className="font-semibold">{other?.name}</p>
             <StatusBadge status={b.status} />
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+            <Clock className="size-3.5 shrink-0" aria-hidden />
             {formatTime(b.startAt, timezone)} – {formatTime(b.endAt, timezone)} · {b.professionalType === 'trainer' ? 'Training session' : 'Nutrition consultation'} · {b.fee ? formatCurrency(b.fee, b.currency) : 'No fee'}
           </p>
           <div className="mt-2 flex flex-wrap gap-2 text-xs">
-            <Badge>{b.mode === 'online' ? <Globe className="size-3" /> : <MapPin className="size-3" />} {titleCase(b.mode)}</Badge>
+            <Badge>{b.mode === 'online' ? <Globe className="size-3" aria-hidden /> : <MapPin className="size-3" aria-hidden />} {titleCase(b.mode)}</Badge>
             {b.location && <Badge>{b.location}</Badge>}
             {b.meetingLink && b.status === 'confirmed' && (
               <a href={b.meetingLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 font-medium text-primary hover:underline">
-                <Video className="size-3" /> Join link
+                <Video className="size-3" aria-hidden /> Join link
               </a>
             )}
           </div>
@@ -125,17 +127,17 @@ function BookingCard({ b, as, onReschedule, onDetails }) {
           {proposal?.startAt && b.status === 'reschedule_requested' && (
             <div className="mt-3 rounded-md border border-warning/30 bg-warning/5 p-3 text-sm">
               <p>
-                <CalendarClock className="mr-1 inline size-4 text-warning" />
+                <CalendarClock className="mr-1 inline size-4 text-warning" aria-hidden />
                 {proposalByMe ? 'You proposed' : `${other?.name} proposed`} <span className="font-semibold">{formatDate(proposal.startAt, timezone, { dateStyle: 'medium', timeStyle: 'short' })}</span>
                 {proposal.reason && <span className="text-muted-foreground"> — {proposal.reason}</span>}
               </p>
               {!proposalByMe && (
                 <div className="mt-2 flex gap-2">
                   <Button size="sm" onClick={() => act.mutate({ action: 'accept_reschedule' })} loading={act.isPending && act.variables?.action === 'accept_reschedule'}>
-                    Accept new time
+                    {!(act.isPending && act.variables?.action === 'accept_reschedule') && <Check />} Accept new time
                   </Button>
                   <Button size="sm" variant="secondary" onClick={() => act.mutate({ action: 'decline_reschedule' })}>
-                    Keep original
+                    <XCircle /> Keep original
                   </Button>
                 </div>
               )}
@@ -146,36 +148,36 @@ function BookingCard({ b, as, onReschedule, onDetails }) {
           {isPro && b.status === 'requested' && (
             <>
               <Button size="sm" onClick={() => onDetails(b, 'confirm')}>
-                Confirm
+                <Check /> Confirm
               </Button>
-              <ConfirmButton size="sm" variant="secondary" title="Decline this request?" confirmLabel="Decline" destructive withReason onConfirm={(reason) => act.mutateAsync({ action: 'reject', ...(reason ? { reason } : {}) })}>
-                Decline
+              <ConfirmButton size="sm" variant="secondary" title="Decline this request?" confirmLabel="Decline" confirmIcon={XCircle} destructive withReason onConfirm={(reason) => act.mutateAsync({ action: 'reject', ...(reason ? { reason } : {}) })}>
+                <XCircle /> Decline
               </ConfirmButton>
             </>
           )}
           {isPro && b.status === 'confirmed' && started && (
             <>
               <Button size="sm" onClick={() => act.mutate({ action: 'complete' })} loading={act.isPending && act.variables?.action === 'complete'}>
-                Mark complete
+                {!(act.isPending && act.variables?.action === 'complete') && <CheckCircle2 />} Mark complete
               </Button>
               <Button size="sm" variant="secondary" onClick={() => act.mutate({ action: 'no_show' })}>
-                No-show
+                <UserX /> No-show
               </Button>
             </>
           )}
           {isPro && ['requested', 'confirmed'].includes(b.status) && !started && (
             <Button size="sm" variant="ghost" onClick={() => onDetails(b, 'update_details')}>
-              Details
+              Details <ChevronRight />
             </Button>
           )}
           {['requested', 'confirmed'].includes(b.status) && !started && (
             <Button size="sm" variant="ghost" onClick={() => onReschedule(b)}>
-              Reschedule
+              <CalendarClock /> Reschedule
             </Button>
           )}
           {blocking && !started && (
-            <ConfirmButton size="sm" variant="ghost" title="Cancel this appointment?" description="The other party will be notified by email." confirmLabel="Cancel appointment" destructive withReason onConfirm={(reason) => cancel.mutateAsync(reason)}>
-              Cancel
+            <ConfirmButton size="sm" variant="ghost" title="Cancel this appointment?" description="The other party will be notified by email." confirmLabel="Cancel appointment" confirmIcon={CalendarX} destructive withReason onConfirm={(reason) => cancel.mutateAsync(reason)}>
+              <CalendarX /> Cancel
             </ConfirmButton>
           )}
         </div>
@@ -204,9 +206,17 @@ function BookingList({ as }) {
         className="mb-4"
       >
         <TabsList>
-          <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-          {as === 'professional' && <TabsTrigger value="requests">Needs action</TabsTrigger>}
-          <TabsTrigger value="all">History</TabsTrigger>
+          <TabsTrigger value="upcoming">
+            <CalendarClock /> Upcoming
+          </TabsTrigger>
+          {as === 'professional' && (
+            <TabsTrigger value="requests">
+              <Inbox /> Needs action
+            </TabsTrigger>
+          )}
+          <TabsTrigger value="all">
+            <History /> History
+          </TabsTrigger>
         </TabsList>
       </Tabs>
       <QueryState
@@ -218,7 +228,10 @@ function BookingList({ as }) {
             description={as === 'member' ? 'Book sessions with verified trainers and nutritionists from Discover.' : 'Publish your availability so members can book you.'}
             action={
               <Button asChild variant="secondary">
-                <Link to={as === 'member' ? '/app/discover?tab=trainers' : `/app/${activeRole === 'nutritionist' || !hasRole('trainer') ? 'nutritionist' : 'trainer'}/schedule`}>{as === 'member' ? 'Find a professional' : 'Set availability'}</Link>
+                <Link to={as === 'member' ? '/app/discover?tab=trainers' : `/app/${activeRole === 'nutritionist' || !hasRole('trainer') ? 'nutritionist' : 'trainer'}/schedule`}>
+                  {as === 'member' ? <Search /> : <CalendarPlus />}
+                  {as === 'member' ? 'Find a professional' : 'Set availability'}
+                </Link>
               </Button>
             }
           />
@@ -254,8 +267,12 @@ export default function AppointmentsPage() {
           isPro && (
             <Tabs value={as} onValueChange={setAs}>
               <TabsList>
-                <TabsTrigger value="member">My bookings</TabsTrigger>
-                <TabsTrigger value="professional">My clients' bookings</TabsTrigger>
+                <TabsTrigger value="member">
+                  <CalendarCheck /> My bookings
+                </TabsTrigger>
+                <TabsTrigger value="professional">
+                  <Users /> My clients' bookings
+                </TabsTrigger>
               </TabsList>
             </Tabs>
           )

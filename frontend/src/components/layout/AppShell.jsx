@@ -1,4 +1,4 @@
-import { LogOut, Menu, MailWarning, UserCircle } from 'lucide-react';
+import { LogOut, MailCheck, MailWarning, Menu, UserCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { toast } from 'sonner';
@@ -53,10 +53,10 @@ function VerifyEmailBanner() {
   };
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-warning/20 bg-warning/10 px-4 py-2.5 text-sm text-warning sm:px-6">
-      <MailWarning className="size-4 shrink-0" />
+      <MailWarning className="size-4 shrink-0" aria-hidden />
       <span className="flex-1">Verify your email to request memberships, connect with professionals and book sessions.</span>
       <Button size="sm" variant="secondary" loading={sending} onClick={resend}>
-        Resend email
+        {!sending && <MailCheck />} Resend email
       </Button>
     </div>
   );
@@ -103,19 +103,19 @@ export function AppShell() {
   const current = [...items].sort((a, b) => b.to.length - a.to.length).find((i) => (i.end ? location.pathname === i.to : location.pathname.startsWith(i.to)));
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
       <title>{current ? `${current.label} · FitSphere` : 'FitSphere'}</title>
       <a href="#main-content" className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border bg-card/40 lg:flex">
-        <div className="px-5 py-5">
+        <div className="flex h-15 shrink-0 items-center border-b border-border px-5">
           <Link to="/app" aria-label="FitSphere home">
             <Logo />
           </Link>
         </div>
-        <div className="px-3 pb-3">
+        <div className="px-3 pb-3 pt-4">
           <RoleSwitcher />
         </div>
         <nav className="scrollbar-thin flex-1 space-y-0.5 overflow-y-auto px-3 pb-4" aria-label="Main">
@@ -126,7 +126,7 @@ export function AppShell() {
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-background/85 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-15 items-center gap-3 border-b border-border bg-background/85 px-3 backdrop-blur lg:pl-4 lg:pr-6">
           <Link to="/app" className="lg:hidden" aria-label="FitSphere home">
             <Logo />
           </Link>
@@ -138,8 +138,10 @@ export function AppShell() {
         <AnnouncementBanner />
         <VerifyEmailBanner />
 
-        <main id="main-content" tabIndex={-1} key={location.pathname} className="mx-auto w-full max-w-7xl flex-1 animate-fade-in px-4 pb-28 pt-6 sm:px-6 lg:pb-10">
-          <Outlet />
+        <main id="main-content" tabIndex={-1} className="w-full flex-1 px-4 pb-28 pt-6 focus:outline-none sm:px-8 lg:pb-10 lg:pt-8">
+          <div key={location.pathname} className="mx-auto w-full max-w-6xl animate-fade-in">
+            <Outlet />
+          </div>
         </main>
       </div>
 

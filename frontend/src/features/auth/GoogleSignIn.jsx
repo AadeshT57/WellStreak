@@ -39,10 +39,10 @@ export function GoogleButton({ label = 'Continue with Google', next }) {
   const href = `${API_BASE_URL}/auth/google/start${next ? `?next=${encodeURIComponent(safeNext(next))}` : ''}`;
   return (
     <>
-      <a href={href} className={cn(buttonVariants({ variant: 'secondary' }), 'w-full')}>
+      <a href={href} className={cn(buttonVariants({ variant: 'secondary' }), 'h-9 w-full')}>
         <GoogleMark /> {label}
       </a>
-      <div className="my-6 flex items-center gap-3 text-xs text-subtle">
+      <div className="flex items-center gap-3 text-xs text-subtle">
         <span className="h-px flex-1 bg-border" />
         or use your email
         <span className="h-px flex-1 bg-border" />
@@ -55,7 +55,7 @@ export function AuthErrorAlert({ code }) {
   const message = code && GOOGLE_ERRORS[code];
   if (!message) return null;
   return (
-    <div role="alert" className="mb-5 flex items-start gap-2 rounded-md border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm text-danger">
+    <div role="alert" className="flex items-start gap-2 rounded-md border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm text-danger">
       <AlertCircle className="mt-0.5 size-4 shrink-0" /> {message}
     </div>
   );

@@ -64,7 +64,7 @@ export function ExercisePicker({ onPick, category }) {
             <Plus /> Add “{debounced}” once
           </Button>
           <Button size="sm" variant="ghost" loading={saveCustom.isPending} onClick={() => saveCustom.mutate(debounced)}>
-            <BookmarkPlus /> Save to my library
+            {!saveCustom.isPending && <BookmarkPlus />} Save to my library
           </Button>
         </div>
       )}

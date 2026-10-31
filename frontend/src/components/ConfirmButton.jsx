@@ -1,3 +1,4 @@
+import { AlertTriangle, Check, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/overlays';
@@ -7,7 +8,8 @@ import { Textarea } from '@/components/ui/primitives';
  * Controlled confirmation dialog. `onConfirm(reason)` may return a promise; if it rejects the
  * dialog stays open (the caller is responsible for surfacing the error).
  */
-export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel = 'Confirm', onConfirm, withReason = false, reasonLabel = 'Reason (optional)', reasonRequired = false, destructive = false }) {
+export function ConfirmDialog({ open, onOpenChange, title, description, confirmLabel = 'Confirm', confirmIcon, onConfirm, withReason = false, reasonLabel = 'Reason (optional)', reasonRequired = false, destructive = false }) {
+  const ConfirmIcon = confirmIcon || (destructive ? AlertTriangle : Check);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -37,9 +39,10 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
         )}
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            <X /> Cancel
           </Button>
           <Button variant={destructive ? 'destructive' : 'default'} loading={busy} disabled={reasonRequired && !reason.trim()} onClick={run}>
+            {!busy && <ConfirmIcon />}
             {confirmLabel}
           </Button>
         </div>
@@ -49,7 +52,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
 }
 
 /** Button that opens a ConfirmDialog. Do not place inside dropdown menus (they unmount on close). */
-export function ConfirmButton({ title, description, confirmLabel, onConfirm, withReason, reasonLabel, reasonRequired, destructive, children, ...buttonProps }) {
+export function ConfirmButton({ title, description, confirmLabel, confirmIcon, onConfirm, withReason, reasonLabel, reasonRequired, destructive, children, ...buttonProps }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -59,7 +62,7 @@ export function ConfirmButton({ title, description, confirmLabel, onConfirm, wit
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
-        {...{ title, description, confirmLabel, onConfirm, withReason, reasonLabel, reasonRequired, destructive }}
+        {...{ title, description, confirmLabel, confirmIcon, onConfirm, withReason, reasonLabel, reasonRequired, destructive }}
       />
     </>
   );

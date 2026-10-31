@@ -1,4 +1,4 @@
-import { UserPlus, Users } from 'lucide-react';
+import { BadgeCheck, Check, Clock, Send, Trash2, Undo2, UserCheck, UserPlus, Users, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmButton';
 import { Button } from '@/components/ui/button';
@@ -53,7 +53,7 @@ function InviteDialog({ open, onOpenChange, gymId }) {
           </label>
           <div className="flex justify-end">
             <Button type="submit" loading={invite.isPending}>
-              Send invitation
+              {!invite.isPending && <Send />} Send invitation
             </Button>
           </div>
         </form>
@@ -66,6 +66,8 @@ function InviteDialog({ open, onOpenChange, gymId }) {
 export function ProfessionalRow({ connection: c, gymId, onRemove }) {
   const respond = useAction(({ action }) => api.patch(`/connections/${c._id}`, { action }), { invalidate: [professionalsKey(gymId), ['gym-dashboard', gymId]] });
   const pendingIncoming = c.status === 'pending' && !c.initiatedByGym;
+  const accepting = respond.isPending && respond.variables?.action === 'accept';
+  const rejecting = respond.isPending && respond.variables?.action === 'reject';
   return (
     <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
       <Avatar src={c.profile?.avatar?.url} name={c.professional?.name} className="size-11" />
@@ -73,7 +75,9 @@ export function ProfessionalRow({ connection: c, gymId, onRemove }) {
         <p className="flex flex-wrap items-center gap-2 font-medium">
           {c.professional?.name || 'Former user'}
           <Badge tone="neutral">{c.type === 'trainer_gym' ? 'Trainer' : 'Nutritionist'}</Badge>
-          {c.profile?.verificationStatus === 'approved' && <Badge tone="success">Verified</Badge>}
+          {c.profile?.verificationStatus === 'approved' && <Badge tone="success">
+              <BadgeCheck className="size-3" aria-hidden /> Verified
+            </Badge>}
         </p>
         <p className="truncate text-sm text-muted-foreground">{c.profile?.headline || c.professional?.email}</p>
         {c.status === 'pending' && (
@@ -87,16 +91,16 @@ export function ProfessionalRow({ connection: c, gymId, onRemove }) {
         <StatusBadge status={c.status} />
         {pendingIncoming ? (
           <>
-            <Button size="sm" onClick={() => respond.mutate({ action: 'accept' })} loading={respond.isPending && respond.variables?.action === 'accept'}>
-              Accept
+            <Button size="sm" onClick={() => respond.mutate({ action: 'accept' })} loading={accepting}>
+              {!accepting && <Check />} Accept
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => respond.mutate({ action: 'reject' })} loading={respond.isPending && respond.variables?.action === 'reject'}>
-              Decline
+            <Button size="sm" variant="ghost" onClick={() => respond.mutate({ action: 'reject' })} loading={rejecting}>
+              {!rejecting && <XCircle />} Decline
             </Button>
           </>
         ) : (
           <Button size="sm" variant="ghost" onClick={() => onRemove(c)}>
-            {c.status === 'pending' ? 'Withdraw' : 'Remove'}
+            {c.status === 'pending' ? <Undo2 /> : <Trash2 />} {c.status === 'pending' ? 'Withdraw' : 'Remove'}
           </Button>
         )}
       </div>
@@ -115,6 +119,7 @@ export function useRemoveProfessional(gymId) {
       description="They will no longer appear on your public gym page. Their own account and clients are not affected."
       confirmLabel={target?.status === 'pending' ? 'Withdraw' : 'Remove'}
       destructive
+      confirmIcon={target?.status === 'pending' ? Undo2 : Trash2}
       onConfirm={() => remove.mutateAsync(target._id)}
     />
   );
@@ -144,7 +149,9 @@ export default function GymTrainersPage() {
             <div className="space-y-6">
               {pending.length > 0 && (
                 <section>
-                  <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Pending ({pending.length})</h2>
+                  <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                    <Clock className="size-4" aria-hidden /> Pending ({pending.length})
+                  </h2>
                   <div className="space-y-2">
                     {pending.map((c) => (
                       <ProfessionalRow key={c._id} connection={c} gymId={gymId} onRemove={setTarget} />
@@ -153,7 +160,9 @@ export default function GymTrainersPage() {
                 </section>
               )}
               <section>
-                <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Associated ({accepted.length})</h2>
+                <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                  <UserCheck className="size-4" aria-hidden /> Associated ({accepted.length})
+                </h2>
                 {accepted.length ? (
                   <div className="space-y-2">
                     {accepted.map((c) => (

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
+import { Building2, CheckCircle2, Clock, MapPin, Save, X } from 'lucide-react';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -106,7 +106,7 @@ function toForm(gym) {
   };
 }
 
-export function GymForm({ gym, onSubmit, submitLabel }) {
+export function GymForm({ gym, onSubmit, submitLabel, submitIcon: SubmitIcon = Save }) {
   const {
     register,
     control,
@@ -144,7 +144,7 @@ export function GymForm({ gym, onSubmit, submitLabel }) {
     <form onSubmit={handleSubmit(submit)} className="space-y-6" noValidate>
       <Card>
         <CardHeader>
-          <CardTitle>Basics</CardTitle>
+          <CardTitle icon={Building2}>Basics</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <Field label="Gym name" error={errors.name} required className="sm:col-span-2">
@@ -164,7 +164,7 @@ export function GymForm({ gym, onSubmit, submitLabel }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Location</CardTitle>
+          <CardTitle icon={MapPin}>Location</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <Field label="Street address" error={errors.address?.line1} required className="sm:col-span-2">
@@ -194,7 +194,7 @@ export function GymForm({ gym, onSubmit, submitLabel }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Operating hours</CardTitle>
+          <CardTitle icon={Clock}>Operating hours</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {hours.map((h, i) => (
@@ -215,7 +215,7 @@ export function GymForm({ gym, onSubmit, submitLabel }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Facilities & workout types</CardTitle>
+          <CardTitle icon={CheckCircle2}>Facilities & workout types</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-6 sm:grid-cols-2">
           <div className="space-y-1.5">
@@ -231,7 +231,7 @@ export function GymForm({ gym, onSubmit, submitLabel }) {
 
       <div className="flex justify-end">
         <Button type="submit" size="lg" loading={isSubmitting}>
-          {submitLabel}
+          {!isSubmitting && <SubmitIcon />} {submitLabel}
         </Button>
       </div>
     </form>

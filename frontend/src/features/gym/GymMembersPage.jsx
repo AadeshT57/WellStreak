@@ -1,4 +1,4 @@
-import { MoreHorizontal, Search, Users } from 'lucide-react';
+import { Ban, CalendarDays, Check, History, MoreHorizontal, RefreshCw, RotateCcw, Search, Users, Wallet, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/overlays';
@@ -21,9 +21,9 @@ const STATUS_FILTERS = [
 ];
 
 const NOTE_ACTIONS = {
-  reject: { title: 'Reject membership request', confirmLabel: 'Reject', destructive: true },
-  suspend: { title: 'Suspend membership', confirmLabel: 'Suspend', destructive: true },
-  cancel: { title: 'Cancel membership', confirmLabel: 'Cancel membership', destructive: true },
+  reject: { title: 'Reject membership request', confirmLabel: 'Reject', confirmIcon: XCircle, destructive: true },
+  suspend: { title: 'Suspend membership', confirmLabel: 'Suspend', confirmIcon: Ban, destructive: true },
+  cancel: { title: 'Cancel membership', confirmLabel: 'Cancel membership', confirmIcon: Ban, destructive: true },
 };
 
 /** Renders the row actions and the dialog for the selected one. Shared with the Requests page. */
@@ -45,10 +45,10 @@ export function MembershipActions({ membership: m, gymId }) {
       {m.status === 'pending' ? (
         <div className="flex gap-2">
           <Button size="sm" onClick={() => setOpen('approve')}>
-            Approve
+            <Check /> Approve
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setOpen('reject')}>
-            Reject
+            <XCircle /> Reject
           </Button>
         </div>
       ) : (
@@ -59,15 +59,31 @@ export function MembershipActions({ membership: m, gymId }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            {can.renew && <DropdownMenuItem onSelect={() => setOpen('renew')}>Renew</DropdownMenuItem>}
-            <DropdownMenuItem onSelect={() => setOpen('payments')}>Payments</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setOpen('history')}>History</DropdownMenuItem>
+            {can.renew && (
+              <DropdownMenuItem onSelect={() => setOpen('renew')}>
+                <RefreshCw /> Renew
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onSelect={() => setOpen('payments')}>
+              <Wallet /> Payments
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setOpen('history')}>
+              <History /> History
+            </DropdownMenuItem>
             {(can.suspend || can.reactivate || can.cancel) && <DropdownMenuSeparator />}
-            {can.reactivate && <DropdownMenuItem onSelect={() => setOpen('reactivate')}>Reactivate</DropdownMenuItem>}
-            {can.suspend && <DropdownMenuItem onSelect={() => setOpen('suspend')}>Suspend</DropdownMenuItem>}
+            {can.reactivate && (
+              <DropdownMenuItem onSelect={() => setOpen('reactivate')}>
+                <RotateCcw /> Reactivate
+              </DropdownMenuItem>
+            )}
+            {can.suspend && (
+              <DropdownMenuItem onSelect={() => setOpen('suspend')}>
+                <Ban /> Suspend
+              </DropdownMenuItem>
+            )}
             {can.cancel && (
               <DropdownMenuItem className="text-danger" onSelect={() => setOpen('cancel')}>
-                Cancel membership
+                <XCircle /> Cancel membership
               </DropdownMenuItem>
             )}
           </DropdownMenuContent>
@@ -107,7 +123,7 @@ export default function GymMembersPage() {
             set({ q: search.trim() });
           }}
         >
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
           <Input className="pl-9" placeholder="Search by name or exact email, then press Enter" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search members" />
         </form>
         <Select className="md:w-44" value={filters.status} onChange={(e) => set({ status: e.target.value, expiringInDays: '' })} options={STATUS_FILTERS} aria-label="Filter by status" />
@@ -172,7 +188,8 @@ export default function GymMembersPage() {
                     </div>
                     <StatusBadge status={m.status} />
                   </div>
-                  <p className="mt-2 text-sm text-muted-foreground">
+                  <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <CalendarDays className="size-3.5 shrink-0" aria-hidden />
                     {m.planSnapshot?.name || 'No plan yet'}
                     {m.endDate && ` · until ${formatDate(m.endDate, timezone)}`}
                   </p>

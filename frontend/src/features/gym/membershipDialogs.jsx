@@ -1,3 +1,4 @@
+import { Check, Plus, RefreshCw, RotateCcw, Wallet, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/overlays';
@@ -50,7 +51,7 @@ export function ActivateDialog({ membership, gymId, action, onOpenChange }) {
           </label>
           <div className="flex justify-end">
             <Button type="submit" disabled={!planId} loading={run.isPending}>
-              {action === 'approve' ? 'Approve & activate' : 'Reactivate'}
+              {!run.isPending && (action === 'approve' ? <Check /> : <RotateCcw />)} {action === 'approve' ? 'Approve & activate' : 'Reactivate'}
             </Button>
           </div>
         </form>
@@ -120,7 +121,7 @@ export function RenewDialog({ membership, gymId, onOpenChange }) {
           {withPayment && <PaymentFields value={payment} onChange={setPayment} />}
           <div className="flex justify-end">
             <Button type="submit" disabled={!planId} loading={run.isPending}>
-              Renew{plan ? ` for ${plan.durationDays} days` : ''}
+              {!run.isPending && <RefreshCw />} Renew{plan ? ` for ${plan.durationDays} days` : ''}
             </Button>
           </div>
         </form>
@@ -187,11 +188,13 @@ export function PaymentsDialog({ membership, gymId, onOpenChange }) {
               if (payment.amount !== '') add.mutate(paymentPayload(payment));
             }}
           >
-            <p className="text-sm font-semibold">Record a payment</p>
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <Wallet className="size-4 text-muted-foreground" aria-hidden /> Record a payment
+            </p>
             <PaymentFields value={payment} onChange={setPayment} />
             <div className="flex justify-end">
               <Button type="submit" loading={add.isPending}>
-                Add payment
+                {!add.isPending && <Plus />} Add payment
               </Button>
             </div>
           </form>
@@ -222,7 +225,7 @@ export function HistoryDialog({ membership, onOpenChange }) {
   );
 }
 
-export function NoteDialog({ title, confirmLabel, onConfirm, onOpenChange, destructive }) {
+export function NoteDialog({ title, confirmLabel, confirmIcon: ConfirmIcon, onConfirm, onOpenChange, destructive }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   return (
@@ -234,7 +237,7 @@ export function NoteDialog({ title, confirmLabel, onConfirm, onOpenChange, destr
         </label>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            <X /> Cancel
           </Button>
           <Button
             variant={destructive ? 'destructive' : 'default'}
@@ -251,7 +254,7 @@ export function NoteDialog({ title, confirmLabel, onConfirm, onOpenChange, destr
               }
             }}
           >
-            {confirmLabel}
+            {!busy && ConfirmIcon && <ConfirmIcon />} {confirmLabel}
           </Button>
         </div>
       </DialogContent>

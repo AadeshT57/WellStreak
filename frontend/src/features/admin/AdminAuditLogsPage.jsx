@@ -1,4 +1,4 @@
-import { ScrollText } from 'lucide-react';
+import { Clock, Filter, Globe, ScrollText, Target } from 'lucide-react';
 import { useState } from 'react';
 import { Card, Select } from '@/components/ui/primitives';
 import { EmptyState, PageHeader, Pagination, QueryState } from '@/components/ui/states';
@@ -37,7 +37,8 @@ export default function AdminAuditLogsPage() {
   return (
     <>
       <PageHeader title="Audit logs" description="An append-only record of sensitive administrative and security actions." />
-      <Card className="mb-4 p-3">
+      <Card className="mb-4 flex items-center gap-2 p-3">
+        <Filter className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <Select className="sm:w-64" value={filters.action} onChange={(e) => setFilters({ action: e.target.value, page: 1 })} options={ACTION_PREFIXES} aria-label="Filter by action" />
       </Card>
       <QueryState query={query} isEmpty={(d) => !d.items.length} empty={<EmptyState icon={ScrollText} title="No audit entries" />}>
@@ -52,16 +53,22 @@ export default function AdminAuditLogsPage() {
                       <span className="ml-2 text-muted-foreground">by {log.actor?.name || 'system'}</span>
                     </p>
                     {log.targetType && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        Target: {log.targetType}
+                      <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                        <Target className="size-3.5" aria-hidden /> Target: {log.targetType}
                         {log.targetId && <span className="text-subtle"> · {log.targetId}</span>}
                       </p>
                     )}
                     <Metadata value={log.metadata} />
                   </div>
                   <div className="shrink-0 text-xs text-muted-foreground sm:text-right">
-                    <p>{formatDateTime(log.createdAt, timezone)}</p>
-                    {log.ip && <p className="text-subtle">{log.ip}</p>}
+                    <p className="flex items-center gap-1 sm:justify-end">
+                      <Clock className="size-3.5" aria-hidden /> {formatDateTime(log.createdAt, timezone)}
+                    </p>
+                    {log.ip && (
+                      <p className="flex items-center gap-1 text-subtle sm:justify-end">
+                        <Globe className="size-3.5" aria-hidden /> {log.ip}
+                      </p>
+                    )}
                   </div>
                 </div>
               ))}

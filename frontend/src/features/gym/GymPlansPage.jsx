@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, ClipboardList, Pencil, Plus } from 'lucide-react';
+import { CalendarDays, Check, ClipboardList, Pencil, Plus, Power, PowerOff, Save, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -113,10 +113,10 @@ function PlanDialog({ open, onOpenChange, plan, gymId }) {
           </Field>
           <div className="flex justify-end gap-2 sm:col-span-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              <X /> Cancel
             </Button>
             <Button type="submit" loading={isSubmitting}>
-              {editing ? 'Save plan' : 'Create plan'}
+              {!isSubmitting && (editing ? <Save /> : <Plus />)} {editing ? 'Save plan' : 'Create plan'}
             </Button>
           </div>
         </form>
@@ -148,7 +148,8 @@ export default function GymPlansPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h3 className="font-semibold">{p.name}</h3>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <CalendarDays className="size-3.5 shrink-0" aria-hidden />
                       {titleCase(p.planType)} · {p.durationDays} days
                     </p>
                   </div>
@@ -160,7 +161,7 @@ export default function GymPlansPage() {
                   <ul className="mt-3 flex-1 space-y-1 text-sm">
                     {p.benefits.map((b) => (
                       <li key={b} className="flex items-start gap-2">
-                        <Check className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                        <Check className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
                         {b}
                       </li>
                     ))}
@@ -171,7 +172,7 @@ export default function GymPlansPage() {
                     <Pencil /> Edit
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => toggle.mutate({ id: p._id, isActive: !p.isActive })} loading={toggle.isPending && toggle.variables?.id === p._id}>
-                    {p.isActive ? 'Deactivate' : 'Activate'}
+                    {!(toggle.isPending && toggle.variables?.id === p._id) && (p.isActive ? <PowerOff /> : <Power />)} {p.isActive ? 'Deactivate' : 'Activate'}
                   </Button>
                 </div>
               </Card>

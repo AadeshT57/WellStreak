@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { CheckCircle2, ClipboardList, History, MoreHorizontal, Pencil, Plus, Target, Trash2, TrendingUp } from 'lucide-react';
+import { Calendar, CheckCircle2, ChevronDown, ClipboardList, Dumbbell, History, MoreHorizontal, Pencil, Plus, Save, Target, Trash2, TrendingUp, Utensils, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useSearchParams } from 'react-router';
@@ -98,9 +98,10 @@ function GoalDialog({ open, onOpenChange, goal }) {
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              <X /> Cancel
             </Button>
             <Button type="submit" loading={isSubmitting}>
+              {!isSubmitting && (editing ? <Save /> : <Plus />)}
               {editing ? 'Save changes' : 'Create goal'}
             </Button>
           </div>
@@ -141,7 +142,10 @@ function ProgressDialog({ goal, onOpenChange }) {
           </label>
           {goal?.progress?.length > 0 && (
             <div>
-              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">History</p>
+              <p className="mb-2 flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <History className="size-3.5" aria-hidden />
+                History
+              </p>
               <ul className="max-h-40 space-y-1 overflow-y-auto text-sm">
                 {[...goal.progress].reverse().map((p, i) => (
                   <li key={i} className="flex justify-between gap-2 text-muted-foreground">
@@ -156,7 +160,7 @@ function ProgressDialog({ goal, onOpenChange }) {
           )}
           <div className="flex justify-end">
             <Button type="submit" loading={save.isPending}>
-              Save
+              {!save.isPending && <Save />} Save
             </Button>
           </div>
         </form>
@@ -190,7 +194,7 @@ function GoalsTab() {
           <Plus /> New goal
         </Button>
       </div>
-      <QueryState query={query} empty={<EmptyState icon={Target} title={status === 'active' ? 'No active goals' : 'Nothing here yet'} description="Set a goal such as a target weight, a running distance or a strength milestone." action={<Button onClick={openNew}>Create a goal</Button>} />}>
+      <QueryState query={query} empty={<EmptyState icon={Target} title={status === 'active' ? 'No active goals' : 'Nothing here yet'} description="Set a goal such as a target weight, a running distance or a strength milestone." action={<Button onClick={openNew}><Plus /> Create a goal</Button>} />}>
         {({ items }) => (
           <div className="grid gap-4 md:grid-cols-2">
             {items.map((g) => {
@@ -249,14 +253,17 @@ function GoalsTab() {
                     </div>
                   )}
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs text-subtle">{g.status === 'completed' ? `Completed ${formatDate(g.completedAt, timezone)}` : g.targetDate ? `Target ${formatDate(g.targetDate, timezone)}` : `Started ${formatDate(g.createdAt, timezone)}`}</p>
+                    <p className="flex items-center gap-1 text-xs text-subtle">
+                      <Calendar className="size-3.5" aria-hidden />
+                      {g.status === 'completed' ? `Completed ${formatDate(g.completedAt, timezone)}` : g.targetDate ? `Target ${formatDate(g.targetDate, timezone)}` : `Started ${formatDate(g.createdAt, timezone)}`}
+                    </p>
                     {g.status === 'active' && (
                       <div className="flex gap-2">
                         <Button size="sm" variant="secondary" onClick={() => setProgressGoal(g)}>
                           <TrendingUp /> Update
                         </Button>
                         <Button size="sm" onClick={() => update.mutate({ id: g._id, status: 'completed' })} loading={update.isPending && update.variables?.id === g._id}>
-                          <CheckCircle2 /> Complete
+                          {!(update.isPending && update.variables?.id === g._id) && <CheckCircle2 />} Complete
                         </Button>
                       </div>
                     )}
@@ -297,7 +304,7 @@ function ActivityTab() {
       <ActivityTimeline items={items} timeZone={timezone} />
       {query.hasNextPage && (
         <Button variant="secondary" className="mt-6 w-full" onClick={() => query.fetchNextPage()} loading={query.isFetchingNextPage}>
-          Load older activity
+          {!query.isFetchingNextPage && <ChevronDown />} Load older activity
         </Button>
       )}
     </Card>
@@ -320,7 +327,10 @@ function PlanList({ kind }) {
               <p className="mt-1 text-xs text-muted-foreground">
                 By {p.createdBy?.name || 'your coach'} · {kind === 'workout' ? `${p.durationWeeks} weeks · ${p.frequencyPerWeek}×/week` : `${p.durationDays} days · ${p.meals?.length || 0} meals`}
               </p>
-              <p className="mt-2 text-xs text-subtle">Assigned {formatDate(p.startDate || p.createdAt, timezone)}</p>
+              <p className="mt-2 flex items-center gap-1 text-xs text-subtle">
+                <Calendar className="size-3.5" aria-hidden />
+                Assigned {formatDate(p.startDate || p.createdAt, timezone)}
+              </p>
             </Link>
           ))}
         </div>
@@ -333,11 +343,17 @@ function PlansTab() {
   return (
     <div className="space-y-6">
       <section>
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Workout plans</h3>
+        <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          <Dumbbell className="size-4" aria-hidden />
+          Workout plans
+        </h3>
         <PlanList kind="workout" />
       </section>
       <section>
-        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Meal plans</h3>
+        <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          <Utensils className="size-4" aria-hidden />
+          Meal plans
+        </h3>
         <PlanList kind="meal" />
       </section>
       <p className="text-xs text-subtle">Plans are general fitness and wellness guidance, not medical treatment.</p>
@@ -354,16 +370,13 @@ export default function MyFitnessPage() {
       <Tabs defaultValue={initial}>
         <TabsList>
           <TabsTrigger value="goals">
-            <Target className="mr-1.5 inline size-4" />
-            Goals
+            <Target /> Goals
           </TabsTrigger>
           <TabsTrigger value="activity">
-            <History className="mr-1.5 inline size-4" />
-            Activity
+            <History /> Activity
           </TabsTrigger>
           <TabsTrigger value="plans">
-            <ClipboardList className="mr-1.5 inline size-4" />
-            Assigned plans
+            <ClipboardList /> Assigned plans
           </TabsTrigger>
         </TabsList>
         <TabsContent value="goals">

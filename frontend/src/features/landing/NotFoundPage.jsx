@@ -1,3 +1,4 @@
+import { Home } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 
@@ -9,7 +10,9 @@ export default function NotFoundPage() {
       <h1 className="text-xl font-semibold">This page doesn&apos;t exist</h1>
       <p className="text-sm text-muted-foreground">The link may be broken or the page may have moved.</p>
       <Button asChild className="mt-2">
-        <Link to="/">Back to home</Link>
+        <Link to="/">
+          <Home /> Back to home
+        </Link>
       </Button>
     </div>
   );

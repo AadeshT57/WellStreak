@@ -1,4 +1,6 @@
-import { AlertTriangle, ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
+import { AlertTriangle, Ban, CheckCircle2, ChevronLeft, ChevronRight, Circle, Clock, Inbox, Info, RotateCw, XCircle } from 'lucide-react';
+import { useLocation } from 'react-router';
+import { NAVIGATION } from '@/components/layout/navigation';
 import { apiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
@@ -29,7 +31,7 @@ export function ErrorState({ error, onRetry, className }) {
       <p className="mt-1 text-sm text-muted-foreground">{message}</p>
       {onRetry && (
         <Button variant="secondary" size="sm" className="mt-4" onClick={onRetry}>
-          Try again
+          <RotateCw /> Try again
         </Button>
       )}
     </div>
@@ -92,21 +94,50 @@ export function Pagination({ meta, onPage }) {
   );
 }
 
+const STATUS_ICON = { success: CheckCircle2, warning: Clock, danger: XCircle, info: Info, neutral: Circle };
+const NEUTRAL_STOPPED = new Set(['cancelled', 'revoked', 'deactivated', 'expired']);
+
 export function StatusBadge({ status, className }) {
+  const tone = STATUS_TONE[status] || 'neutral';
+  const Icon = NEUTRAL_STOPPED.has(status) ? Ban : STATUS_ICON[tone];
   return (
-    <Badge tone={STATUS_TONE[status] || 'neutral'} className={className}>
+    <Badge tone={tone} className={className}>
+      <Icon className="size-3" aria-hidden />
       {titleCase(status)}
     </Badge>
   );
 }
 
-export function PageHeader({ title, description, actions, eyebrow }) {
+const NAV_ITEMS = Object.values(NAVIGATION).flat();
+
+/** The sidebar icon for the current route; detail pages inherit their section's icon. */
+function useRouteIcon() {
+  const { pathname } = useLocation();
+  let best;
+  for (const item of NAV_ITEMS) {
+    const matches = item.end ? pathname === item.to : pathname === item.to || pathname.startsWith(`${item.to}/`);
+    if (matches && (!best || item.to.length > best.to.length)) best = item;
+  }
+  return best?.icon;
+}
+
+/** `icon` overrides the route's sidebar icon; pass `icon={null}` to hide it. */
+export function PageHeader({ title, description, actions, eyebrow, icon }) {
+  const routeIcon = useRouteIcon();
+  const Icon = icon === undefined ? routeIcon : icon;
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        {eyebrow && <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-primary">{eyebrow}</p>}
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+      <div className="flex items-start gap-3.5">
+        {Icon && (
+          <span aria-hidden className="mt-0.5 hidden size-11 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary ring-1 ring-primary/15 sm:flex">
+            <Icon className="size-5" />
+          </span>
+        )}
+        <div className="min-w-0">
+          {eyebrow && <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-primary">{eyebrow}</p>}
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>

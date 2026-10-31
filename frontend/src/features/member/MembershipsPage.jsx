@@ -1,4 +1,4 @@
-import { Building2, CalendarCheck, MapPin, QrCode, RefreshCw } from 'lucide-react';
+import { Ban, Building2, Calendar, CalendarCheck, CreditCard, History, MapPin, QrCode, RefreshCw, Search, Timer, Wallet, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ConfirmButton } from '@/components/ConfirmButton';
@@ -32,7 +32,7 @@ function PassBody({ pass, onRefresh, refreshing }) {
         {ms === 0 && (
           <div className="absolute inset-0 flex items-center justify-center">
             <Button onClick={onRefresh} loading={refreshing}>
-              <RefreshCw /> Refresh pass
+              {!refreshing && <RefreshCw />} Refresh pass
             </Button>
           </div>
         )}
@@ -40,7 +40,10 @@ function PassBody({ pass, onRefresh, refreshing }) {
       <p className="mt-4 text-sm">
         {pass.membership.planSnapshot?.name} · valid until {formatDate(pass.membership.endDate, timezone)}
       </p>
-      <p className="mt-1 text-xs text-muted-foreground">{ms > 0 ? `Code refreshes automatically · expires in ${label}` : 'This code has expired'}</p>
+      <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+        <Timer className="size-3.5" aria-hidden />
+        {ms > 0 ? `Code refreshes automatically · expires in ${label}` : 'This code has expired'}
+      </p>
       {ms > 0 && (
         <details className="mt-3 w-full text-left text-xs text-muted-foreground">
           <summary className="cursor-pointer text-center">Scanner not working? Show code</summary>
@@ -84,7 +87,7 @@ function AttendanceHistory() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Check-in history</CardTitle>
+        <CardTitle icon={History}>Check-in history</CardTitle>
       </CardHeader>
       <CardContent>
         <QueryState query={query} empty={<p className="text-sm text-muted-foreground">Your gym check-ins will appear here.</p>}>
@@ -94,7 +97,7 @@ function AttendanceHistory() {
                 {items.map((a) => (
                   <li key={a._id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                     <span className="flex items-center gap-2">
-                      <CalendarCheck className="size-4 text-primary" />
+                      <CalendarCheck className="size-4 text-primary" aria-hidden />
                       {a.gym?.name}
                     </span>
                     <span className="text-muted-foreground">{formatDateTime(a.checkedInAt, timezone)}</span>
@@ -123,12 +126,14 @@ export default function MembershipsPage() {
         description="Your memberships, digital passes and check-in history."
         actions={
           <Button asChild variant="secondary">
-            <Link to="/app/discover">Find a gym</Link>
+            <Link to="/app/discover">
+              <Search /> Find a gym
+            </Link>
           </Button>
         }
       />
       <div className="space-y-6">
-        <QueryState query={query} empty={<EmptyState icon={Building2} title="No gym memberships" description="You can use FitSphere without a gym. When you're ready, browse verified gyms and request a membership." action={<Button asChild><Link to="/app/discover">Explore gyms</Link></Button>} />}>
+        <QueryState query={query} empty={<EmptyState icon={Building2} title="No gym memberships" description="You can use FitSphere without a gym. When you're ready, browse verified gyms and request a membership." action={<Button asChild><Link to="/app/discover"><Search /> Explore gyms</Link></Button>} />}>
           {(items) => (
             <div className="grid gap-4 md:grid-cols-2">
               {items.map((m) => (
@@ -144,7 +149,7 @@ export default function MembershipsPage() {
                       </div>
                       {m.gym?.address?.city && (
                         <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                          <MapPin className="size-3" />
+                          <MapPin className="size-3.5" aria-hidden />
                           {m.gym.address.line1}, {m.gym.address.city}
                         </p>
                       )}
@@ -152,16 +157,25 @@ export default function MembershipsPage() {
                   </div>
                   <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
                     <div>
-                      <dt className="text-xs text-muted-foreground">Plan</dt>
+                      <dt className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <CreditCard className="size-3.5" aria-hidden />
+                        Plan
+                      </dt>
                       <dd>{m.planSnapshot?.name || 'To be assigned by the gym'}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-muted-foreground">{m.status === 'pending' ? 'Requested' : 'Valid'}</dt>
+                      <dt className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Calendar className="size-3.5" aria-hidden />
+                        {m.status === 'pending' ? 'Requested' : 'Valid'}
+                      </dt>
                       <dd>{m.status === 'pending' ? formatDate(m.createdAt, timezone) : m.endDate ? `${formatDate(m.startDate, timezone)} – ${formatDate(m.endDate, timezone)}` : '—'}</dd>
                     </div>
                     {m.planSnapshot?.price != null && (
                       <div>
-                        <dt className="text-xs text-muted-foreground">Payments recorded</dt>
+                        <dt className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <Wallet className="size-3.5" aria-hidden />
+                          Payments recorded
+                        </dt>
                         <dd>
                           {formatCurrency(m.paymentSummary.paid, m.planSnapshot.currency)} of {formatCurrency(m.planSnapshot.price, m.planSnapshot.currency)}
                         </dd>
@@ -181,11 +195,12 @@ export default function MembershipsPage() {
                         title={m.status === 'pending' ? 'Withdraw request?' : 'Cancel membership?'}
                         description={m.status === 'active' ? 'Your pass will stop working immediately. Refunds, if any, are handled by the gym.' : undefined}
                         confirmLabel={m.status === 'pending' ? 'Withdraw' : 'Cancel membership'}
+                        confirmIcon={Ban}
                         destructive
                         withReason
                         onConfirm={(note) => cancel.mutateAsync({ id: m._id, note })}
                       >
-                        {m.status === 'pending' ? 'Withdraw request' : 'Cancel'}
+                        <X /> {m.status === 'pending' ? 'Withdraw request' : 'Cancel'}
                       </ConfirmButton>
                     )}
                   </div>

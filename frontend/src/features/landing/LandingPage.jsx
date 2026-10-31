@@ -172,7 +172,7 @@ export default function LandingPage() {
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute -top-40 left-1/3 size-[40rem] -translate-x-1/2 rounded-full bg-primary/12 blur-3xl" />
         <div className="pointer-events-none absolute -top-24 right-0 size-[28rem] rounded-full bg-accent/8 blur-3xl" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-14 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:pb-24">
+        <div className="relative mx-auto grid max-w-[76rem] items-center gap-14 px-4 pb-20 pt-16 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary-soft px-3 py-1 text-xs font-medium text-primary">
               <Users className="size-3.5" /> For members, gyms, trainers and nutritionists
@@ -186,7 +186,7 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild size="lg">
                 <Link to={authed ? '/app' : '/register'}>
-                  {authed ? 'Open dashboard' : 'Create a free account'} <ArrowRight />
+                  {authed ? 'Open dashboard' : 'Get started for free'} <ArrowRight />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="secondary">
@@ -207,7 +207,7 @@ export default function LandingPage() {
 
       {/* Stats strip */}
       <section className="border-y border-border bg-card/50" aria-label="FitSphere at a glance">
-        <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-8 lg:grid-cols-4">
+        <dl className="mx-auto grid max-w-[76rem] grid-cols-2 gap-6 px-4 py-8 lg:grid-cols-4">
           {STATS.map((s) => (
             <div key={s.value} className="text-center">
               <dt className="text-2xl font-extrabold tracking-tight text-primary sm:text-3xl">{s.value}</dt>
@@ -218,7 +218,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section id="features" className="scroll-mt-24 mx-auto max-w-6xl px-5 py-20">
+      <section id="features" className="scroll-mt-24 mx-auto max-w-[76rem] px-4 py-20">
         <SectionHeading eyebrow="Features" title="Everything you need to train smarter" text="A complete personal fitness tracker that works on its own — no gym membership required." />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ icon: Icon, title, text }) => (
@@ -235,7 +235,7 @@ export default function LandingPage() {
 
       {/* For professionals */}
       <section id="professionals" className="scroll-mt-24 border-y border-border bg-card/40">
-        <div className="mx-auto max-w-6xl px-5 py-20">
+        <div className="mx-auto max-w-[76rem] px-4 py-20">
           <SectionHeading eyebrow="For professionals" title="Run your fitness business in the same app" text="Add a professional role to your account. Your listing goes live once our team verifies it." />
           <div className="grid gap-4 lg:grid-cols-3">
             {AUDIENCES.map(({ icon: Icon, title, role, points }) => (
@@ -260,7 +260,7 @@ export default function LandingPage() {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="scroll-mt-24 mx-auto max-w-6xl px-5 py-20">
+      <section id="how-it-works" className="scroll-mt-24 mx-auto max-w-[76rem] px-4 py-20">
         <SectionHeading eyebrow="How it works" title="Up and running in three steps" />
         <ol className="grid gap-6 md:grid-cols-3">
           {STEPS.map((s, i) => (
@@ -275,7 +275,7 @@ export default function LandingPage() {
 
       {/* Privacy */}
       <section id="privacy" className="scroll-mt-24 border-y border-border bg-card/40">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-[76rem] items-center gap-12 px-4 py-20 lg:grid-cols-2">
           <div>
             <p className="text-sm font-semibold text-primary">Privacy by design</p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Your health data, on your terms</h2>
@@ -325,7 +325,7 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="scroll-mt-24 mx-auto max-w-3xl px-5 py-20">
+      <section id="faq" className="scroll-mt-24 mx-auto max-w-3xl px-4 py-20">
         <SectionHeading eyebrow="FAQ" title="Questions, answered" />
         <div className="space-y-3">
           {FAQS.map((f) => (
@@ -341,7 +341,7 @@ export default function LandingPage() {
       </section>
 
       {/* Final call to action */}
-      <section className="mx-auto max-w-6xl px-5 pb-20">
+      <section className="mx-auto max-w-[76rem] px-4 pb-20">
         <div className="relative overflow-hidden rounded-xl border border-primary/30 bg-primary-soft px-6 py-10 sm:px-10">
           <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-primary/15 blur-3xl" />
           <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
@@ -351,7 +351,7 @@ export default function LandingPage() {
             </div>
             <Button asChild size="lg" className="shrink-0">
               <Link to={authed ? '/app' : '/register'}>
-                {authed ? 'Open dashboard' : 'Create your free account'} <ArrowRight />
+                {authed ? 'Open dashboard' : 'Get started for free'} <ArrowRight />
               </Link>
             </Button>
           </div>

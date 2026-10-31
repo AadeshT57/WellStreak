@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarClock, CheckCircle2, Inbox, ShieldAlert, Users } from 'lucide-react';
+import { Activity, ArrowRight, CalendarCheck, CalendarClock, CalendarDays, Check, CheckCircle2, Clock, Inbox, ShieldAlert, UserPlus, Users, XCircle } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/primitives';
@@ -21,11 +21,13 @@ function VerificationNotice({ status, type }) {
   };
   return (
     <Card className="mb-6 flex flex-col gap-3 border-warning/30 bg-warning/5 p-4 sm:flex-row sm:items-center">
-      <ShieldAlert className="size-5 shrink-0 text-warning" />
+      <ShieldAlert className="size-5 shrink-0 text-warning" aria-hidden />
       <p className="flex-1 text-sm">{copy[status] || copy.unverified}</p>
       {status !== 'suspended' && status !== 'pending' && (
         <Button asChild size="sm" variant="secondary">
-          <Link to={`${appBase(type)}/profile`}>Open profile</Link>
+          <Link to={`${appBase(type)}/profile`}>
+            Open profile <ArrowRight />
+          </Link>
         </Button>
       )}
     </Card>
@@ -34,6 +36,7 @@ function VerificationNotice({ status, type }) {
 
 function PendingRequests({ items, type }) {
   const respond = useAction(({ id, action }) => api.patch(`/connections/${id}`, { action }), { invalidate: [proKey(type)] });
+  const busy = (id, action) => respond.isPending && respond.variables?.id === id && respond.variables.action === action;
   if (!items.length) return <p className="text-sm text-muted-foreground">No pending requests.</p>;
   return (
     <ul className="divide-y divide-border">
@@ -48,11 +51,11 @@ function PendingRequests({ items, type }) {
             {c.message && <p className="mt-1 text-sm text-muted-foreground">“{c.message}”</p>}
           </div>
           <div className="flex gap-2">
-            <Button size="sm" onClick={() => respond.mutate({ id: c._id, action: 'accept' })} loading={respond.isPending && respond.variables?.id === c._id && respond.variables.action === 'accept'}>
-              Accept
+            <Button size="sm" onClick={() => respond.mutate({ id: c._id, action: 'accept' })} loading={busy(c._id, 'accept')}>
+              {!busy(c._id, 'accept') && <Check />} Accept
             </Button>
-            <Button size="sm" variant="ghost" onClick={() => respond.mutate({ id: c._id, action: 'reject' })} loading={respond.isPending && respond.variables?.id === c._id && respond.variables.action === 'reject'}>
-              Decline
+            <Button size="sm" variant="ghost" onClick={() => respond.mutate({ id: c._id, action: 'reject' })} loading={busy(c._id, 'reject')}>
+              {!busy(c._id, 'reject') && <XCircle />} Decline
             </Button>
           </div>
         </li>
@@ -69,7 +72,8 @@ function SessionList({ items, timezone, empty, showDate }) {
         <li key={b._id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
           <div className="min-w-0">
             <p className="truncate font-medium">{b.member?.name}</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Clock className="size-3.5 shrink-0" aria-hidden />
               {showDate && `${formatDate(b.startAt, timezone, { weekday: 'short', day: 'numeric', month: 'short' })} · `}
               {formatTime(b.startAt, timezone)} – {formatTime(b.endAt, timezone)} · {titleCase(b.mode)}
             </p>
@@ -101,7 +105,7 @@ export default function ProOverviewPage({ type }) {
             <div className="mt-6 grid gap-6 lg:grid-cols-2">
               <Card>
                 <CardHeader>
-                  <CardTitle>Client requests</CardTitle>
+                  <CardTitle icon={UserPlus}>Client requests</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <PendingRequests items={d.pendingRequests} type={type} />
@@ -109,7 +113,7 @@ export default function ProOverviewPage({ type }) {
               </Card>
               <Card>
                 <CardHeader className="flex-row items-center justify-between">
-                  <CardTitle>Today&apos;s schedule</CardTitle>
+                  <CardTitle icon={CalendarDays}>Today&apos;s schedule</CardTitle>
                   <Button asChild size="sm" variant="ghost">
                     <Link to="/app/appointments">
                       <CalendarCheck /> All appointments
@@ -122,7 +126,7 @@ export default function ProOverviewPage({ type }) {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>Upcoming</CardTitle>
+                  <CardTitle icon={CalendarClock}>Upcoming</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <SessionList items={d.upcoming} timezone={timezone} empty="No upcoming sessions. Set your availability so clients can book." showDate />
@@ -130,7 +134,7 @@ export default function ProOverviewPage({ type }) {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>Recent client activity</CardTitle>
+                  <CardTitle icon={Activity}>Recent client activity</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {d.recentActivity.length ? (

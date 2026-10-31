@@ -1,4 +1,4 @@
-import { BadgeCheck, FileText } from 'lucide-react';
+import { BadgeCheck, Check, FileText, Filter, History, Mail, MessageSquareMore, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmButton';
 import { Button } from '@/components/ui/button';
@@ -11,9 +11,9 @@ import { useAction, useApi } from '@/lib/hooks';
 import { formatCurrency, formatDate, formatDateTime, relativeTime, titleCase } from '@/lib/utils';
 
 const ACTIONS = {
-  approve: { label: 'Approve', noteRequired: false, destructive: false, description: 'The profile becomes verified and appears in discovery.' },
-  request_info: { label: 'Request info', noteRequired: true, destructive: false, description: 'Explain what is missing; the professional can update and resubmit.' },
-  reject: { label: 'Reject', noteRequired: true, destructive: true, description: 'The professional is told why and may resubmit later.' },
+  approve: { label: 'Approve', icon: Check, noteRequired: false, destructive: false, description: 'The profile becomes verified and appears in discovery.' },
+  request_info: { label: 'Request info', icon: MessageSquareMore, noteRequired: true, destructive: false, description: 'Explain what is missing; the professional can update and resubmit.' },
+  reject: { label: 'Reject', icon: XCircle, noteRequired: true, destructive: true, description: 'The professional is told why and may resubmit later.' },
 };
 
 function Detail({ id, onOpenChange, onAction }) {
@@ -37,8 +37,8 @@ function Detail({ id, onOpenChange, onAction }) {
                   <Badge>{titleCase(v.professionalType)}</Badge>
                   <StatusBadge status={v.status} />
                 </div>
-                <p className="text-muted-foreground">
-                  {v.user?.email} · account created {formatDate(v.user?.createdAt, timezone)}
+                <p className="flex items-center gap-1.5 text-muted-foreground">
+                  <Mail className="size-4 shrink-0" aria-hidden /> {v.user?.email} · account created {formatDate(v.user?.createdAt, timezone)}
                 </p>
                 {v.submissionNote && (
                   <p className="rounded-md bg-background p-3">
@@ -73,13 +73,15 @@ function Detail({ id, onOpenChange, onAction }) {
                   </div>
                 )}
                 <div>
-                  <p className="mb-1 font-medium">Documents</p>
+                  <p className="mb-1 flex items-center gap-1.5 font-medium">
+                    <FileText className="size-4 text-muted-foreground" aria-hidden /> Documents
+                  </p>
                   {v.documents?.length ? (
                     <ul className="space-y-1">
                       {v.documents.map((d) => (
                         <li key={d.publicId || d.url}>
                           <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-primary hover:underline">
-                            <FileText className="size-4" /> {d.label || 'Document'}
+                            <FileText className="size-4" aria-hidden /> {d.label || 'Document'}
                           </a>
                         </li>
                       ))}
@@ -90,7 +92,10 @@ function Detail({ id, onOpenChange, onAction }) {
                 </div>
                 {v.history?.length > 0 && (
                   <details className="text-xs text-muted-foreground">
-                    <summary className="cursor-pointer">History</summary>
+                    <summary className="cursor-pointer">
+                      <History className="mr-1 inline size-3.5 align-[-2px]" aria-hidden />
+                      History
+                    </summary>
                     <ul className="mt-2 space-y-1">
                       {[...v.history].reverse().map((h, i) => (
                         <li key={i}>
@@ -105,14 +110,18 @@ function Detail({ id, onOpenChange, onAction }) {
                   {open && (
                     <>
                       <Button variant="destructive" onClick={() => onAction(v, 'reject')}>
-                        Reject
+                        <XCircle /> Reject
                       </Button>
                       <Button variant="secondary" onClick={() => onAction(v, 'request_info')}>
-                        Request info
+                        <MessageSquareMore /> Request info
                       </Button>
                     </>
                   )}
-                  {v.status !== 'approved' && <Button onClick={() => onAction(v, 'approve')}>Approve</Button>}
+                  {v.status !== 'approved' && (
+                    <Button onClick={() => onAction(v, 'approve')}>
+                      <Check /> Approve
+                    </Button>
+                  )}
                 </div>
               </div>
             );
@@ -138,7 +147,8 @@ export default function AdminVerificationsPage() {
   return (
     <>
       <PageHeader title="Verification requests" description="Review trainer and nutritionist credentials before they appear in discovery." />
-      <Card className="mb-4 flex flex-col gap-3 p-3 sm:flex-row">
+      <Card className="mb-4 flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+        <Filter className="hidden size-4 shrink-0 text-muted-foreground sm:block" aria-hidden />
         <Select
           className="sm:w-56"
           value={filters.status}
@@ -172,8 +182,11 @@ export default function AdminVerificationsPage() {
                 <button key={v._id} type="button" onClick={() => setDetail(v._id)} className="flex w-full cursor-pointer items-center gap-3 p-4 text-left hover:bg-elevated/50">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{v.user?.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {titleCase(v.professionalType)} · {v.documents?.length || 0} documents · updated {relativeTime(v.updatedAt)}
+                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <FileText className="size-3.5 shrink-0" aria-hidden />
+                      <span className="truncate">
+                        {titleCase(v.professionalType)} · {v.documents?.length || 0} documents · updated {relativeTime(v.updatedAt)}
+                      </span>
                     </p>
                   </div>
                   <StatusBadge status={v.status} />
@@ -191,6 +204,7 @@ export default function AdminVerificationsPage() {
         title={action ? `${action.label}: ${pending.v.user?.name}` : ''}
         description={action?.description}
         confirmLabel={action?.label}
+        confirmIcon={action?.icon}
         destructive={action?.destructive}
         withReason
         reasonLabel={action?.noteRequired ? 'Note to the professional (required)' : 'Note (optional)'}

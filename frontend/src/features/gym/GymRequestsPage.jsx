@@ -1,4 +1,4 @@
-import { Inbox } from 'lucide-react';
+import { Inbox, UserCog, UserPlus } from 'lucide-react';
 import { Card } from '@/components/ui/primitives';
 import { EmptyState, LoadingList, PageHeader, Pagination, QueryState } from '@/components/ui/states';
 import { useApi } from '@/lib/hooks';
@@ -21,7 +21,9 @@ export default function GymRequestsPage() {
     <>
       <PageHeader title="Requests" description="Membership requests and professionals asking to join your gym." actions={<GymSelector gyms={gyms} gymId={gymId} setGymId={setGymId} />} />
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-muted-foreground">Membership requests</h2>
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+          <UserPlus className="size-4" aria-hidden /> Membership requests
+        </h2>
         <QueryState query={memberships} isEmpty={(d) => !d.items.length} empty={<EmptyState icon={Inbox} title="No pending membership requests" description="New requests from members appear here." />}>
           {({ items, meta }) => (
             <>
@@ -47,7 +49,9 @@ export default function GymRequestsPage() {
       </section>
 
       <section className="mt-8 space-y-3">
-        <h2 className="text-sm font-semibold text-muted-foreground">Professional association requests</h2>
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+          <UserCog className="size-4" aria-hidden /> Professional association requests
+        </h2>
         {pros.isPending ? (
           <LoadingList rows={2} />
         ) : incoming.length ? (
@@ -57,7 +61,7 @@ export default function GymRequestsPage() {
             ))}
           </div>
         ) : (
-          <EmptyState title="No pending association requests" description="Trainers and nutritionists can request to join your gym from their profile." />
+          <EmptyState icon={UserCog} title="No pending association requests" description="Trainers and nutritionists can request to join your gym from their profile." />
         )}
       </section>
       {dialog}

@@ -1,9 +1,10 @@
 import { Link } from 'react-router';
+import { CopyEmail } from '@/components/CopyEmail';
 import { LEGAL_LAST_UPDATED, LEGAL_OPERATOR, SUPPORT_EMAIL } from '@/lib/constants';
 
 function LegalPage({ title, children }) {
   return (
-    <article className="mx-auto max-w-3xl px-5 py-14 sm:py-20">
+    <article className="mx-auto max-w-[46rem] px-4 pb-16 pt-10">
       <title>{`${title} · FitSphere`}</title>
       <header className="mb-10 border-b border-border pb-6">
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
@@ -16,7 +17,7 @@ function LegalPage({ title, children }) {
   );
 }
 
-const Contact = () => <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>;
+const Contact = () => <CopyEmail email={SUPPORT_EMAIL} className="inline" />;
 
 export function PrivacyPage() {
   return (

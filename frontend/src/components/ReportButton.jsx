@@ -1,4 +1,4 @@
-import { Flag } from 'lucide-react';
+import { Flag, Send } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/overlays';
@@ -50,6 +50,7 @@ export function ReportButton({ targetType, targetId, label = 'Report' }) {
             </label>
             <div className="flex justify-end">
               <Button type="submit" loading={submit.isPending} disabled={!reason}>
+                {!submit.isPending && <Send />}
                 Submit report
               </Button>
             </div>

@@ -1,4 +1,4 @@
-import { Apple, ArrowRight, CalendarCheck, Dumbbell, Flame, Scale, Sparkles, Target, Timer, UserRoundPen } from 'lucide-react';
+import { Activity, Apple, ArrowRight, Building2, CalendarCheck, CalendarDays, ClipboardList, Dumbbell, Flame, Plus, Scale, Sparkles, Target, Timer, UserRoundPen } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, CardContent, CardHeader, CardTitle } from '@/components/ui/primitives';
@@ -25,17 +25,17 @@ function GettingStarted({ onboardingCompleted }) {
     <Card className="mb-6 border-primary/30 bg-gradient-to-br from-primary/10 via-transparent to-transparent">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Sparkles className="size-4 text-primary" /> Let's get you started
+          <Sparkles className="size-4 text-primary" aria-hidden /> Let's get you started
         </CardTitle>
         <p className="text-sm text-muted-foreground">FitSphere works on its own — no gym or coach needed. Pick any step below.</p>
       </CardHeader>
       <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {steps.map(({ to, icon: Icon, title, text }) => (
           <Link key={to} to={to} className="group flex gap-3 rounded-md border border-border bg-card p-4 transition-colors hover:border-primary/50">
-            <Icon className="mt-0.5 size-5 shrink-0 text-primary" />
+            <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
             <div>
               <p className="flex items-center gap-1 text-sm font-semibold">
-                {title} <ArrowRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+                {title} <ArrowRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
               </p>
               <p className="text-xs text-muted-foreground">{text}</p>
             </div>
@@ -93,9 +93,11 @@ export default function OverviewPage() {
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>Active goals</CardTitle>
+              <CardTitle icon={Target}>Active goals</CardTitle>
               <Button asChild variant="ghost" size="sm">
-                <Link to="/app/fitness">Manage</Link>
+                <Link to="/app/fitness">
+                  Manage <ArrowRight />
+                </Link>
               </Button>
             </CardHeader>
             <CardContent>
@@ -106,7 +108,7 @@ export default function OverviewPage() {
                   ))}
                 </div>
               ) : (
-                <EmptyState icon={Target} title="No active goals" description="Goals keep you focused. Set a target and a date." action={<Button asChild size="sm"><Link to="/app/fitness?newGoal=1">Create a goal</Link></Button>} />
+                <EmptyState icon={Target} title="No active goals" description="Goals keep you focused. Set a target and a date." action={<Button asChild size="sm"><Link to="/app/fitness?newGoal=1"><Plus /> Create a goal</Link></Button>} />
               )}
             </CardContent>
           </Card>
@@ -114,7 +116,7 @@ export default function OverviewPage() {
           <div className="grid gap-6 sm:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>This week</CardTitle>
+                <CardTitle icon={CalendarDays}>This week</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-3 gap-2 text-center">
                 {[
@@ -123,7 +125,7 @@ export default function OverviewPage() {
                   { icon: Flame, value: formatNumber(week.caloriesBurned), label: 'kcal burned', tone: 'text-accent' },
                 ].map(({ icon: Icon, value, label, tone = 'text-primary' }) => (
                   <div key={label} className="rounded-md bg-background p-3">
-                    <Icon className={`mx-auto mb-1 size-4 ${tone}`} />
+                    <Icon className={`mx-auto mb-1 size-4 ${tone}`} aria-hidden />
                     <p className="text-lg font-bold">{value}</p>
                     <p className="text-[11px] text-muted-foreground">{label}</p>
                   </div>
@@ -132,9 +134,11 @@ export default function OverviewPage() {
             </Card>
             <Card>
               <CardHeader className="flex-row items-center justify-between">
-                <CardTitle>Today's nutrition</CardTitle>
+                <CardTitle icon={Apple}>Today's nutrition</CardTitle>
                 <Button asChild variant="ghost" size="sm">
-                  <Link to="/app/nutrition">Log</Link>
+                  <Link to="/app/nutrition">
+                    <Plus /> Log
+                  </Link>
                 </Button>
               </CardHeader>
               <CardContent className="grid grid-cols-3 gap-2 text-center">
@@ -154,9 +158,11 @@ export default function OverviewPage() {
 
           <Card>
             <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>Recent activity</CardTitle>
+              <CardTitle icon={Activity}>Recent activity</CardTitle>
               <Button asChild variant="ghost" size="sm">
-                <Link to="/app/fitness">View all</Link>
+                <Link to="/app/fitness">
+                  View all <ArrowRight />
+                </Link>
               </Button>
             </CardHeader>
             <CardContent>
@@ -168,9 +174,11 @@ export default function OverviewPage() {
         <div className="space-y-6">
           <Card>
             <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>Upcoming appointments</CardTitle>
+              <CardTitle icon={CalendarCheck}>Upcoming appointments</CardTitle>
               <Button asChild variant="ghost" size="sm">
-                <Link to="/app/appointments">All</Link>
+                <Link to="/app/appointments">
+                  All <ArrowRight />
+                </Link>
               </Button>
             </CardHeader>
             <CardContent>
@@ -178,7 +186,7 @@ export default function OverviewPage() {
                 <ul className="space-y-3">
                   {d.upcomingAppointments.map((b) => (
                     <li key={b._id} className="flex items-start gap-3">
-                      <CalendarCheck className="mt-0.5 size-4 shrink-0 text-primary" />
+                      <CalendarCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{b.professional?.name}</p>
                         <p className="text-xs text-muted-foreground">{formatDateTime(b.startAt, timezone)}</p>
@@ -200,9 +208,11 @@ export default function OverviewPage() {
 
           <Card>
             <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>Gym membership</CardTitle>
+              <CardTitle icon={Building2}>Gym membership</CardTitle>
               <Button asChild variant="ghost" size="sm">
-                <Link to="/app/memberships">Details</Link>
+                <Link to="/app/memberships">
+                  Details <ArrowRight />
+                </Link>
               </Button>
             </CardHeader>
             <CardContent>
@@ -231,13 +241,13 @@ export default function OverviewPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Assigned plans</CardTitle>
+              <CardTitle icon={ClipboardList}>Assigned plans</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
               <Badge tone={d.activePlans.workout ? 'primary' : 'neutral'}>{d.activePlans.workout} workout plan{d.activePlans.workout === 1 ? '' : 's'}</Badge>
               <Badge tone={d.activePlans.meal ? 'primary' : 'neutral'}>{d.activePlans.meal} meal plan{d.activePlans.meal === 1 ? '' : 's'}</Badge>
-              <Link to="/app/fitness#plans" className="ml-auto text-sm text-primary hover:underline">
-                Open
+              <Link to="/app/fitness#plans" className="ml-auto inline-flex items-center gap-1 text-sm text-primary hover:underline">
+                Open <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             </CardContent>
           </Card>

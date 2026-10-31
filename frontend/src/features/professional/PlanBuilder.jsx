@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Dumbbell, Plus, Save, Trash2, UtensilsCrossed, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { handleFormError } from '@/components/ui/form';
@@ -64,7 +64,10 @@ function WorkoutFields({ form, setForm }) {
       </div>
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-semibold">Exercises</p>
+          <p className="flex items-center gap-2 text-sm font-semibold">
+            <Dumbbell className="size-4 text-muted-foreground" aria-hidden />
+            Exercises
+          </p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             Add to
             <Select className="h-8 w-24 text-xs" value={day} onChange={(e) => setDay(e.target.value)} options={DAY_OPTIONS} aria-label="Day for new exercise" />
@@ -146,7 +149,10 @@ function MealFields({ form, setForm }) {
         <Input type="number" min="1" max="365" value={form.durationDays} onChange={(e) => setForm({ ...form, durationDays: e.target.value })} required />
       </Labeled>
       <div className="space-y-3">
-        <p className="text-sm font-semibold">Daily meals</p>
+        <p className="flex items-center gap-2 text-sm font-semibold">
+          <UtensilsCrossed className="size-4 text-muted-foreground" aria-hidden />
+          Daily meals
+        </p>
         {form.meals.map((m, mi) => (
           <Card key={mi} className="space-y-3 p-3">
             <div className="flex items-center gap-2">
@@ -228,9 +234,10 @@ export function PlanBuilderDialog({ type, open, onOpenChange, plan }) {
             {isWorkout ? <WorkoutFields form={form} setForm={setForm} /> : <MealFields form={form} setForm={setForm} />}
             <div className="flex justify-end gap-2 border-t border-border pt-4">
               <Button variant="ghost" onClick={() => onOpenChange(false)}>
-                Cancel
+                <X /> Cancel
               </Button>
               <Button type="submit" loading={save.isPending}>
+                {!save.isPending && (plan ? <Save /> : <Plus />)}
                 {plan ? 'Save changes' : 'Create plan'}
               </Button>
             </div>

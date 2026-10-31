@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, Dumbbell } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CheckCircle2, ClipboardList, Dumbbell, Flame, Repeat, StickyNote, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { useAction, useApi } from '@/lib/hooks';
 import { formatDate, formatNumber, titleCase } from '@/lib/utils';
+import { mealIcon } from './components';
 import { WorkoutDialog } from './WorkoutsPage';
 
 export function WorkoutPlanView({ plan, actions }) {
@@ -19,7 +20,7 @@ export function WorkoutPlanView({ plan, actions }) {
         {days.map((day) => (
           <Card key={day}>
             <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>Day {day}</CardTitle>
+              <CardTitle icon={CalendarDays}>Day {day}</CardTitle>
               {actions?.(day)}
             </CardHeader>
             <CardContent>
@@ -30,11 +31,17 @@ export function WorkoutPlanView({ plan, actions }) {
                     <li key={i} className="rounded-md bg-background p-3">
                       <div className="flex justify-between gap-2">
                         <p className="font-medium">{e.name}</p>
-                        <p className="shrink-0 text-sm text-primary">
+                        <p className="flex shrink-0 items-center gap-1 text-sm text-primary">
+                          <Repeat className="size-3.5" aria-hidden />
                           {e.sets ? `${e.sets} × ${e.reps || '—'}` : e.reps}
                         </p>
                       </div>
-                      {e.restSeconds != null && <p className="text-xs text-muted-foreground">Rest {e.restSeconds}s</p>}
+                      {e.restSeconds != null && (
+                        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <Timer className="size-3.5" aria-hidden />
+                          Rest {e.restSeconds}s
+                        </p>
+                      )}
                       {e.instructions && <p className="mt-1 text-xs text-muted-foreground">{e.instructions}</p>}
                     </li>
                   ))}
@@ -45,7 +52,10 @@ export function WorkoutPlanView({ plan, actions }) {
       </div>
       {plan.notes && (
         <Card className="p-4 text-sm">
-          <p className="mb-1 font-medium">Coach notes</p>
+          <p className="mb-1 flex items-center gap-1.5 font-medium">
+            <StickyNote className="size-4 text-muted-foreground" aria-hidden />
+            Coach notes
+          </p>
           <p className="whitespace-pre-line text-muted-foreground">{plan.notes}</p>
         </Card>
       )}
@@ -67,7 +77,9 @@ export function MealPlanView({ plan }) {
     <div className="space-y-4">
       {plan.description && <p className="text-sm text-muted-foreground">{plan.description}</p>}
       <div className="flex flex-wrap gap-2">
-        <Badge tone="primary">≈ {formatNumber(day.calories)} kcal / day</Badge>
+        <Badge tone="primary">
+          <Flame className="size-3.5" aria-hidden />≈ {formatNumber(day.calories)} kcal / day
+        </Badge>
         <Badge>P {formatNumber(day.proteinG)}g</Badge>
         <Badge>C {formatNumber(day.carbsG)}g</Badge>
         <Badge>F {formatNumber(day.fatsG)}g</Badge>
@@ -78,7 +90,7 @@ export function MealPlanView({ plan }) {
           return (
             <Card key={idx}>
               <CardHeader className="flex-row items-center justify-between">
-                <CardTitle>{titleCase(m.category)}</CardTitle>
+                <CardTitle icon={mealIcon(m.category)}>{titleCase(m.category)}</CardTitle>
                 {t.calories > 0 && <span className="text-xs text-muted-foreground">{formatNumber(t.calories)} kcal</span>}
               </CardHeader>
               <CardContent>
@@ -103,13 +115,19 @@ export function MealPlanView({ plan }) {
         <Card className="space-y-3 p-4 text-sm">
           {plan.instructions && (
             <div>
-              <p className="mb-1 font-medium">Instructions</p>
+              <p className="mb-1 flex items-center gap-1.5 font-medium">
+                <ClipboardList className="size-4 text-muted-foreground" aria-hidden />
+                Instructions
+              </p>
               <p className="whitespace-pre-line text-muted-foreground">{plan.instructions}</p>
             </div>
           )}
           {plan.dietaryNotes && (
             <div>
-              <p className="mb-1 font-medium">Dietary notes</p>
+              <p className="mb-1 flex items-center gap-1.5 font-medium">
+                <StickyNote className="size-4 text-muted-foreground" aria-hidden />
+                Dietary notes
+              </p>
               <p className="whitespace-pre-line text-muted-foreground">{plan.dietaryNotes}</p>
             </div>
           )}
@@ -160,14 +178,14 @@ export default function PlanDetailPage() {
                   actions={(day) =>
                     plan.status === 'active' && (
                       <Button size="sm" variant="secondary" onClick={() => complete.mutate(day)} loading={complete.isPending && complete.variables === day}>
-                        <CheckCircle2 /> Done
+                        {!(complete.isPending && complete.variables === day) && <CheckCircle2 />} Done
                       </Button>
                     )
                   }
                 />
                 <Card className="mt-6">
                   <CardHeader>
-                    <CardTitle>Completed sessions</CardTitle>
+                    <CardTitle icon={CheckCircle2}>Completed sessions</CardTitle>
                   </CardHeader>
                   <CardContent>
                     {plan.completions?.length ? (

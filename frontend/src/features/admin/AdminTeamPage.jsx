@@ -1,4 +1,4 @@
-import { KeyRound, UserPlus } from 'lucide-react';
+import { KeyRound, Mail, Save, ShieldOff, UserPlus, X } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmButton';
 import { Button } from '@/components/ui/button';
@@ -17,7 +17,9 @@ function PermissionChecklist({ catalogue, value, onChange }) {
   const toggle = (key) => onChange(value.includes(key) ? value.filter((k) => k !== key) : [...value, key]);
   return (
     <fieldset className="space-y-3">
-      <legend className="mb-2 text-sm font-medium">Privileges</legend>
+      <legend className="mb-2 flex items-center gap-1.5 text-sm font-medium">
+        <KeyRound className="size-4 text-muted-foreground" aria-hidden /> Privileges
+      </legend>
       {catalogue.map((p) => (
         <Checkbox
           key={p.key}
@@ -62,9 +64,10 @@ function AdminDialog({ catalogue, admin, onClose }) {
           <PermissionChecklist catalogue={catalogue} value={permissions} onChange={setPermissions} />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>
-              Cancel
+              <X /> Cancel
             </Button>
             <Button type="submit" loading={save.isPending} disabled={!permissions.length || (!editing && !email.trim())}>
+              {!save.isPending && (editing ? <Save /> : <UserPlus />)}
               {editing ? 'Save privileges' : 'Add administrator'}
             </Button>
           </div>
@@ -112,8 +115,11 @@ export default function AdminTeamPage() {
                           {a.superAdmin && <Badge tone="primary">Super admin</Badge>}
                           {a.status !== 'active' && <StatusBadge status={a.status} />}
                         </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {a.email} · {a.lastLoginAt ? `last sign-in ${relativeTime(a.lastLoginAt)}` : 'never signed in'}
+                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <Mail className="size-3.5 shrink-0" aria-hidden />
+                          <span className="truncate">
+                            {a.email} · {a.lastLoginAt ? `last sign-in ${relativeTime(a.lastLoginAt)}` : 'never signed in'}
+                          </span>
                         </p>
                         <div className="mt-2 flex flex-wrap gap-1">
                           {a.superAdmin ? (
@@ -130,10 +136,10 @@ export default function AdminTeamPage() {
                       {!isMe && (
                         <div className="flex gap-2">
                           <Button size="sm" variant="secondary" onClick={() => setDialog(a)}>
-                            Edit privileges
+                            <KeyRound /> Edit privileges
                           </Button>
                           <Button size="sm" variant="ghost" onClick={() => setRemoving(a)}>
-                            Remove
+                            <ShieldOff /> Remove
                           </Button>
                         </div>
                       )}
@@ -153,6 +159,7 @@ export default function AdminTeamPage() {
         title={`Remove ${removing?.name} as administrator?`}
         description="They keep their FitSphere account but lose access to the admin portal immediately."
         confirmLabel="Remove access"
+        confirmIcon={ShieldOff}
         destructive
         onConfirm={() => remove.mutateAsync(removing._id)}
       />

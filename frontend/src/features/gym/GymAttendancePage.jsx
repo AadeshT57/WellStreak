@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Camera, CameraOff, CheckCircle2, ClipboardCheck, Keyboard, XCircle } from 'lucide-react';
+import { Camera, CameraOff, CheckCircle2, ClipboardCheck, Clock, Keyboard, LogIn, ScanLine, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, Input } from '@/components/ui/primitives';
@@ -68,7 +68,7 @@ function ResultPanel({ result, timezone }) {
   const Icon = ok ? CheckCircle2 : XCircle;
   return (
     <div role="status" className={cn('flex items-start gap-3 rounded-lg border p-4', ok ? 'border-primary/40 bg-primary/10' : result.kind === 'duplicate' ? 'border-warning/40 bg-warning/10' : 'border-danger/40 bg-danger/10')}>
-      <Icon className={cn('mt-0.5 size-6 shrink-0', ok ? 'text-primary' : result.kind === 'duplicate' ? 'text-warning' : 'text-danger')} />
+      <Icon aria-hidden className={cn('mt-0.5 size-6 shrink-0', ok ? 'text-primary' : result.kind === 'duplicate' ? 'text-warning' : 'text-danger')} />
       <div className="text-sm">
         {ok ? (
           <>
@@ -141,7 +141,7 @@ export default function GymAttendancePage() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         <Card>
           <CardHeader>
-            <CardTitle>Check in</CardTitle>
+            <CardTitle icon={ScanLine}>Check in</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {!approved ? (
@@ -166,12 +166,12 @@ export default function GymAttendancePage() {
                   }}
                 >
                   <label htmlFor="manual-token" className="flex items-center gap-2 text-sm font-medium">
-                    <Keyboard className="size-4" /> Enter pass code manually
+                    <Keyboard className="size-4" aria-hidden /> Enter pass code manually
                   </label>
                   <div className="flex gap-2">
                     <Input id="manual-token" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="FS1.…" autoComplete="off" />
                     <Button type="submit" loading={busy} disabled={!manual.trim()}>
-                      Check in
+                      {!busy && <LogIn />} Check in
                     </Button>
                   </div>
                 </form>
@@ -182,7 +182,9 @@ export default function GymAttendancePage() {
         </Card>
 
         <div>
-          <h2 className="mb-3 text-sm font-semibold text-muted-foreground">Recent check-ins</h2>
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+            <Clock className="size-4" aria-hidden /> Recent check-ins
+          </h2>
           <QueryState query={history} isEmpty={(d) => !d.items.length} empty={<EmptyState icon={ClipboardCheck} title="No check-ins yet" description="Check-ins appear here as members scan in." />}>
             {({ items, meta }) => (
               <>

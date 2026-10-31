@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { BadgeCheck, Building2, FileText, Plus, Send, Trash2 } from 'lucide-react';
+import { BadgeCheck, Building2, Check, FileText, LogOut, Plus, Save, Search, Send, Trash2, Upload, UserRound, X, XCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { ImageUpload } from '@/components/ImageUpload';
@@ -58,7 +58,7 @@ function ProfileForm({ type, profile }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Professional profile</CardTitle>
+        <CardTitle icon={UserRound}>Professional profile</CardTitle>
         <CardDescription>Shown publicly once you are verified.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -125,7 +125,7 @@ function ProfileForm({ type, profile }) {
           <Checkbox id="offers-in-person" label="Offers in-person sessions" checked={form.offersInPerson} onChange={(e) => setForm({ ...form, offersInPerson: e.target.checked })} />
           <div className="flex justify-end sm:col-span-2">
             <Button type="submit" loading={save.isPending}>
-              Save profile
+              {!save.isPending && <Save />} Save profile
             </Button>
           </div>
         </form>
@@ -171,7 +171,7 @@ function VerificationCard({ type, profile, verification, onDocument }) {
               {documents.map((d) => (
                 <li key={d.publicId || d.url}>
                   <a href={d.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-primary hover:underline">
-                    <FileText className="size-4" /> {d.label || 'Document'}
+                    <FileText className="size-4" aria-hidden /> {d.label || 'Document'}
                   </a>
                 </li>
               ))}
@@ -183,6 +183,7 @@ function VerificationCard({ type, profile, verification, onDocument }) {
             <ImageUpload purpose="verification_document" target={type} label="Certificate" accept="image/jpeg,image/png,image/webp,application/pdf" onUploaded={onDocument}>
               {({ open, busy, progress }) => (
                 <Button size="sm" variant="secondary" onClick={open} loading={busy}>
+                  {!busy && <Upload />}
                   {busy ? `Uploading ${progress}%` : 'Upload certificate (image or PDF)'}
                 </Button>
               )}
@@ -193,7 +194,7 @@ function VerificationCard({ type, profile, verification, onDocument }) {
           <div className="space-y-2 border-t border-border pt-4">
             <Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} placeholder="Note for the reviewer (optional)" aria-label="Note for the reviewer" />
             <Button onClick={() => submit.mutate()} loading={submit.isPending}>
-              <Send /> Submit for verification
+              {!submit.isPending && <Send />} Submit for verification
             </Button>
           </div>
         )}
@@ -232,7 +233,7 @@ function JoinGymDialog({ type, open, onOpenChange }) {
         >
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search verified gyms by name" aria-label="Search gyms" />
           <Button type="submit" variant="secondary">
-            Search
+            <Search /> Search
           </Button>
         </form>
         <div className="mt-3">
@@ -250,7 +251,7 @@ function JoinGymDialog({ type, open, onOpenChange }) {
                     <p className="text-xs text-muted-foreground">{g.address?.city}</p>
                   </div>
                   <Button size="sm" onClick={() => request.mutate(g._id)} loading={request.isPending && request.variables === g._id}>
-                    Request
+                    {!(request.isPending && request.variables === g._id) && <Send />} Request
                   </Button>
                 </li>
               ))}
@@ -294,14 +295,15 @@ function GymAssociations({ type }) {
                     {c.canRespond ? (
                       <>
                         <Button size="sm" onClick={() => respond.mutate({ id: c._id, action: 'accept' })}>
-                          Accept invite
+                          <Check /> Accept invite
                         </Button>
                         <Button size="sm" variant="ghost" onClick={() => respond.mutate({ id: c._id, action: 'reject' })}>
-                          Decline
+                          <XCircle /> Decline
                         </Button>
                       </>
                     ) : (
                       <Button size="sm" variant="ghost" onClick={() => leave.mutate(c._id)} loading={leave.isPending && leave.variables === c._id}>
+                        {!(leave.isPending && leave.variables === c._id) && (c.status === 'pending' ? <X /> : <LogOut />)}
                         {c.status === 'pending' ? 'Withdraw' : 'Leave'}
                       </Button>
                     )}
@@ -329,7 +331,7 @@ export default function ProProfilePage({ type }) {
   return (
     <>
       <PageHeader eyebrow={`${typeLabel(type)} profile`} title={user?.name} description="Your professional identity on FitSphere." />
-      <QueryState query={query} loading={<LoadingCards count={2} />} isEmpty={(d) => !d?.profile} empty={<EmptyState title="Profile unavailable" />}>
+      <QueryState query={query} loading={<LoadingCards count={2} />} isEmpty={(d) => !d?.profile} empty={<EmptyState icon={UserRound} title="Profile unavailable" />}>
         {({ profile, verification }) => (
           <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
             <div className="space-y-6">

@@ -79,7 +79,7 @@ export function TabsTrigger({ className, ...props }) {
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        'cursor-pointer whitespace-nowrap rounded-sm px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-elevated data-[state=active]:text-foreground',
+        'inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm px-3 py-1.5 text-sm [&_svg]:size-4 [&_svg]:shrink-0 font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:bg-elevated data-[state=active]:text-foreground',
         className,
       )}
       {...props}

@@ -1,3 +1,4 @@
+import { BarChart3, Building2, CalendarCheck, CalendarDays, Handshake, IdCard, ScrollText, UserPlus, Users } from 'lucide-react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/primitives';
 import { LoadingCards, PageHeader, QueryState, StatCard, StatusBadge } from '@/components/ui/states';
@@ -20,17 +21,17 @@ export default function AdminAnalyticsPage() {
           return (
             <>
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-                <StatCard label="New users" value={formatNumber(sum(months, 'users'))} hint="12 months" accent />
-                <StatCard label="New gyms" value={formatNumber(sum(months, 'gyms'))} hint="12 months" />
-                <StatCard label="Memberships" value={formatNumber(sum(months, 'memberships'))} hint="12 months" />
-                <StatCard label="Bookings" value={formatNumber(sum(months, 'bookings'))} hint="12 months" />
-                <StatCard label="Coach connections" value={formatNumber(sum(months, 'connections'))} hint="12 months" />
+                <StatCard label="New users" value={formatNumber(sum(months, 'users'))} hint="12 months" icon={Users} accent />
+                <StatCard label="New gyms" value={formatNumber(sum(months, 'gyms'))} hint="12 months" icon={Building2} />
+                <StatCard label="Memberships" value={formatNumber(sum(months, 'memberships'))} hint="12 months" icon={IdCard} />
+                <StatCard label="Bookings" value={formatNumber(sum(months, 'bookings'))} hint="12 months" icon={CalendarDays} />
+                <StatCard label="Coach connections" value={formatNumber(sum(months, 'connections'))} hint="12 months" icon={Handshake} />
               </div>
 
               <div className="mt-6 grid gap-6 lg:grid-cols-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>User sign-ups</CardTitle>
+                    <CardTitle icon={UserPlus}>User sign-ups</CardTitle>
                     <CardDescription>New accounts per month</CardDescription>
                   </CardHeader>
                   <CardContent className="h-64">
@@ -54,7 +55,7 @@ export default function AdminAnalyticsPage() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle>Platform activity</CardTitle>
+                    <CardTitle icon={BarChart3}>Platform activity</CardTitle>
                     <CardDescription>Memberships, bookings and coach connections</CardDescription>
                   </CardHeader>
                   <CardContent className="h-64">
@@ -75,7 +76,7 @@ export default function AdminAnalyticsPage() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle>Bookings by status</CardTitle>
+                    <CardTitle icon={CalendarCheck}>Bookings by status</CardTitle>
                     <CardDescription>Last 12 months</CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -103,7 +104,7 @@ export default function AdminAnalyticsPage() {
 
                 <Card>
                   <CardHeader>
-                    <CardTitle>Top admin actions</CardTitle>
+                    <CardTitle icon={ScrollText}>Top admin actions</CardTitle>
                     <CardDescription>Audit log, last 7 days</CardDescription>
                   </CardHeader>
                   <CardContent>

@@ -1,4 +1,4 @@
-import { Search, UserCheck } from 'lucide-react';
+import { BadgeCheck, Ban, Eye, Mail, RotateCcw, Search, UserCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmButton';
@@ -36,7 +36,9 @@ export default function AdminProfessionalsPage({ type }) {
         description={`All ${label.toLowerCase()} profiles. Verification decisions happen in the review queue.`}
         actions={
           <Button asChild variant="secondary">
-            <Link to="/app/admin/verifications">Verification queue</Link>
+            <Link to="/app/admin/verifications">
+              <BadgeCheck /> Verification queue
+            </Link>
           </Button>
         }
       />
@@ -65,9 +67,12 @@ export default function AdminProfessionalsPage({ type }) {
                       {p.user?.name}
                       {p.user?.status !== 'active' && <StatusBadge status={p.user?.status} />}
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {p.user?.email}
-                      {p.headline && ` · ${p.headline}`}
+                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Mail className="size-3.5 shrink-0" aria-hidden />
+                      <span className="truncate">
+                        {p.user?.email}
+                        {p.headline && ` · ${p.headline}`}
+                      </span>
                     </p>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {p.specializations?.slice(0, 4).map((s) => (
@@ -81,12 +86,22 @@ export default function AdminProfessionalsPage({ type }) {
                     <StatusBadge status={p.verificationStatus} />
                     {p.user?._id && (
                       <Button asChild size="sm" variant="ghost">
-                        <Link to={`/app/discover/${type}s/${p.user._id}`}>Public profile</Link>
+                        <Link to={`/app/discover/${type}s/${p.user._id}`}>
+                          <Eye /> Public profile
+                        </Link>
                       </Button>
                     )}
                     {['approved', 'suspended'].includes(p.verificationStatus) && (
                       <Button size="sm" variant={p.verificationStatus === 'approved' ? 'ghost' : 'secondary'} onClick={() => setTarget(p)}>
-                        {p.verificationStatus === 'approved' ? 'Suspend' : 'Reinstate'}
+                        {p.verificationStatus === 'approved' ? (
+                          <>
+                            <Ban /> Suspend
+                          </>
+                        ) : (
+                          <>
+                            <RotateCcw /> Reinstate
+                          </>
+                        )}
                       </Button>
                     )}
                   </div>
@@ -103,6 +118,7 @@ export default function AdminProfessionalsPage({ type }) {
         title={suspending ? `Suspend ${target?.user?.name}'s profile?` : `Reinstate ${target?.user?.name}'s profile?`}
         description={suspending ? 'The profile is hidden from discovery. Their member account is not affected.' : 'The profile becomes visible in discovery again.'}
         confirmLabel={suspending ? 'Suspend' : 'Reinstate'}
+        confirmIcon={suspending ? Ban : RotateCcw}
         destructive={suspending}
         withReason
         reasonRequired={suspending}

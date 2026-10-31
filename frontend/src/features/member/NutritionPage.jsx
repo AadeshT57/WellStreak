@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Apple, ChevronLeft, ChevronRight, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Apple, Beef, CalendarDays, ChevronLeft, ChevronRight, Clock, Droplet, Flame, Pencil, Plus, Save, Trash2, TrendingUp, Utensils, Wheat, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
@@ -17,6 +17,7 @@ import { MEAL_CATEGORIES } from '@/lib/constants';
 import { useAction, useApi } from '@/lib/hooks';
 import { formatDate, formatNumber, titleCase, todayKey } from '@/lib/utils';
 import { chartTooltip } from './chartTheme';
+import { MealIcon } from './components';
 
 const toNum = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v));
 const MACROS = ['calories', 'proteinG', 'carbsG', 'fatsG'];
@@ -99,7 +100,10 @@ export function MealDialog({ open, onOpenChange, log, day }) {
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold">Food items</h3>
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+              <Utensils className="size-4 text-muted-foreground" aria-hidden />
+              Food items
+            </h3>
             {errors.items?.message && <p className="text-xs text-danger">{errors.items.message}</p>}
             {fields.map((f, i) => (
               <div key={f.id} className="rounded-md border border-border p-3">
@@ -130,9 +134,10 @@ export function MealDialog({ open, onOpenChange, log, day }) {
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              <X /> Cancel
             </Button>
             <Button type="submit" loading={isSubmitting}>
+              {!isSubmitting && <Save />}
               {editing ? 'Save changes' : 'Save meal'}
             </Button>
           </div>
@@ -147,7 +152,7 @@ function TrendChart() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Last 14 days</CardTitle>
+        <CardTitle icon={TrendingUp}>Last 14 days</CardTitle>
       </CardHeader>
       <CardContent>
         <QueryState query={query} loading={<div className="h-56 animate-pulse rounded-md bg-elevated" />} empty={<p className="text-sm text-muted-foreground">Log meals to see your calorie trend.</p>}>
@@ -207,16 +212,16 @@ export default function NutritionPage() {
         </Button>
         {day !== today && (
           <Button variant="ghost" size="sm" onClick={() => setDay(today)}>
-            Today
+            <CalendarDays /> Today
           </Button>
         )}
       </div>
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard accent label="Calories" value={formatNumber(totals.calories)} hint="kcal" />
-        <StatCard label="Protein" value={`${formatNumber(totals.proteinG)} g`} />
-        <StatCard label="Carbs" value={`${formatNumber(totals.carbsG)} g`} />
-        <StatCard label="Fats" value={`${formatNumber(totals.fatsG)} g`} />
+        <StatCard accent icon={Flame} label="Calories" value={formatNumber(totals.calories)} hint="kcal" />
+        <StatCard icon={Beef} label="Protein" value={`${formatNumber(totals.proteinG)} g`} />
+        <StatCard icon={Wheat} label="Carbs" value={`${formatNumber(totals.carbsG)} g`} />
+        <StatCard icon={Droplet} label="Fats" value={`${formatNumber(totals.fatsG)} g`} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
@@ -228,8 +233,12 @@ export default function NutritionPage() {
                   <Card key={log._id} className="p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="font-semibold">{titleCase(log.mealCategory)}</h3>
-                        <p className="text-xs text-muted-foreground">
+                        <h3 className="flex items-center gap-2 font-semibold">
+                          <MealIcon category={log.mealCategory} className="size-4 text-primary" />
+                          {titleCase(log.mealCategory)}
+                        </h3>
+                        <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <Clock className="size-3.5 shrink-0" aria-hidden />
                           {formatDate(log.date, timezone, { timeStyle: 'short' })} · {formatNumber(log.totals?.calories)} kcal · P {formatNumber(log.totals?.proteinG)}g · C {formatNumber(log.totals?.carbsG)}g · F {formatNumber(log.totals?.fatsG)}g
                         </p>
                       </div>
@@ -274,7 +283,7 @@ export default function NutritionPage() {
           if (!o && params.get('new')) setParams({}, { replace: true });
         }}
       />
-      <ConfirmDialog open={Boolean(deleting)} onOpenChange={(o) => !o && setDeleting(null)} title="Delete this meal?" confirmLabel="Delete" destructive onConfirm={() => remove.mutateAsync(deleting._id)} />
+      <ConfirmDialog open={Boolean(deleting)} onOpenChange={(o) => !o && setDeleting(null)} title="Delete this meal?" confirmLabel="Delete" confirmIcon={Trash2} destructive onConfirm={() => remove.mutateAsync(deleting._id)} />
     </>
   );
 }

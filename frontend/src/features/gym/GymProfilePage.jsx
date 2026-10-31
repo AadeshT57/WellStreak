@@ -1,4 +1,4 @@
-import { ExternalLink, Trash2 } from 'lucide-react';
+import { ExternalLink, ImageIcon, Info, Send, ShieldCheck, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
@@ -21,7 +21,7 @@ function Resubmit({ gym }) {
     <div className="space-y-2">
       <Textarea value={response} onChange={(e) => setResponse(e.target.value)} placeholder="Explain what you changed or provide the requested information" maxLength={2000} />
       <Button onClick={() => send.mutate({ response })} disabled={response.trim().length < 5} loading={send.isPending}>
-        Resubmit for verification
+        {!send.isPending && <Send />} Resubmit for verification
       </Button>
     </div>
   );
@@ -65,7 +65,7 @@ export default function GymProfilePage() {
               <div className="space-y-6 lg:col-span-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Images</CardTitle>
+                    <CardTitle icon={ImageIcon}>Images</CardTitle>
                     <CardDescription>JPG, PNG or WebP up to 5 MB.</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-5">
@@ -110,13 +110,15 @@ export default function GymProfilePage() {
               <div className="space-y-6">
                 <Card>
                   <CardHeader className="flex-row items-center justify-between">
-                    <CardTitle>Verification</CardTitle>
+                    <CardTitle icon={ShieldCheck}>Verification</CardTitle>
                     <StatusBadge status={gym.status} />
                   </CardHeader>
                   <CardContent className="space-y-4 text-sm">
                     {v.infoRequest && (
                       <div className="rounded-md bg-warning/10 p-3">
-                        <p className="font-medium text-warning">Information requested</p>
+                        <p className="flex items-center gap-1.5 font-medium text-warning">
+                          <Info className="size-4 shrink-0" aria-hidden /> Information requested
+                        </p>
                         <p className="mt-1 text-muted-foreground">{v.infoRequest}</p>
                       </div>
                     )}

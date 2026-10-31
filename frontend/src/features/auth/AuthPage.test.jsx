@@ -2,10 +2,10 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import LoginPage from './LoginPage';
+import AuthPage from './AuthPage';
 
 const login = vi.fn();
-const auth = vi.hoisted(() => ({ login: null }));
+const auth = vi.hoisted(() => ({ login: null, register: null }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 const platform = vi.hoisted(() => ({ data: { googleEnabled: false } }));
@@ -15,7 +15,10 @@ function renderLogin(url = '/login') {
   return render(
     <MemoryRouter initialEntries={[url]}>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
+        <Route element={<AuthPage />}>
+          <Route path="/login" element={null} />
+          <Route path="/register" element={null} />
+        </Route>
         <Route path="/app" element={<p>Dashboard</p>} />
         <Route path="/app/onboarding" element={<p>Onboarding</p>} />
       </Routes>
@@ -23,7 +26,31 @@ function renderLogin(url = '/login') {
   );
 }
 
-describe('LoginPage', () => {
+describe('AuthPage tabs', () => {
+  beforeEach(() => {
+    platform.data = { googleEnabled: false };
+  });
+
+  it('selects the tab that matches the URL', () => {
+    renderLogin('/register');
+    expect(screen.getByRole('tab', { name: /create account/i })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('heading', { name: 'Create your account' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Full name')).toBeInTheDocument();
+  });
+
+  it('switches between sign in and create account on the same card', async () => {
+    renderLogin();
+    expect(screen.getByRole('tab', { name: /sign in/i })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(screen.getByRole('tab', { name: /create account/i }));
+    expect(screen.getByRole('heading', { name: 'Create your account' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /create account/i })).toHaveAttribute('aria-selected', 'true');
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /sign in/i })).toHaveFocus();
+  });
+});
+
+describe('Sign in', () => {
   beforeEach(() => {
     login.mockReset();
     auth.login = login;
