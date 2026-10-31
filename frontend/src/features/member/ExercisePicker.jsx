@@ -36,7 +36,7 @@ export function ExercisePicker({ onPick, category }) {
     <div className="rounded-md border border-border bg-background p-3">
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search exercises (e.g. squat, bench, run)" className="pl-9" aria-label="Search exercise library" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search exercises, e.g. squat" className="pl-9" aria-label="Search exercise library" />
       </div>
       <div className="scrollbar-thin mt-2 max-h-48 overflow-y-auto">
         {query.isPending ? (

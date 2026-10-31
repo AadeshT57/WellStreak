@@ -19,9 +19,9 @@ function useDebounced(value, ms = 300) {
   return v;
 }
 
-function SearchInput({ value, onChange, placeholder }) {
+function SearchInput({ value, onChange, placeholder, className }) {
   return (
-    <div className="relative flex-1">
+    <div className={cn('relative flex-1', className)}>
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
       <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="pl-9" aria-label={placeholder} />
     </div>
@@ -67,11 +67,11 @@ function GymsTab() {
 
   return (
     <>
-      <div className="mb-3 flex flex-col gap-2 sm:flex-row">
-        <SearchInput value={q} onChange={setQ} placeholder="Search gyms by name" />
-        <Select className="sm:w-44" value={city} onChange={(e) => setCity(e.target.value)} options={(filters.data?.cities || []).map((c) => ({ value: c.city, label: `${c.city} (${c.count})` }))} placeholder="All cities" aria-label="City" />
-        <Select className="sm:w-40" value={planType} onChange={(e) => setPlanType(e.target.value)} options={PLAN_TYPES} placeholder="Any plan" aria-label="Plan type" />
-        <Input className="sm:w-36" type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Max price" aria-label="Maximum price" />
+      <div className="mb-3 grid gap-2 sm:grid-cols-2 xl:flex">
+        <SearchInput className="sm:col-span-2" value={q} onChange={setQ} placeholder="Search gyms by name" />
+        <Select className="xl:w-44" value={city} onChange={(e) => setCity(e.target.value)} options={(filters.data?.cities || []).map((c) => ({ value: c.city, label: `${c.city} (${c.count})` }))} placeholder="All cities" aria-label="City" />
+        <Select className="xl:w-40" value={planType} onChange={(e) => setPlanType(e.target.value)} options={PLAN_TYPES} placeholder="Any plan" aria-label="Plan type" />
+        <Input className="xl:w-36" type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Max price" aria-label="Maximum price" />
         <Button variant={coords ? 'default' : 'secondary'} onClick={nearMe} loading={locating}>
           {!locating && <LocateFixed />} {coords ? 'Near me · on' : 'Near me'}
         </Button>

@@ -51,11 +51,12 @@ function SiteHeader() {
           </nav>
         )}
         <div className={cn('flex items-center gap-1.5', onLanding ? 'ml-auto lg:ml-0' : 'ml-auto')}>
-          <ThemeToggle />
+          <ThemeToggle className={cn(onLanding && 'hidden sm:inline-flex')} />
           {authed ? (
             <Button asChild>
               <Link to="/app">
-                <LayoutDashboard /> Open dashboard
+                <LayoutDashboard /> <span className="sm:hidden">Dashboard</span>
+                <span className="hidden sm:inline">Open dashboard</span>
               </Link>
             </Button>
           ) : (
@@ -67,7 +68,8 @@ function SiteHeader() {
               </Button>
               <Button asChild>
                 <Link to="/register">
-                  <UserPlus /> Create account
+                  <UserPlus className="hidden sm:block" /> <span className="sm:hidden">Sign up</span>
+                  <span className="hidden sm:inline">Create account</span>
                 </Link>
               </Button>
             </>
@@ -92,6 +94,10 @@ function SiteHeader() {
                 <LogIn className="size-4" aria-hidden /> Log in
               </Link>
             )}
+            <div className="mt-2 flex items-center justify-between gap-3 border-t border-border px-3 pt-3 sm:hidden">
+              <span className="text-sm font-medium text-muted-foreground">Theme</span>
+              <ThemePicker compact />
+            </div>
           </div>
         </nav>
       )}

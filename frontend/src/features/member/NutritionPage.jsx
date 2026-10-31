@@ -114,7 +114,7 @@ export function MealDialog({ open, onOpenChange, log, day }) {
                   </Button>
                 </div>
                 {errors.items?.[i]?.name && <p className="mt-1 text-xs text-danger">{errors.items[i].name.message}</p>}
-                <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                <div className="mt-2 grid grid-cols-2 gap-2 min-[380px]:grid-cols-3 sm:grid-cols-6">
                   <Input type="number" step="any" min="0" placeholder="Qty" aria-label="Quantity" {...register(`items.${i}.quantity`)} />
                   <Input placeholder="Unit" aria-label="Unit" {...register(`items.${i}.unit`)} />
                   <Input type="number" step="any" min="0" placeholder="kcal" aria-label="Calories" {...register(`items.${i}.calories`)} />

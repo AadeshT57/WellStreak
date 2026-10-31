@@ -82,7 +82,7 @@ export default function AdminProfessionalsPage({ type }) {
                       {p.fee != null && <Badge tone="neutral">{formatCurrency(p.fee, p.currency)}</Badge>}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={p.verificationStatus} />
                     {p.user?._id && (
                       <Button asChild size="sm" variant="ghost">

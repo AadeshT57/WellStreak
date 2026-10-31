@@ -100,6 +100,10 @@
   * {
     border-color: var(--color-border);
   }
+  /* A grid with columns only at a breakpoint would otherwise get an `auto` column that grows past narrow screens. */
+  .grid:not([class^='grid-cols-'], [class*=' grid-cols-']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
   html {
     color-scheme: dark;
     -webkit-tap-highlight-color: transparent;

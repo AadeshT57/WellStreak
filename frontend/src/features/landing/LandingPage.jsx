@@ -172,7 +172,7 @@ export default function LandingPage() {
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute -top-40 left-1/3 size-[40rem] -translate-x-1/2 rounded-full bg-primary/12 blur-3xl" />
         <div className="pointer-events-none absolute -top-24 right-0 size-[28rem] rounded-full bg-accent/8 blur-3xl" />
-        <div className="relative mx-auto grid max-w-[76rem] items-center gap-14 px-4 pb-20 pt-16 lg:grid-cols-[1.1fr_1fr]">
+        <div className="relative mx-auto grid max-w-[76rem] grid-cols-1 items-center gap-14 px-4 pb-20 pt-16 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary-soft px-3 py-1 text-xs font-medium text-primary">
               <Users className="size-3.5" /> For members, gyms, trainers and nutritionists
@@ -220,7 +220,7 @@ export default function LandingPage() {
       {/* Features */}
       <section id="features" className="scroll-mt-24 mx-auto max-w-[76rem] px-4 py-20">
         <SectionHeading eyebrow="Features" title="Everything you need to train smarter" text="A complete personal fitness tracker that works on its own — no gym membership required." />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ icon: Icon, title, text }) => (
             <div key={title} className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary/40">
               <span className="mb-4 flex size-10 items-center justify-center rounded-md bg-primary-soft text-primary">
@@ -237,7 +237,7 @@ export default function LandingPage() {
       <section id="professionals" className="scroll-mt-24 border-y border-border bg-card/40">
         <div className="mx-auto max-w-[76rem] px-4 py-20">
           <SectionHeading eyebrow="For professionals" title="Run your fitness business in the same app" text="Add a professional role to your account. Your listing goes live once our team verifies it." />
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             {AUDIENCES.map(({ icon: Icon, title, role, points }) => (
               <div key={title} className="flex flex-col rounded-lg border border-border bg-background p-6">
                 <div className="flex items-center gap-3">
@@ -262,7 +262,7 @@ export default function LandingPage() {
       {/* How it works */}
       <section id="how-it-works" className="scroll-mt-24 mx-auto max-w-[76rem] px-4 py-20">
         <SectionHeading eyebrow="How it works" title="Up and running in three steps" />
-        <ol className="grid gap-6 md:grid-cols-3">
+        <ol className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <li key={s.title} className="relative rounded-lg border border-border bg-card p-6">
               <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
@@ -275,7 +275,7 @@ export default function LandingPage() {
 
       {/* Privacy */}
       <section id="privacy" className="scroll-mt-24 border-y border-border bg-card/40">
-        <div className="mx-auto grid max-w-[76rem] items-center gap-12 px-4 py-20 lg:grid-cols-2">
+        <div className="mx-auto grid max-w-[76rem] grid-cols-1 items-center gap-12 px-4 py-20 lg:grid-cols-2">
           <div>
             <p className="text-sm font-semibold text-primary">Privacy by design</p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Your health data, on your terms</h2>

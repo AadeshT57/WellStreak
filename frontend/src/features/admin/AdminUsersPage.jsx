@@ -143,7 +143,7 @@ export default function AdminUsersPage() {
           }}
         >
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
-          <Input className="pl-9" placeholder="Search name or email, then press Enter" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search users" />
+          <Input className="pl-9" placeholder="Name or email, press Enter" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search users" />
         </form>
         <Select className="md:w-44" value={filters.role} onChange={(e) => set({ role: e.target.value })} options={ROLE_FILTER} aria-label="Filter by role" />
         <Select className="md:w-48" value={filters.status} onChange={(e) => set({ status: e.target.value })} options={STATUS_FILTER} aria-label="Filter by status" />

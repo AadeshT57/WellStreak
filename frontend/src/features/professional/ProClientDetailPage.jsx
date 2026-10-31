@@ -241,7 +241,7 @@ function AssignedPlans({ plans, type, memberId, timezone }) {
                 {type === 'trainer' && ` · ${p.completions?.length || 0} sessions completed`}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={p.status} />
               {p.status === 'active' && (
                 <Button size="sm" variant="ghost" onClick={() => update.mutate({ id: p._id, status: 'completed' })} loading={update.isPending && update.variables?.id === p._id}>

@@ -79,7 +79,7 @@ function GoalDialog({ open, onOpenChange, goal }) {
           <Field label="Title" error={errors.title} required>
             {(p) => <Input placeholder="e.g. Reach 72 kg" {...p} {...register('title')} />}
           </Field>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 min-[400px]:grid-cols-3">
             <Field label="Start" error={errors.startValue}>
               {(p) => <Input type="number" step="any" {...p} {...register('startValue')} />}
             </Field>
@@ -258,7 +258,7 @@ function GoalsTab() {
                       {g.status === 'completed' ? `Completed ${formatDate(g.completedAt, timezone)}` : g.targetDate ? `Target ${formatDate(g.targetDate, timezone)}` : `Started ${formatDate(g.createdAt, timezone)}`}
                     </p>
                     {g.status === 'active' && (
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Button size="sm" variant="secondary" onClick={() => setProgressGoal(g)}>
                           <TrendingUp /> Update
                         </Button>

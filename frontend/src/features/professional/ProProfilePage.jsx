@@ -90,8 +90,8 @@ function ProfileForm({ type, profile }) {
             {form.certifications.map((c, i) => (
               <div key={i} className="grid grid-cols-12 gap-2">
                 <Input className="col-span-12 sm:col-span-5" value={c.name} placeholder="Certification" maxLength={150} onChange={(e) => setCert(i, { name: e.target.value })} aria-label="Certification name" />
-                <Input className="col-span-7 sm:col-span-4" value={c.issuer} placeholder="Issuer" maxLength={150} onChange={(e) => setCert(i, { issuer: e.target.value })} aria-label="Issuer" />
-                <Input className="col-span-3 sm:col-span-2" type="number" min="1950" max="2100" value={c.year} placeholder="Year" onChange={(e) => setCert(i, { year: e.target.value })} aria-label="Year" />
+                <Input className="col-span-6 sm:col-span-4" value={c.issuer} placeholder="Issuer" maxLength={150} onChange={(e) => setCert(i, { issuer: e.target.value })} aria-label="Issuer" />
+                <Input className="col-span-4 sm:col-span-2" type="number" min="1950" max="2100" value={c.year} placeholder="Year" onChange={(e) => setCert(i, { year: e.target.value })} aria-label="Year" />
                 <Button className="col-span-2 sm:col-span-1" size="icon-sm" variant="ghost" aria-label="Remove certification" onClick={() => setForm((f) => ({ ...f, certifications: f.certifications.filter((_, idx) => idx !== i) }))}>
                   <Trash2 />
                 </Button>

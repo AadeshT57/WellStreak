@@ -163,14 +163,14 @@ function MealFields({ form, setForm }) {
             </div>
             {m.items.map((it, ii) => (
               <div key={ii} className="grid grid-cols-6 gap-2 rounded-md bg-background p-2 sm:grid-cols-12">
-                <Input className="col-span-6 sm:col-span-4" value={it.name} placeholder="Food item" maxLength={120} onChange={(e) => setItem(mi, ii, { name: e.target.value })} aria-label="Food item" />
+                <Input className="col-span-5 sm:col-span-4" value={it.name} placeholder="Food item" maxLength={120} onChange={(e) => setItem(mi, ii, { name: e.target.value })} aria-label="Food item" />
                 <Input className="col-span-2 sm:col-span-1" type="number" min="0" value={it.quantity} placeholder="Qty" onChange={(e) => setItem(mi, ii, { quantity: e.target.value })} aria-label="Quantity" />
                 <Input className="col-span-2 sm:col-span-1" value={it.unit} placeholder="Unit" maxLength={20} onChange={(e) => setItem(mi, ii, { unit: e.target.value })} aria-label="Unit" />
                 <Input className="col-span-2 sm:col-span-2" type="number" min="0" value={it.calories} placeholder="kcal" onChange={(e) => setItem(mi, ii, { calories: e.target.value })} aria-label="Calories" />
                 <Input className="col-span-2 sm:col-span-1" type="number" min="0" value={it.proteinG} placeholder="P g" onChange={(e) => setItem(mi, ii, { proteinG: e.target.value })} aria-label="Protein grams" />
                 <Input className="col-span-2 sm:col-span-1" type="number" min="0" value={it.carbsG} placeholder="C g" onChange={(e) => setItem(mi, ii, { carbsG: e.target.value })} aria-label="Carbohydrate grams" />
-                <Input className="col-span-1 sm:col-span-1" type="number" min="0" value={it.fatsG} placeholder="F g" onChange={(e) => setItem(mi, ii, { fatsG: e.target.value })} aria-label="Fat grams" />
-                <Button className="col-span-1" size="icon-sm" variant="ghost" aria-label="Remove item" disabled={m.items.length === 1} onClick={() => setMeal(mi, { items: m.items.filter((_, i) => i !== ii) })}>
+                <Input className="col-span-2 sm:col-span-1" type="number" min="0" value={it.fatsG} placeholder="F g" onChange={(e) => setItem(mi, ii, { fatsG: e.target.value })} aria-label="Fat grams" />
+                <Button className="col-span-1 col-start-6 row-start-1 self-center justify-self-center sm:col-start-auto sm:row-start-auto" size="icon-sm" variant="ghost" aria-label="Remove item" disabled={m.items.length === 1} onClick={() => setMeal(mi, { items: m.items.filter((_, i) => i !== ii) })}>
                   <Trash2 />
                 </Button>
               </div>

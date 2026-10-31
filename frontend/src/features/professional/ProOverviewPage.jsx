@@ -50,7 +50,7 @@ function PendingRequests({ items, type }) {
             </p>
             {c.message && <p className="mt-1 text-sm text-muted-foreground">“{c.message}”</p>}
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={() => respond.mutate({ id: c._id, action: 'accept' })} loading={busy(c._id, 'accept')}>
               {!busy(c._id, 'accept') && <Check />} Accept
             </Button>

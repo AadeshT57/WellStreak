@@ -43,7 +43,7 @@ export function MembershipActions({ membership: m, gymId }) {
   return (
     <>
       {m.status === 'pending' ? (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={() => setOpen('approve')}>
             <Check /> Approve
           </Button>
@@ -124,7 +124,7 @@ export default function GymMembersPage() {
           }}
         >
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
-          <Input className="pl-9" placeholder="Search by name or exact email, then press Enter" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search members" />
+          <Input className="pl-9" placeholder="Name or exact email, press Enter" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search members" />
         </form>
         <Select className="md:w-44" value={filters.status} onChange={(e) => set({ status: e.target.value, expiringInDays: '' })} options={STATUS_FILTERS} aria-label="Filter by status" />
         <Select

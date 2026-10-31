@@ -126,7 +126,7 @@ export default function AdminTeamPage() {
                             <span className="text-xs text-muted-foreground">All privileges</span>
                           ) : (
                             a.permissions.map((p) => (
-                              <Badge key={p} tone="neutral">
+                              <Badge key={p} tone="neutral" className="max-w-full whitespace-normal rounded-lg">
                                 {labelOf[p] || p}
                               </Badge>
                             ))
@@ -134,7 +134,7 @@ export default function AdminTeamPage() {
                         </div>
                       </div>
                       {!isMe && (
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                           <Button size="sm" variant="secondary" onClick={() => setDialog(a)}>
                             <KeyRound /> Edit privileges
                           </Button>
