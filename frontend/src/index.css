@@ -192,6 +192,10 @@
     animation: auth-heartbeat 1s ease-in-out infinite;
   }
 
+  .auth-ecg {
+    animation: auth-ecg 2.2s linear infinite;
+  }
+
   .auth-shine {
     position: relative;
     overflow: hidden;
@@ -227,8 +231,11 @@
   to { transform: none; }
 }
 @keyframes auth-feed-in {
-  from { opacity: 0; transform: translateY(-14px) scale(0.92); filter: blur(4px); }
+  from { opacity: 0; transform: translateX(-28px) scale(0.94); filter: blur(4px); }
   to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes auth-ecg {
+  to { transform: translateX(-50%); }
 }
 @keyframes auth-ping {
   75%, to { transform: scale(2.4); opacity: 0; }
@@ -248,7 +255,8 @@
     transition-duration: 0.01ms !important;
   }
   .auth-ping,
-  .auth-heartbeat {
+  .auth-heartbeat,
+  .auth-ecg {
     animation: none;
   }
 }

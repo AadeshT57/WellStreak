@@ -1,5 +1,5 @@
 import { Activity, Apple, CalendarCheck, Dumbbell, Flame, Footprints, GlassWater, Heart, LineChart, Scale, ShieldCheck, Sparkles, Target, Trophy, UserPlus, Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Logo } from '@/components/layout/Logo';
 import { ThemeToggle } from '@/components/ThemeControls';
@@ -31,6 +31,11 @@ const ASIDE = {
         { icon: GlassWater, text: 'Water 1.8 L of 2.5 L', tone: TONE.primary },
         { icon: CalendarCheck, text: 'Arjun confirmed 6:30 PM', tone: TONE.teal },
       ],
+      stats: [
+        { icon: Footprints, label: 'Steps', value: 8240, step: [40, 120], decimals: 0, tone: TONE.teal },
+        { icon: Flame, label: 'Kcal', value: 420, step: [3, 9], decimals: 0, tone: TONE.accent },
+        { icon: GlassWater, label: 'Water', value: 1.8, step: [0.02, 0.06], decimals: 1, unit: 'L', tone: TONE.primary },
+      ],
     },
   },
   default: {
@@ -51,6 +56,11 @@ const ASIDE = {
         { icon: Dumbbell, text: 'First workout complete', tone: TONE.primary },
         { icon: Scale, text: 'Starting weight saved', tone: TONE.teal },
         { icon: Sparkles, text: 'Day 1 streak started', tone: TONE.accent },
+      ],
+      stats: [
+        { icon: Footprints, label: 'Steps', value: 0, step: [60, 160], decimals: 0, tone: TONE.teal },
+        { icon: Flame, label: 'Kcal', value: 0, step: [4, 12], decimals: 0, tone: TONE.accent },
+        { icon: GlassWater, label: 'Water', value: 0, step: [0.03, 0.08], decimals: 1, unit: 'L', tone: TONE.primary },
       ],
     },
   },
@@ -80,15 +90,46 @@ const RING_TRACKS = [
 
 const TICK_MS = 2200;
 const FEED_SIZE = 3;
-const FEED_AGO = ['now', '2m', '5m'];
+const FEED_ROW = 44;
+const FEED_AGO = ['now', '2m', '5m', '8m'];
+const ECG_BEAT = 'h10 l3 -3 l3 3 h4 l2.5 4 l3.5 -20 l3.5 22 l2.5 -6 h5 l4 -4 l4 4 h11 ';
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** A simulated live dashboard: rings keep filling, heart rate drifts and new activity pushes into the feed. */
-function LiveActivity({ rings: start, label, feed }) {
+/** Tweens from the previously shown value to `value` so counters roll instead of jumping. */
+function CountUp({ value, decimals = 0 }) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+
+  useEffect(() => {
+    const start = from.current;
+    if (start === value || reducedMotion()) {
+      from.current = value;
+      setShown(value);
+      return undefined;
+    }
+    const began = performance.now();
+    let frame;
+    const step = (now) => {
+      const t = Math.min(1, (now - began) / 900);
+      const next = start + (value - start) * (1 - (1 - t) ** 3);
+      from.current = next;
+      setShown(next);
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return shown.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+/** A simulated live dashboard: rings keep filling, an ECG trace scrolls, counters climb and activity pushes into a stacked feed. */
+function LiveActivity({ rings: start, label, feed, stats }) {
   const [rings, setRings] = useState(() => start.map(() => 0));
   const [tick, setTick] = useState(0);
   const [bpm, setBpm] = useState(124);
+  const [totals, setTotals] = useState(() => stats.map((s) => s.value));
 
   useEffect(() => {
     const draw = setTimeout(() => setRings(start), 120);
@@ -96,18 +137,21 @@ function LiveActivity({ rings: start, label, feed }) {
     const id = setInterval(() => {
       setRings((rs) => rs.map((v) => (v >= 100 ? 6 : Math.min(100, v + 3 + Math.random() * 7))));
       setBpm((b) => Math.max(108, Math.min(152, b + Math.round((Math.random() - 0.45) * 10))));
+      setTotals((ts) => ts.map((v, i) => v + stats[i].step[0] + Math.random() * (stats[i].step[1] - stats[i].step[0])));
       setTick((t) => t + 1);
     }, TICK_MS);
     return () => {
       clearTimeout(draw);
       clearInterval(id);
     };
-  }, [start]);
+  }, [start, stats]);
 
-  const items = Array.from({ length: FEED_SIZE }, (_, k) => tick + FEED_SIZE - 1 - k);
+  // One extra card is kept at the bottom so the oldest can fade out while the stack shifts down.
+  const items = Array.from({ length: FEED_SIZE + 1 }, (_, k) => ({ n: tick + FEED_SIZE - 1 - k, k })).filter(({ n }) => n >= 0);
 
   return (
-    <div aria-hidden className="mt-8 flex items-center gap-8">
+    <div aria-hidden className="mt-8">
+    <div className="flex items-center gap-8">
       <div className="relative size-44 shrink-0">
         <svg viewBox="0 0 160 160" className="size-full -rotate-90" fill="none">
           {RING_TRACKS.map(({ r, className }, i) => (
@@ -145,21 +189,30 @@ function LiveActivity({ rings: start, label, feed }) {
             <span className="text-muted-foreground">bpm</span>
           </span>
         </div>
-        <ul className="space-y-2">
-          {items.map((n, k) => {
+        <div className="relative mb-3 h-7 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_20%,black_80%,transparent)]">
+          <svg viewBox="0 0 224 28" preserveAspectRatio="none" className="auth-ecg absolute inset-y-0 left-0 h-full w-[200%]">
+            <path d={`M0 18 ${ECG_BEAT.repeat(4)}`} fill="none" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" className="stroke-danger" vectorEffect="non-scaling-stroke" />
+          </svg>
+        </div>
+        <ul className="relative" style={{ height: FEED_SIZE * FEED_ROW - 8 }}>
+          {items.map(({ n, k }) => {
             const { icon: Icon, text, tone } = feed[n % feed.length];
+            const gone = k === FEED_SIZE;
             return (
               <li
                 key={n}
-                className="auth-feed-in"
-                style={tick === 0 ? { animationDelay: `${600 + (FEED_SIZE - 1 - k) * 180}ms` } : undefined}
+                className="absolute inset-x-0 top-0 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  transform: `translateY(${k * FEED_ROW}px) scale(${1 - k * 0.035})`,
+                  opacity: gone ? 0 : 1 - k * 0.22,
+                }}
               >
                 <div
                   className={cn(
-                    'flex items-center gap-2.5 rounded-lg border bg-background/70 py-1.5 pl-1.5 pr-3 text-xs font-medium shadow-card backdrop-blur transition-[opacity,border-color] duration-500',
+                    'auth-feed-in flex items-center gap-2.5 rounded-lg border bg-background/70 py-1.5 pl-1.5 pr-3 text-xs font-medium shadow-card backdrop-blur transition-colors duration-500',
                     k === 0 ? 'border-primary/40' : 'border-border',
-                    k === FEED_SIZE - 1 && 'opacity-60',
                   )}
+                  style={tick === 0 ? { animationDelay: `${600 + (FEED_SIZE - 1 - k) * 180}ms` } : undefined}
                 >
                   <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-md', tone)}>
                     <Icon className="size-3.5" />
@@ -172,6 +225,24 @@ function LiveActivity({ rings: start, label, feed }) {
           })}
         </ul>
       </div>
+    </div>
+
+    <dl className="mt-6 grid grid-cols-3 gap-3">
+      {stats.map(({ icon: Icon, label: name, unit, decimals, tone }, i) => (
+        <div key={name} className="auth-feed-in rounded-lg border border-border bg-background/60 px-3 py-2.5 backdrop-blur" style={tick === 0 ? { animationDelay: `${900 + i * 120}ms` } : undefined}>
+          <dt className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className={cn('flex size-5 items-center justify-center rounded', tone)}>
+              <Icon className="size-3" />
+            </span>
+            {name}
+          </dt>
+          <dd className="mt-1.5 text-lg font-bold tabular-nums leading-none tracking-tight">
+            <CountUp value={totals[i]} decimals={decimals} />
+            {unit && <span className="ml-0.5 text-xs font-medium text-muted-foreground">{unit}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
     </div>
   );
 }
@@ -197,7 +268,7 @@ function Aside({ mode }) {
           <RevealText parts={copy.headline} />
         </h2>
         <LiveActivity {...copy.visual} />
-        <ul className="auth-enter mt-6 space-y-3.5 text-sm [@media(max-height:760px)]:hidden">
+        <ul className="auth-enter mt-6 space-y-3.5 text-sm [@media(max-height:860px)]:hidden">
           {copy.highlights.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-center gap-3 text-muted-foreground">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
