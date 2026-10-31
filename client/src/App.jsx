@@ -1,0 +1,159 @@
+import { lazy, Suspense } from 'react';
+import { Navigate, Outlet, Route, Routes } from 'react-router';
+import { AppShell } from './components/layout/AppShell';
+import { FullPageLoader, GuestOnly, RequireAuth, RequireRole } from './components/layout/guards';
+import { LoadingCards } from './components/ui/states';
+
+const page = (loader) => lazy(loader);
+
+// Public & auth
+const LandingPage = page(() => import('./features/landing/LandingPage'));
+const LoginPage = page(() => import('./features/auth/LoginPage'));
+const RegisterPage = page(() => import('./features/auth/RegisterPage'));
+const ForgotPasswordPage = page(() => import('./features/auth/ForgotPasswordPage'));
+const ResetPasswordPage = page(() => import('./features/auth/ResetPasswordPage'));
+const VerifyEmailPage = page(() => import('./features/auth/VerifyEmailPage'));
+const NotFoundPage = page(() => import('./features/landing/NotFoundPage'));
+
+// Member
+const MemberOverview = page(() => import('./features/member/OverviewPage'));
+const OnboardingPage = page(() => import('./features/member/OnboardingPage'));
+const MyFitnessPage = page(() => import('./features/member/MyFitnessPage'));
+const WorkoutsPage = page(() => import('./features/member/WorkoutsPage'));
+const NutritionPage = page(() => import('./features/member/NutritionPage'));
+const ProgressPage = page(() => import('./features/member/ProgressPage'));
+const MembershipsPage = page(() => import('./features/member/MembershipsPage'));
+const PlanDetailPage = page(() => import('./features/member/PlanDetailPage'));
+const ConnectionsPage = page(() => import('./features/member/ConnectionsPage'));
+const DiscoverPage = page(() => import('./features/discover/DiscoverPage'));
+const GymDetailPage = page(() => import('./features/discover/GymDetailPage'));
+const ProfessionalDetailPage = page(() => import('./features/discover/ProfessionalDetailPage'));
+
+// Shared
+const AppointmentsPage = page(() => import('./features/shared/AppointmentsPage'));
+const NotificationsPage = page(() => import('./features/shared/NotificationsPage'));
+const ProfilePage = page(() => import('./features/shared/ProfilePage'));
+
+// Gym owner
+const GymOverviewPage = page(() => import('./features/gym/GymOverviewPage'));
+const GymRegisterPage = page(() => import('./features/gym/GymRegisterPage'));
+const GymProfilePage = page(() => import('./features/gym/GymProfilePage'));
+const GymPlansPage = page(() => import('./features/gym/GymPlansPage'));
+const GymMembersPage = page(() => import('./features/gym/GymMembersPage'));
+const GymTrainersPage = page(() => import('./features/gym/GymTrainersPage'));
+const GymAttendancePage = page(() => import('./features/gym/GymAttendancePage'));
+const GymRequestsPage = page(() => import('./features/gym/GymRequestsPage'));
+
+// Professionals (trainer & nutritionist share components)
+const ProOverviewPage = page(() => import('./features/professional/ProOverviewPage'));
+const ProClientsPage = page(() => import('./features/professional/ProClientsPage'));
+const ProClientDetailPage = page(() => import('./features/professional/ProClientDetailPage'));
+const ProPlansPage = page(() => import('./features/professional/ProPlansPage'));
+const ProSchedulePage = page(() => import('./features/professional/ProSchedulePage'));
+const ProProfilePage = page(() => import('./features/professional/ProProfilePage'));
+
+// Admin
+const AdminOverviewPage = page(() => import('./features/admin/AdminOverviewPage'));
+const AdminUsersPage = page(() => import('./features/admin/AdminUsersPage'));
+const AdminGymsPage = page(() => import('./features/admin/AdminGymsPage'));
+const AdminProfessionalsPage = page(() => import('./features/admin/AdminProfessionalsPage'));
+const AdminVerificationsPage = page(() => import('./features/admin/AdminVerificationsPage'));
+const AdminReportsPage = page(() => import('./features/admin/AdminReportsPage'));
+const AdminAuditLogsPage = page(() => import('./features/admin/AdminAuditLogsPage'));
+const AdminSettingsPage = page(() => import('./features/admin/AdminSettingsPage'));
+
+function professionalRoutes(type) {
+  return (
+    <Route path={type} element={<RequireRole role={type} />}>
+      <Route index element={<ProOverviewPage type={type} />} />
+      <Route path="clients" element={<ProClientsPage type={type} />} />
+      <Route path="clients/:memberId" element={<ProClientDetailPage type={type} />} />
+      <Route path="plans" element={<ProPlansPage type={type} />} />
+      <Route path="schedule" element={<ProSchedulePage type={type} />} />
+      <Route path="profile" element={<ProProfilePage type={type} />} />
+    </Route>
+  );
+}
+
+export default function App() {
+  return (
+    <Suspense fallback={<FullPageLoader />}>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route element={<GuestOnly />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        </Route>
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+
+        <Route element={<RequireAuth />}>
+          <Route path="/app/onboarding" element={<OnboardingPage />} />
+          <Route
+            path="/app"
+            element={<AppShell />}
+          >
+            <Route element={<SuspenseOutlet />}>
+              <Route element={<RequireRole role="member" />}>
+                <Route index element={<MemberOverview />} />
+                <Route path="fitness" element={<MyFitnessPage />} />
+                <Route path="workouts" element={<WorkoutsPage />} />
+                <Route path="nutrition" element={<NutritionPage />} />
+                <Route path="progress" element={<ProgressPage />} />
+                <Route path="memberships" element={<MembershipsPage />} />
+                <Route path="discover" element={<DiscoverPage />} />
+                <Route path="discover/gyms/:id" element={<GymDetailPage />} />
+                <Route path="discover/:type/:id" element={<ProfessionalDetailPage />} />
+                <Route path="plans/:kind/:id" element={<PlanDetailPage />} />
+              </Route>
+
+              <Route path="connections" element={<ConnectionsPage />} />
+              <Route path="appointments" element={<AppointmentsPage />} />
+              <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="profile" element={<ProfilePage />} />
+              <Route path="gym/register" element={<GymRegisterPage />} />
+
+              <Route path="gym" element={<RequireRole role="gym_owner" />}>
+                <Route index element={<GymOverviewPage />} />
+                <Route path="profile" element={<GymProfilePage />} />
+                <Route path="plans" element={<GymPlansPage />} />
+                <Route path="members" element={<GymMembersPage />} />
+                <Route path="trainers" element={<GymTrainersPage />} />
+                <Route path="attendance" element={<GymAttendancePage />} />
+                <Route path="requests" element={<GymRequestsPage />} />
+                <Route path="settings" element={<ProfilePage />} />
+              </Route>
+
+              {professionalRoutes('trainer')}
+              {professionalRoutes('nutritionist')}
+
+              <Route path="admin" element={<RequireRole role="admin" />}>
+                <Route index element={<AdminOverviewPage />} />
+                <Route path="users" element={<AdminUsersPage />} />
+                <Route path="gyms" element={<AdminGymsPage />} />
+                <Route path="trainers" element={<AdminProfessionalsPage type="trainer" />} />
+                <Route path="nutritionists" element={<AdminProfessionalsPage type="nutritionist" />} />
+                <Route path="verifications" element={<AdminVerificationsPage />} />
+                <Route path="reports" element={<AdminReportsPage />} />
+                <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+                <Route path="settings" element={<AdminSettingsPage />} />
+              </Route>
+              <Route path="*" element={<Navigate to="/app" replace />} />
+            </Route>
+          </Route>
+        </Route>
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
+  );
+}
+
+/** Keeps the shell visible while a lazily-loaded page chunk downloads. */
+function SuspenseOutlet() {
+  return (
+    <Suspense fallback={<LoadingCards count={3} />}>
+      <Outlet />
+    </Suspense>
+  );
+}

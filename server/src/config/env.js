@@ -1,0 +1,83 @@
+import { z } from 'zod';
+
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  const dotenv = await import('dotenv');
+  dotenv.config();
+}
+
+const optional = z
+  .string()
+  .optional()
+  .transform((v) => (v && v.trim() !== '' ? v.trim() : undefined));
+
+const durationPattern = /^\d+\s*(ms|s|m|h|d)?$/;
+
+const schema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().positive().default(5000),
+    CLIENT_URL: z.string().min(1).default('http://localhost:5173'),
+    MONGODB_URI: optional,
+    JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
+    JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
+    QR_TOKEN_SECRET: z.string().min(32, 'QR_TOKEN_SECRET must be at least 32 characters'),
+    ACCESS_TOKEN_EXPIRES_IN: z.string().regex(durationPattern).default('15m'),
+    REFRESH_TOKEN_EXPIRES_IN: z.string().regex(durationPattern).default('7d'),
+    COOKIE_DOMAIN: optional,
+    COOKIE_SAMESITE: z.enum(['lax', 'strict', 'none']).default('lax'),
+    CLOUDINARY_CLOUD_NAME: optional,
+    CLOUDINARY_API_KEY: optional,
+    CLOUDINARY_API_SECRET: optional,
+    EMAIL_PROVIDER: z.enum(['brevo', 'resend', 'console']).default('console'),
+    BREVO_API_KEY: optional,
+    RESEND_API_KEY: optional,
+    EMAIL_FROM: z.string().default('FitSphere <no-reply@example.com>'),
+    CRON_SECRET: optional,
+  })
+  .superRefine((cfg, ctx) => {
+    const issue = (path, message) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+    if (cfg.NODE_ENV !== 'test' && !cfg.MONGODB_URI) issue('MONGODB_URI', 'MONGODB_URI is required');
+    if (cfg.EMAIL_PROVIDER === 'brevo' && !cfg.BREVO_API_KEY) issue('BREVO_API_KEY', 'Required when EMAIL_PROVIDER=brevo');
+    if (cfg.EMAIL_PROVIDER === 'resend' && !cfg.RESEND_API_KEY) issue('RESEND_API_KEY', 'Required when EMAIL_PROVIDER=resend');
+    if (cfg.NODE_ENV === 'production') {
+      if (cfg.EMAIL_PROVIDER === 'console') issue('EMAIL_PROVIDER', 'console provider is not allowed in production');
+      if (!cfg.CRON_SECRET) issue('CRON_SECRET', 'CRON_SECRET is required in production');
+      if (cfg.JWT_ACCESS_SECRET === cfg.JWT_REFRESH_SECRET) issue('JWT_REFRESH_SECRET', 'Access and refresh secrets must differ');
+    }
+    if (cfg.COOKIE_SAMESITE === 'none' && cfg.NODE_ENV === 'development') {
+      issue('COOKIE_SAMESITE', 'SameSite=None requires HTTPS; use lax for local development');
+    }
+  });
+
+const parsed = schema.safeParse(process.env);
+
+if (!parsed.success) {
+  const details = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
+  throw new Error(`Invalid environment configuration:\n${details}`);
+}
+
+const cfg = parsed.data;
+
+export function parseDuration(value) {
+  const match = String(value).trim().match(/^(\d+)\s*(ms|s|m|h|d)?$/);
+  if (!match) throw new Error(`Invalid duration: ${value}`);
+  const n = Number(match[1]);
+  const unit = match[2] || 's';
+  const factor = { ms: 1, s: 1000, m: 60_000, h: 3_600_000, d: 86_400_000 }[unit];
+  return n * factor;
+}
+
+const clientOrigins = cfg.CLIENT_URL.split(',')
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
+export const env = Object.freeze({
+  ...cfg,
+  isProduction: cfg.NODE_ENV === 'production',
+  isTest: cfg.NODE_ENV === 'test',
+  clientOrigins,
+  appUrl: clientOrigins[0],
+  accessTokenTtlMs: parseDuration(cfg.ACCESS_TOKEN_EXPIRES_IN),
+  refreshTokenTtlMs: parseDuration(cfg.REFRESH_TOKEN_EXPIRES_IN),
+  cloudinaryEnabled: Boolean(cfg.CLOUDINARY_CLOUD_NAME && cfg.CLOUDINARY_API_KEY && cfg.CLOUDINARY_API_SECRET),
+});

@@ -1,0 +1,335 @@
+import QRCode from 'qrcode';
+import { env } from '../config/env.js';
+import { Attendance, Gym, GymMembership, MembershipPlan } from '../models/index.js';
+import { ApiError } from '../utils/ApiError.js';
+import { hmac, randomToken, safeEqual } from '../utils/crypto.js';
+import { paginate } from '../utils/pagination.js';
+import { addDays, dateKeyInZone } from '../utils/time.js';
+import { getOwnedGym, sameId } from './access.service.js';
+import { notify } from './notification.service.js';
+
+const PASS_TOKEN_TTL_SECONDS = 10 * 60;
+
+function snapshot(plan) {
+  return { name: plan.name, durationDays: plan.durationDays, price: plan.price, currency: plan.currency };
+}
+
+async function activePlanForGym(planId, gymId) {
+  const plan = await MembershipPlan.findOne({ _id: planId, gym: gymId, isActive: true }).lean();
+  if (!plan) throw ApiError.badRequest('Selected plan is not available', [{ field: 'planId', message: 'Plan not available' }]);
+  return plan;
+}
+
+/* ============================ Requests ============================ */
+export async function requestMembership(user, gymId, { planId, message }) {
+  const gym = await Gym.findOne({ _id: gymId, status: 'approved' }).lean();
+  if (!gym) throw ApiError.notFound('Gym not found');
+  if (sameId(gym.owner, user.id)) throw ApiError.badRequest('You cannot request a membership at your own gym');
+  const plan = planId ? await activePlanForGym(planId, gymId) : null;
+
+  try {
+    // Requests are always created as pending; only the gym owner can activate a membership.
+    const membership = await GymMembership.create({
+      member: user.id,
+      gym: gymId,
+      plan: plan?._id,
+      planSnapshot: plan ? snapshot(plan) : undefined,
+      status: 'pending',
+      requestMessage: message,
+      history: [{ action: 'requested', status: 'pending', by: user._id, note: message }],
+    });
+    await notify({
+      userId: gym.owner,
+      type: 'membership.requested',
+      category: 'membership',
+      title: 'New membership request',
+      body: `${user.name} requested to join ${gym.name}${plan ? ` (${plan.name})` : ''}.`,
+      link: '/app/gym/requests',
+    });
+    return membership;
+  } catch (err) {
+    if (err?.code === 11000) throw ApiError.conflict('You already have a pending or active membership at this gym');
+    throw err;
+  }
+}
+
+export async function listMyMemberships(userId) {
+  const items = await GymMembership.find({ member: userId })
+    .sort({ isOpen: -1, createdAt: -1 })
+    .populate('gym', 'name logo address.city address.line1 contactPhone')
+    .lean({ virtuals: false });
+  return items.map(({ payments, ...m }) => {
+    const paid = (payments || []).filter((p) => p.status === 'paid').reduce((s, p) => s + p.amount, 0);
+    return { ...m, paymentSummary: { paid, due: m.planSnapshot?.price ?? 0 } };
+  });
+}
+
+/** Loads a membership the user may manage: the gym owner, or the member for read access. */
+async function loadForOwner(userId, membershipId) {
+  const membership = await GymMembership.findById(membershipId);
+  if (!membership) throw ApiError.notFound('Membership not found');
+  const gym = await getOwnedGym(userId, membership.gym);
+  return { membership, gym };
+}
+
+export async function getMembership(user, membershipId) {
+  const membership = await GymMembership.findById(membershipId).populate('gym', 'name owner logo').populate('member', 'name email');
+  if (!membership) throw ApiError.notFound('Membership not found');
+  const isMember = sameId(membership.member._id, user.id);
+  const isOwner = sameId(membership.gym.owner, user.id);
+  if (!isMember && !isOwner) throw ApiError.notFound('Membership not found');
+  return membership.toJSON();
+}
+
+function activate(membership, plan, startDate, actorId, action, note) {
+  const start = startDate || new Date();
+  membership.plan = plan._id;
+  membership.planSnapshot = snapshot(plan);
+  membership.startDate = start;
+  membership.endDate = addDays(start, plan.durationDays);
+  membership.status = 'active';
+  membership.passId = membership.passId || randomToken(18);
+  membership.history.push({ action, status: 'active', by: actorId, note });
+}
+
+export async function updateMembershipStatus(user, membershipId, { action, planId, startDate, note }) {
+  const membership = await GymMembership.findById(membershipId).select('+passId');
+  if (!membership) throw ApiError.notFound('Membership not found');
+  const isMember = sameId(membership.member, user.id);
+
+  // Members may only withdraw their own pending request or cancel their membership.
+  if (isMember && action === 'cancel' && !(await Gym.exists({ _id: membership.gym, owner: user.id }))) {
+    if (!['pending', 'active'].includes(membership.status)) throw ApiError.badRequest('This membership cannot be cancelled');
+    membership.status = 'cancelled';
+    membership.passId = undefined;
+    membership.history.push({ action: 'cancelled_by_member', status: 'cancelled', by: user._id, note });
+    await membership.save();
+    const gym = await Gym.findById(membership.gym).select('owner name').lean();
+    await notify({ userId: gym.owner, type: 'membership.cancelled', category: 'membership', title: 'Membership cancelled by member', body: `${user.name} cancelled at ${gym.name}.`, link: '/app/gym/members' });
+    return membership.toJSON();
+  }
+
+  const gym = await getOwnedGym(user.id, membership.gym);
+  const transitions = {
+    approve: ['pending'],
+    reject: ['pending'],
+    cancel: ['pending', 'active', 'suspended'],
+    suspend: ['active'],
+    reactivate: ['suspended', 'expired', 'cancelled'],
+  };
+  if (!transitions[action].includes(membership.status)) {
+    throw ApiError.badRequest(`Cannot ${action} a membership that is ${membership.status}`);
+  }
+
+  let memberMessage;
+  if (action === 'approve' || action === 'reactivate') {
+    const chosen = planId || membership.plan;
+    if (!chosen) throw ApiError.badRequest('Assign a membership plan before activating', [{ field: 'planId', message: 'Plan required' }]);
+    const plan = await activePlanForGym(chosen, gym._id);
+    if (action === 'reactivate' && membership.status === 'suspended' && membership.endDate > new Date()) {
+      membership.status = 'active';
+      membership.history.push({ action: 'reactivated', status: 'active', by: user._id, note });
+    } else {
+      if (action === 'reactivate') {
+        const conflict = await GymMembership.exists({ _id: { $ne: membership._id }, member: membership.member, gym: gym._id, isOpen: true });
+        if (conflict) throw ApiError.conflict('This member already has an open membership at this gym');
+      }
+      activate(membership, plan, startDate, user._id, action === 'approve' ? 'approved' : 'reactivated', note);
+    }
+    memberMessage = { title: `Your membership at ${gym.name} is active`, type: 'membership.approved' };
+  } else if (action === 'reject') {
+    membership.status = 'rejected';
+    membership.history.push({ action: 'rejected', status: 'rejected', by: user._id, note });
+    memberMessage = { title: `Your membership request at ${gym.name} was declined`, type: 'membership.rejected' };
+  } else if (action === 'cancel') {
+    membership.status = 'cancelled';
+    membership.passId = undefined;
+    membership.history.push({ action: 'cancelled', status: 'cancelled', by: user._id, note });
+    memberMessage = { title: `Your membership at ${gym.name} was cancelled`, type: 'membership.cancelled' };
+  } else if (action === 'suspend') {
+    membership.status = 'suspended';
+    membership.history.push({ action: 'suspended', status: 'suspended', by: user._id, note });
+    memberMessage = { title: `Your membership at ${gym.name} was suspended`, type: 'membership.suspended' };
+  }
+
+  await membership.save();
+  await notify({
+    userId: membership.member,
+    type: memberMessage.type,
+    category: 'membership',
+    title: memberMessage.title,
+    body: note,
+    link: '/app/memberships',
+    email:
+      membership.status === 'active' && ['approve', 'reactivate'].includes(action)
+        ? { template: 'membershipConfirmation', data: { gymName: gym.name, planName: membership.planSnapshot.name, endDate: membership.endDate } }
+        : undefined,
+  });
+  return membership.toJSON();
+}
+
+export async function renewMembership(user, membershipId, { planId, payment, note }) {
+  const { membership, gym } = await loadForOwner(user.id, membershipId);
+  if (!['active', 'expired'].includes(membership.status)) throw ApiError.badRequest('Only active or expired memberships can be renewed');
+  if (membership.status === 'expired') {
+    const conflict = await GymMembership.exists({ _id: { $ne: membership._id }, member: membership.member, gym: gym._id, isOpen: true });
+    if (conflict) throw ApiError.conflict('This member already has an open membership at this gym');
+  }
+  const plan = await activePlanForGym(planId || membership.plan, gym._id);
+  const base = membership.status === 'active' && membership.endDate > new Date() ? membership.endDate : new Date();
+  if (membership.status === 'expired') membership.startDate = base;
+  membership.plan = plan._id;
+  membership.planSnapshot = snapshot(plan);
+  membership.endDate = addDays(base, plan.durationDays);
+  membership.status = 'active';
+  membership.renewalReminderSentAt = undefined;
+  if (!membership.passId) {
+    const withPass = await GymMembership.findById(membership._id).select('+passId').lean();
+    membership.passId = withPass?.passId || randomToken(18);
+  }
+  if (payment) membership.payments.push({ ...payment, recordedBy: user._id });
+  membership.history.push({ action: 'renewed', status: 'active', by: user._id, note: note || `Renewed with ${plan.name}` });
+  await membership.save();
+  await notify({
+    userId: membership.member,
+    type: 'membership.renewed',
+    category: 'membership',
+    title: `Your ${gym.name} membership was renewed`,
+    body: `Valid until ${membership.endDate.toDateString()}.`,
+    link: '/app/memberships',
+    email: { template: 'membershipConfirmation', data: { gymName: gym.name, planName: plan.name, endDate: membership.endDate } },
+  });
+  return membership.toJSON();
+}
+
+export async function addPayment(user, membershipId, payment) {
+  const { membership } = await loadForOwner(user.id, membershipId);
+  membership.payments.push({ ...payment, recordedBy: user._id });
+  membership.history.push({ action: 'payment_recorded', by: user._id, note: `${payment.amount} via ${payment.method} (${payment.status})` });
+  await membership.save();
+  return membership.toJSON();
+}
+
+export async function updatePayment(user, membershipId, paymentId, { status, note }) {
+  const { membership } = await loadForOwner(user.id, membershipId);
+  const payment = membership.payments.id(paymentId);
+  if (!payment) throw ApiError.notFound('Payment not found');
+  payment.status = status;
+  if (note) payment.note = note;
+  membership.history.push({ action: 'payment_updated', by: user._id, note: `Payment marked ${status}` });
+  await membership.save();
+  return membership.toJSON();
+}
+
+/* ============================ QR pass & attendance ============================ */
+function signPass(passId, exp) {
+  return hmac(env.QR_TOKEN_SECRET, `v1.${passId}.${exp}`);
+}
+
+/**
+ * Issues a short-lived signed pass token. The token contains only a random pass identifier and
+ * an expiry; it carries no personal data or database ids and is useless after it expires.
+ */
+export async function getPass(userId, membershipId) {
+  const membership = await GymMembership.findOne({ _id: membershipId, member: userId }).select('+passId').populate('gym', 'name logo');
+  if (!membership) throw ApiError.notFound('Membership not found');
+  if (membership.status !== 'active' || !membership.endDate || membership.endDate < new Date()) {
+    throw ApiError.badRequest('A digital pass is only available for active memberships');
+  }
+  if (!membership.passId) {
+    membership.passId = randomToken(18);
+    await membership.save();
+  }
+  const exp = Math.floor(Date.now() / 1000) + PASS_TOKEN_TTL_SECONDS;
+  const token = `FS1.${membership.passId}.${exp}.${signPass(membership.passId, exp)}`;
+  const qrDataUrl = await QRCode.toDataURL(token, { margin: 1, width: 320, errorCorrectionLevel: 'M', color: { dark: '#0a0a0a', light: '#ffffff' } });
+  return {
+    token,
+    qrDataUrl,
+    expiresAt: new Date(exp * 1000),
+    membership: { _id: membership._id, gym: membership.gym, planSnapshot: membership.planSnapshot, endDate: membership.endDate },
+  };
+}
+
+function parsePassToken(token) {
+  const parts = token.split('.');
+  if (parts.length !== 4 || parts[0] !== 'FS1') throw ApiError.badRequest('This is not a valid FitSphere pass');
+  const [, passId, expRaw, sig] = parts;
+  const exp = Number(expRaw);
+  if (!Number.isInteger(exp) || !safeEqual(sig, signPass(passId, exp))) throw ApiError.badRequest('This pass could not be verified');
+  if (exp * 1000 < Date.now()) throw ApiError.badRequest('This pass has expired. Ask the member to refresh their pass.');
+  return passId;
+}
+
+export async function checkIn(user, { gymId, token }) {
+  const gym = await getOwnedGym(user.id, gymId);
+  if (gym.status !== 'approved') throw ApiError.forbidden('Check-ins are available once your gym is approved');
+  const passId = parsePassToken(token);
+
+  const membership = await GymMembership.findOne({ passId }).select('+passId').populate('member', 'name');
+  if (!membership) throw ApiError.notFound('Membership not found for this pass');
+  if (!sameId(membership.gym, gym._id)) throw ApiError.forbidden('This pass belongs to a different gym');
+  const now = new Date();
+  if (membership.status !== 'active') throw ApiError.forbidden(`Membership is ${membership.status}`);
+  if (membership.startDate && membership.startDate > now) throw ApiError.forbidden('Membership has not started yet');
+  if (!membership.endDate || membership.endDate < now) throw ApiError.forbidden('Membership has expired');
+
+  const dayKey = dateKeyInZone(now, gym.timezone || 'UTC');
+  try {
+    const attendance = await Attendance.create({ membership: membership._id, member: membership.member._id, gym: gym._id, dayKey, checkedInAt: now, checkedInBy: user._id });
+    return {
+      attendance,
+      member: { name: membership.member.name },
+      membership: { planName: membership.planSnapshot?.name, endDate: membership.endDate },
+    };
+  } catch (err) {
+    if (err?.code === 11000) throw ApiError.conflict(`${membership.member.name} has already checked in today`);
+    throw err;
+  }
+}
+
+export function attendanceHistory(userId, query) {
+  const filter = { member: userId };
+  if (query.gymId) filter.gym = query.gymId;
+  if (query.from || query.to) filter.checkedInAt = { ...(query.from && { $gte: query.from }), ...(query.to && { $lte: query.to }) };
+  return paginate(Attendance, filter, { page: query.page, limit: query.limit, sort: { checkedInAt: -1 }, populate: [{ path: 'gym', select: 'name' }] });
+}
+
+/* ============================ Scheduled maintenance ============================ */
+export async function expireMemberships() {
+  const now = new Date();
+  const due = await GymMembership.find({ status: 'active', endDate: { $lt: now } }).populate('gym', 'name').limit(1000);
+  for (const m of due) {
+    m.status = 'expired';
+    m.passId = undefined;
+    m.history.push({ action: 'expired', status: 'expired' });
+    await m.save();
+    await notify({ userId: m.member, type: 'membership.expired', category: 'membership', title: `Your ${m.gym?.name || 'gym'} membership has expired`, link: '/app/memberships' });
+  }
+  return due.length;
+}
+
+export async function sendRenewalReminders(daysAhead) {
+  const now = new Date();
+  const due = await GymMembership.find({
+    status: 'active',
+    endDate: { $gte: now, $lte: addDays(now, daysAhead) },
+    renewalReminderSentAt: null,
+  })
+    .populate('gym', 'name')
+    .limit(1000);
+  for (const m of due) {
+    m.renewalReminderSentAt = now;
+    await m.save();
+    await notify({
+      userId: m.member,
+      type: 'membership.renewal_reminder',
+      category: 'membership',
+      title: `Your ${m.gym?.name} membership expires soon`,
+      body: `Expires on ${m.endDate.toDateString()}.`,
+      link: '/app/memberships',
+      email: { template: 'membershipRenewalReminder', data: { gymName: m.gym?.name, endDate: m.endDate } },
+    });
+  }
+  return due.length;
+}

@@ -1,0 +1,41 @@
+{
+  "name": "fitsphere-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FitSphere REST API (Express + MongoDB), deployable as a Vercel function",
+  "type": "module",
+  "main": "api/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "dev:memory": "node src/scripts/dev-memory.js",
+    "start": "node src/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "seed": "node src/scripts/seed.js",
+    "seed:exercises": "node src/scripts/seed-exercises.js",
+    "create-admin": "node src/scripts/create-admin.js",
+    "sync-indexes": "node src/scripts/sync-indexes.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cloudinary": "^2.5.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.10.0",
+    "qrcode": "^1.5.4",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.4",
+    "supertest": "^7.0.0",
+    "vitest": "^3.0.5"
+  }
+}

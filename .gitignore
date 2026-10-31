@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+.vercel/
+coverage/
+
+# Test artifacts
+client/test-results/
+client/playwright-report/
+client/blob-report/
+client/playwright/.cache/
+
+# Logs and temp
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.tmp
+.cache/
+.idea/
+.vscode/*
+!.vscode/extensions.json

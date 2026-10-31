@@ -1,0 +1,16 @@
+import crypto from 'node:crypto';
+
+export const randomToken = (bytes = 32) => crypto.randomBytes(bytes).toString('base64url');
+
+export const sha256 = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
+
+export function hmac(secret, value) {
+  return crypto.createHmac('sha256', secret).update(String(value)).digest('base64url');
+}
+
+export function safeEqual(a, b) {
+  const ab = Buffer.from(String(a));
+  const bb = Buffer.from(String(b));
+  if (ab.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ab, bb);
+}

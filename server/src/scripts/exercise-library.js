@@ -1,0 +1,53 @@
+/** Shared system exercise library. Safe to load in every environment. */
+export const EXERCISES = [
+  ['Barbell Back Squat', 'strength', ['quads', 'glutes', 'core'], 'Barbell'],
+  ['Front Squat', 'strength', ['quads', 'core'], 'Barbell'],
+  ['Goblet Squat', 'strength', ['quads', 'glutes'], 'Dumbbell'],
+  ['Romanian Deadlift', 'strength', ['hamstrings', 'glutes'], 'Barbell'],
+  ['Conventional Deadlift', 'strength', ['posterior chain', 'back'], 'Barbell'],
+  ['Walking Lunge', 'strength', ['quads', 'glutes'], 'Dumbbell'],
+  ['Bulgarian Split Squat', 'strength', ['quads', 'glutes'], 'Dumbbell'],
+  ['Leg Press', 'strength', ['quads', 'glutes'], 'Machine'],
+  ['Leg Curl', 'strength', ['hamstrings'], 'Machine'],
+  ['Calf Raise', 'strength', ['calves'], 'Machine'],
+  ['Hip Thrust', 'strength', ['glutes'], 'Barbell'],
+  ['Bench Press', 'strength', ['chest', 'triceps', 'shoulders'], 'Barbell'],
+  ['Incline Dumbbell Press', 'strength', ['upper chest', 'shoulders'], 'Dumbbell'],
+  ['Push-up', 'calisthenics', ['chest', 'triceps', 'core'], 'Bodyweight'],
+  ['Dips', 'calisthenics', ['triceps', 'chest'], 'Bodyweight'],
+  ['Overhead Press', 'strength', ['shoulders', 'triceps'], 'Barbell'],
+  ['Lateral Raise', 'strength', ['shoulders'], 'Dumbbell'],
+  ['Pull-up', 'calisthenics', ['lats', 'biceps'], 'Bodyweight'],
+  ['Lat Pulldown', 'strength', ['lats', 'biceps'], 'Cable'],
+  ['Barbell Row', 'strength', ['upper back', 'lats'], 'Barbell'],
+  ['Seated Cable Row', 'strength', ['upper back'], 'Cable'],
+  ['Face Pull', 'strength', ['rear delts', 'upper back'], 'Cable'],
+  ['Bicep Curl', 'strength', ['biceps'], 'Dumbbell'],
+  ['Tricep Pushdown', 'strength', ['triceps'], 'Cable'],
+  ['Plank', 'calisthenics', ['core'], 'Bodyweight'],
+  ['Hanging Leg Raise', 'calisthenics', ['core', 'hip flexors'], 'Bodyweight'],
+  ['Russian Twist', 'calisthenics', ['obliques'], 'Bodyweight'],
+  ['Kettlebell Swing', 'hiit', ['posterior chain', 'conditioning'], 'Kettlebell'],
+  ['Burpee', 'hiit', ['full body', 'conditioning'], 'Bodyweight'],
+  ['Mountain Climber', 'hiit', ['core', 'conditioning'], 'Bodyweight'],
+  ['Box Jump', 'hiit', ['legs', 'power'], 'Box'],
+  ['Treadmill Run', 'cardio', ['cardiovascular'], 'Treadmill'],
+  ['Outdoor Run', 'cardio', ['cardiovascular'], 'None'],
+  ['Cycling', 'cardio', ['cardiovascular', 'legs'], 'Bike'],
+  ['Rowing Machine', 'cardio', ['cardiovascular', 'back'], 'Rower'],
+  ['Jump Rope', 'cardio', ['cardiovascular', 'calves'], 'Rope'],
+  ['Swimming', 'cardio', ['full body'], 'Pool'],
+  ['Sun Salutation', 'yoga', ['full body', 'mobility'], 'Mat'],
+  ['Downward Dog', 'yoga', ['hamstrings', 'shoulders'], 'Mat'],
+  ['Warrior II', 'yoga', ['legs', 'hips'], 'Mat'],
+  ['Pilates Hundred', 'pilates', ['core'], 'Mat'],
+  ['Hip Flexor Stretch', 'mobility', ['hip flexors'], 'None'],
+  ['Thoracic Rotation', 'mobility', ['upper back'], 'None'],
+  ['Foam Rolling', 'mobility', ['recovery'], 'Foam roller'],
+].map(([name, category, muscleGroups, equipment]) => ({ name, category, muscleGroups, equipment, isSystem: true, createdBy: null }));
+
+export async function upsertSystemExercises(Exercise) {
+  const ops = EXERCISES.map((e) => ({ updateOne: { filter: { name: e.name, isSystem: true }, update: { $set: e }, upsert: true } }));
+  const res = await Exercise.bulkWrite(ops);
+  return res.upsertedCount + res.modifiedCount;
+}

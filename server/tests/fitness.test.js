@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { UserProfile } from '../src/models/index.js';
+import { api, bearer, createUser } from './helpers.js';
+
+describe('independent member fitness tracking', () => {
+  it('shows a helpful empty dashboard for new users', async () => {
+    const member = await createUser();
+    const res = await api().get('/api/v1/fitness/dashboard').set(bearer(member.token));
+    expect(res.status).toBe(200);
+    expect(res.body.data.isNewUser).toBe(true);
+    expect(res.body.data.weeklySummary.workouts).toBe(0);
+  });
+
+  it('logs workouts with sets and reports weekly stats', async () => {
+    const member = await createUser();
+    const res = await api()
+      .post('/api/v1/fitness/workouts')
+      .set(bearer(member.token))
+      .send({ title: 'Push', category: 'strength', date: new Date().toISOString(), durationMinutes: 50, exercises: [{ name: 'Bench', sets: [{ reps: 5, weightKg: 80 }, { reps: 5, weightKg: 80 }] }] });
+    expect(res.status).toBe(201);
+    const stats = await api().get('/api/v1/fitness/workouts/stats').set(bearer(member.token));
+    expect(stats.body.data.weekly.at(-1).volumeKg).toBe(800);
+    const list = await api().get('/api/v1/fitness/workouts').set(bearer(member.token));
+    expect(list.body.meta.total).toBe(1);
+  });
+
+  it('records measurements and keeps the profile weight in sync', async () => {
+    const member = await createUser();
+    await api().post('/api/v1/fitness/measurements').set(bearer(member.token)).send({ date: '2026-01-01', weightKg: 82 });
+    await api().post('/api/v1/fitness/measurements').set(bearer(member.token)).send({ date: '2026-02-01', weightKg: 80.5, waistCm: 88 });
+    expect((await UserProfile.findOne({ user: member.user._id })).currentWeightKg).toBe(80.5);
+    const empty = await api().post('/api/v1/fitness/measurements').set(bearer(member.token)).send({ date: '2026-02-02' });
+    expect(empty.status).toBe(400);
+  });
+
+  it('computes nutrition totals per meal', async () => {
+    const member = await createUser();
+    const res = await api()
+      .post('/api/v1/fitness/nutrition-logs')
+      .set(bearer(member.token))
+      .send({ date: new Date().toISOString(), mealCategory: 'lunch', items: [{ name: 'Rice', calories: 200, carbsG: 45 }, { name: 'Dal', calories: 150, proteinG: 9 }] });
+    expect(res.status).toBe(201);
+    expect(res.body.data.totals).toMatchObject({ calories: 350, proteinG: 9, carbsG: 45 });
+  });
+
+  it('tracks goal progress and completion', async () => {
+    const member = await createUser();
+    const goal = await api().post('/api/v1/fitness/goals').set(bearer(member.token)).send({ type: 'weight_loss', title: 'Hit 75', unit: 'kg', startValue: 82, targetValue: 75 });
+    expect(goal.status).toBe(201);
+    const progress = await api().patch(`/api/v1/fitness/goals/${goal.body.data._id}`).set(bearer(member.token)).send({ currentValue: 79 });
+    expect(progress.body.data.progress).toHaveLength(2);
+    const done = await api().patch(`/api/v1/fitness/goals/${goal.body.data._id}`).set(bearer(member.token)).send({ status: 'completed' });
+    expect(done.body.data.completedAt).toBeTruthy();
+    const timeline = await api().get('/api/v1/fitness/activity').set(bearer(member.token));
+    expect(timeline.body.data.items.some((e) => e.title.startsWith('Goal completed'))).toBe(true);
+  });
+
+  it('exports personal data', async () => {
+    const member = await createUser();
+    const res = await api().get('/api/v1/users/me/export').set(bearer(member.token));
+    expect(res.status).toBe(200);
+    expect(res.body.data.account.email).toBe(member.email);
+    expect(res.body.data.account.passwordHash).toBeUndefined();
+  });
+});
+
+describe('platform and cron', () => {
+  it('serves public config and protects cron endpoints', async () => {
+    const cfg = await api().get('/api/v1/platform/config');
+    expect(cfg.status).toBe(200);
+    expect(cfg.body.data.registrationOpen).toBe(true);
+    expect((await api().get('/api/v1/cron/daily-maintenance')).status).toBe(401);
+    const ok = await api().get('/api/v1/cron/daily-maintenance').set('Authorization', 'Bearer test-cron-secret');
+    expect(ok.status).toBe(200);
+  });
+
+  it('returns consistent error envelopes', async () => {
+    const res = await api().get('/api/v1/does-not-exist');
+    expect(res.status).toBe(404);
+    expect(res.body).toMatchObject({ success: false, errors: [] });
+  });
+});

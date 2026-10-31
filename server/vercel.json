@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 30
+    }
+  },
+  "crons": [
+    { "path": "/api/v1/cron/daily-maintenance", "schedule": "30 2 * * *" },
+    { "path": "/api/v1/cron/email-retry", "schedule": "0 3 * * *" }
+  ]
+}
