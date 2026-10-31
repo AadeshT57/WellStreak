@@ -16,7 +16,6 @@ export const registerSchema = z
     email: emailField,
     password: passwordField,
     confirmPassword: z.string(),
-    acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Please accept the terms to continue' }) }),
   })
   .refine((d) => d.password === d.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] });
 

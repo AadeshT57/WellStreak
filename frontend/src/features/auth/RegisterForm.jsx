@@ -5,7 +5,6 @@ import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Field, handleFormError } from '@/components/ui/form';
-import { Checkbox } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { browserTimeZone } from '@/lib/utils';
 import { AuthInput } from './AuthInput';
@@ -22,7 +21,7 @@ export function RegisterForm() {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: '', email: '', password: '', confirmPassword: '', acceptTerms: false },
+    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
   });
 
   const onSubmit = async ({ name, email, password }) => {
@@ -50,29 +49,21 @@ export function RegisterForm() {
       <Field label="Confirm password" error={errors.confirmPassword}>
         {(p) => <AuthInput icon={ShieldCheck} type="password" autoComplete="new-password" {...p} {...register('confirmPassword')} />}
       </Field>
-      <div className="pt-0.5">
-        <Checkbox
-          id="acceptTerms"
-          label={
-            <>
-              I agree to the{' '}
-              <Link to="/terms" target="_blank" className="text-primary hover:underline">
-                Terms of Use
-              </Link>{' '}
-              and{' '}
-              <Link to="/privacy" target="_blank" className="text-primary hover:underline">
-                Privacy Policy
-              </Link>
-            </>
-          }
-          {...register('acceptTerms')}
-        />
-        {errors.acceptTerms && <p className="mt-1 text-xs text-danger">{errors.acceptTerms.message}</p>}
-      </div>
-      <Button type="submit" className="auth-shine h-9 w-full" loading={isSubmitting}>
+      <Button type="submit" className="auth-shine mt-1 h-9 w-full" loading={isSubmitting}>
         {!isSubmitting && <UserPlus />}
         Create account
       </Button>
+      <p className="text-center text-xs text-muted-foreground">
+        By creating an account, you agree to the{' '}
+        <Link to="/terms" target="_blank" className="font-medium text-primary hover:underline">
+          Terms of Use
+        </Link>{' '}
+        and{' '}
+        <Link to="/privacy" target="_blank" className="font-medium text-primary hover:underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </form>
   );
 }
