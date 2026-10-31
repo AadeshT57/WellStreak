@@ -19,6 +19,7 @@ import {
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
+import { ROLE_CHIP, ROLE_TEXT } from '@/lib/constants';
 
 const STATS = [
   { value: '1 account', label: 'for every role you hold' },
@@ -40,16 +41,19 @@ const AUDIENCES = [
   {
     icon: Building2,
     title: 'Gym owners',
+    role: 'gym_owner',
     points: ['Publish a verified gym listing', 'Sell monthly, quarterly and annual plans', 'Approve members and scan QR check-ins', 'See attendance and revenue at a glance'],
   },
   {
     icon: Activity,
     title: 'Trainers',
+    role: 'trainer',
     points: ['Clients connect with you on their terms', 'Build and assign workout plans', 'Track adherence with permitted data', 'Publish availability and take bookings'],
   },
   {
     icon: Utensils,
     title: 'Nutritionists',
+    role: 'nutritionist',
     points: ['Review food logs only with consent', 'Assign structured meal plans', 'Run in-person or online consultations', 'Keep private notes per client'],
   },
 ];
@@ -87,7 +91,7 @@ function AppMockup() {
             <p className="text-xs text-subtle">Good evening</p>
             <p className="font-semibold">Aarav&apos;s week</p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent/12 px-2.5 py-1 text-xs font-semibold text-accent">
             <Flame className="size-3.5" /> 12-day streak
           </span>
         </div>
@@ -166,7 +170,8 @@ export default function LandingPage() {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-40 left-1/2 size-[44rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+        <div className="pointer-events-none absolute -top-40 left-1/3 size-[40rem] -translate-x-1/2 rounded-full bg-primary/12 blur-3xl" />
+        <div className="pointer-events-none absolute -top-24 right-0 size-[28rem] rounded-full bg-accent/8 blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-14 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:pb-24">
           <div>
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary-soft px-3 py-1 text-xs font-medium text-primary">
@@ -233,10 +238,10 @@ export default function LandingPage() {
         <div className="mx-auto max-w-6xl px-5 py-20">
           <SectionHeading eyebrow="For professionals" title="Run your fitness business in the same app" text="Add a professional role to your account. Your listing goes live once our team verifies it." />
           <div className="grid gap-4 lg:grid-cols-3">
-            {AUDIENCES.map(({ icon: Icon, title, points }) => (
+            {AUDIENCES.map(({ icon: Icon, title, role, points }) => (
               <div key={title} className="flex flex-col rounded-lg border border-border bg-background p-6">
                 <div className="flex items-center gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-md bg-primary-soft text-primary">
+                  <span className={`flex size-10 items-center justify-center rounded-md ${ROLE_CHIP[role]}`}>
                     <Icon className="size-5" />
                   </span>
                   <h3 className="text-lg font-semibold">{title}</h3>
@@ -244,7 +249,7 @@ export default function LandingPage() {
                 <ul className="mt-5 space-y-2.5">
                   {points.map((p) => (
                     <li key={p} className="flex gap-2 text-sm text-muted-foreground">
-                      <Check className="mt-0.5 size-4 shrink-0 text-primary" /> {p}
+                      <Check className={`mt-0.5 size-4 shrink-0 ${ROLE_TEXT[role]}`} /> {p}
                     </li>
                   ))}
                 </ul>

@@ -2,7 +2,7 @@ import { Check, ChevronsUpDown } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/overlays';
 import { useAuth } from '@/context/AuthContext';
-import { ROLE_HOME, ROLE_LABELS } from '@/lib/constants';
+import { ROLE_HOME, ROLE_LABELS, ROLE_TEXT } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { ROLE_ICONS } from './navigation';
 
@@ -17,7 +17,7 @@ export function RoleSwitcher({ className }) {
   if (sorted.length <= 1) {
     return (
       <div className={cn('flex items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-sm', className)}>
-        <ActiveIcon className="size-4 text-primary" />
+        <ActiveIcon className={cn('size-4', ROLE_TEXT[activeRole])} />
         <span className="font-medium">{ROLE_LABELS[activeRole]}</span>
       </div>
     );
@@ -29,7 +29,7 @@ export function RoleSwitcher({ className }) {
         className={cn('flex w-full cursor-pointer items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-left text-sm hover:bg-elevated', className)}
         aria-label="Switch role"
       >
-        <ActiveIcon className="size-4 text-primary" />
+        <ActiveIcon className={cn('size-4', ROLE_TEXT[activeRole])} />
         <span className="flex-1">
           <span className="block text-[11px] uppercase tracking-wide text-muted-foreground">Viewing as</span>
           <span className="font-semibold">{ROLE_LABELS[activeRole]}</span>
@@ -48,7 +48,7 @@ export function RoleSwitcher({ className }) {
                 navigate(ROLE_HOME[role]);
               }}
             >
-              <Icon className="text-muted-foreground" />
+              <Icon className={ROLE_TEXT[role]} />
               <span className="flex-1">{ROLE_LABELS[role]}</span>
               {role === activeRole && <Check className="text-primary" />}
             </DropdownMenuItem>

@@ -4,7 +4,7 @@ export function LogoMark({ className }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden className={cn('size-7', className)}>
       <circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" strokeWidth="3.5" className="text-primary" />
-      <circle cx="16" cy="16" r="3.5" className="fill-primary" />
+      <circle cx="16" cy="16" r="3.5" className="fill-accent" />
     </svg>
   );
 }

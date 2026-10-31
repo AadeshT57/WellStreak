@@ -11,25 +11,25 @@ const escape = (v) =>
 const link = (path) => `${env.appUrl}${path}`;
 
 function layout({ heading, paragraphs = [], cta, footnote }) {
-  const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#d4d4d8">${p}</p>`).join('');
+  const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#cbd5e1">${p}</p>`).join('');
   const button = cta
-    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px"><tr><td style="border-radius:10px;background:#a3e635">
-         <a href="${escape(cta.url)}" style="display:inline-block;padding:12px 22px;font-weight:600;font-size:15px;color:#0a0a0a;text-decoration:none">${escape(cta.label)}</a>
+    ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 24px"><tr><td style="border-radius:10px;background:#4ade80">
+         <a href="${escape(cta.url)}" style="display:inline-block;padding:12px 22px;font-weight:600;font-size:15px;color:#0b0f19;text-decoration:none">${escape(cta.label)}</a>
        </td></tr></table>
-       <p style="margin:0 0 16px;font-size:12px;color:#71717a;word-break:break-all">If the button does not work, copy this link: ${escape(cta.url)}</p>`
+       <p style="margin:0 0 16px;font-size:12px;color:#94a3b8;word-break:break-all">If the button does not work, copy this link: ${escape(cta.url)}</p>`
     : '';
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(heading)}</title></head>
-<body style="margin:0;padding:0;background:#09090b;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#09090b;padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#18181b;border:1px solid #27272a;border-radius:16px">
-<tr><td style="padding:28px 28px 8px"><span style="font-size:20px;font-weight:800;color:#fafafa;letter-spacing:-0.02em">Fit<span style="color:#a3e635">Sphere</span></span></td></tr>
+<body style="margin:0;padding:0;background:#0b0f19;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#0b0f19;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#1e293b;border:1px solid #334155;border-radius:16px">
+<tr><td style="padding:28px 28px 8px"><span style="font-size:20px;font-weight:800;color:#f8fafc;letter-spacing:-0.02em">Fit<span style="color:#4ade80">Sphere</span></span></td></tr>
 <tr><td style="padding:12px 28px 28px">
-<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#fafafa">${escape(heading)}</h1>
+<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#f8fafc">${escape(heading)}</h1>
 ${body}${button}
-${footnote ? `<p style="margin:16px 0 0;font-size:12px;color:#71717a">${footnote}</p>` : ''}
+${footnote ? `<p style="margin:16px 0 0;font-size:12px;color:#94a3b8">${footnote}</p>` : ''}
 </td></tr></table>
-<p style="margin:16px 0 0;font-size:11px;color:#52525b">FitSphere — one platform, every fitness journey. This is a transactional email about your account.</p>
+<p style="margin:16px 0 0;font-size:11px;color:#64748b">FitSphere Ã¢â‚¬â€ one platform, every fitness journey. This is a transactional email about your account.</p>
 </td></tr></table></body></html>`;
 }
 
@@ -47,7 +47,7 @@ export const templates = {
     build('Welcome to FitSphere', {
       heading: `Welcome, ${escape(name)}!`,
       paragraphs: [
-        'Your FitSphere account is ready. Track workouts, nutrition and progress on your own — and connect with gyms, trainers and nutritionists whenever you are ready.',
+        'Your FitSphere account is ready. Track workouts, nutrition and progress on your own Ã¢â‚¬â€ and connect with gyms, trainers and nutritionists whenever you are ready.',
       ],
       cta: { label: 'Open FitSphere', url: link('/app') },
     }),
@@ -89,7 +89,7 @@ export const templates = {
 
   gymVerificationDecision: ({ name, gymName, status, note }) =>
     build(`Gym verification update: ${gymName}`, {
-      heading: `Your gym was ${status === 'approved' ? 'approved' : status === 'more_info' ? 'reviewed — more information needed' : status}`,
+      heading: `Your gym was ${status === 'approved' ? 'approved' : status === 'more_info' ? 'reviewed Ã¢â‚¬â€ more information needed' : status}`,
       paragraphs: [
         `Hi ${escape(name)}, the verification status of <strong>${escape(gymName)}</strong> has been updated.`,
         note ? `Reviewer note: ${escape(note)}` : '',

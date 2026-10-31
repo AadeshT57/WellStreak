@@ -15,9 +15,9 @@ import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Input
 import { PageHeader, StatusBadge } from '@/components/ui/states';
 import { useAuth } from '@/context/AuthContext';
 import { api, apiError, tokenStore, unwrap } from '@/lib/api';
-import { ACTIVITY_LEVELS, DIETARY_PREFERENCES, EXPERIENCE_LEVELS, GENDERS, GOAL_TYPES, ROLE_HOME, ROLE_LABELS, TIMEZONES } from '@/lib/constants';
+import { ACTIVITY_LEVELS, DIETARY_PREFERENCES, EXPERIENCE_LEVELS, GENDERS, GOAL_TYPES, ROLE_CHIP, ROLE_HOME, ROLE_LABELS, TIMEZONES } from '@/lib/constants';
 import { isoToDay, useAction, useApi, usePlatformConfig } from '@/lib/hooks';
-import { formatDate, formatDateTime } from '@/lib/utils';
+import { cn, formatDate, formatDateTime } from '@/lib/utils';
 import { changePasswordSchema, setPasswordSchema } from '../auth/schemas';
 
 const optNum = (min, max) => z.preprocess((v) => (v === '' || v == null ? null : Number(v)), z.number({ invalid_type_error: 'Enter a number' }).min(min).max(max).nullable());
@@ -155,7 +155,9 @@ function RolesTab() {
     const has = roles.includes(role);
     return (
       <Card key={role} className="flex flex-col p-5">
-        <Icon className="mb-3 size-6 text-primary" />
+        <span className={cn('mb-3 flex size-10 items-center justify-center rounded-md', ROLE_CHIP[role])}>
+          <Icon className="size-5" />
+        </span>
         <div className="flex items-center gap-2">
           <h3 className="font-semibold">{ROLE_LABELS[role]}</h3>
           {has && <StatusBadge status={professional?.[role]?.verificationStatus || 'unverified'} />}

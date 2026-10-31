@@ -22,5 +22,4 @@ describe('theme', () => {
     expect(localStorage.getItem(THEME_KEY)).toBeNull();
     setThemeChoice('neon');
     expect(getThemeChoice()).toBe('system');
-  });
-});
+  });});

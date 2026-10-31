@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 /** Light / dark / system theme. The choice lives in localStorage; public/theme-init.js applies it before paint. */
 export const THEME_KEY = 'fs_theme';
 export const THEME_CHOICES = ['light', 'dark', 'system'];
-const META_COLORS = { light: '#f7f8f5', dark: '#0a0a0b' };
+const META_COLORS = { light: '#f8f9fa', dark: '#0b0f19' };
 
 const listeners = new Set();
 const media = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;

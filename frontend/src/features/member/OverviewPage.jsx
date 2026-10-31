@@ -86,7 +86,7 @@ export default function OverviewPage() {
         />
         <StatCard icon={Target} label="Target weight" value={profile.targetWeightKg != null ? `${formatNumber(profile.targetWeightKg, 1)} kg` : '—'} hint={toGo != null ? `${formatNumber(toGo, 1)} kg to go` : profile.fitnessGoal ? titleCase(profile.fitnessGoal) : 'Set in your profile'} />
         <StatCard icon={Dumbbell} label="Workouts (7 days)" value={week.workouts} hint={`${week.minutes} active minutes`} />
-        <StatCard icon={Flame} label="Calories today" value={formatNumber(today.calories)} hint={`${today.meals} meal${today.meals === 1 ? '' : 's'} logged`} />
+        <StatCard icon={Flame} iconClassName="text-accent" label="Calories today" value={formatNumber(today.calories)} hint={`${today.meals} meal${today.meals === 1 ? '' : 's'} logged`} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -120,10 +120,10 @@ export default function OverviewPage() {
                 {[
                   { icon: Dumbbell, value: week.workouts, label: 'Workouts' },
                   { icon: Timer, value: week.minutes, label: 'Minutes' },
-                  { icon: Flame, value: formatNumber(week.caloriesBurned), label: 'kcal burned' },
-                ].map(({ icon: Icon, value, label }) => (
+                  { icon: Flame, value: formatNumber(week.caloriesBurned), label: 'kcal burned', tone: 'text-accent' },
+                ].map(({ icon: Icon, value, label, tone = 'text-primary' }) => (
                   <div key={label} className="rounded-md bg-background p-3">
-                    <Icon className="mx-auto mb-1 size-4 text-primary" />
+                    <Icon className={`mx-auto mb-1 size-4 ${tone}`} />
                     <p className="text-lg font-bold">{value}</p>
                     <p className="text-[11px] text-muted-foreground">{label}</p>
                   </div>

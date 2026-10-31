@@ -9,5 +9,5 @@
   root.setAttribute('data-theme', theme);
   root.style.colorScheme = theme;
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f8f5' : '#0a0a0b');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#f8f9fa' : '#0b0f19');
 })();

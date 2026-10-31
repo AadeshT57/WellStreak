@@ -1,10 +1,11 @@
 import * as LabelPrimitive from '@radix-ui/react-label';
 import { cva } from 'class-variance-authority';
 import { forwardRef } from 'react';
+import { ROLE_CHIP, ROLE_LABELS } from '@/lib/constants';
 import { cn, initials } from '@/lib/utils';
 
 /* ---------------- Card ---------------- */
-export const Card = ({ className, ...props }) => <div className={cn('rounded-lg border border-border bg-card text-card-foreground', className)} {...props} />;
+export const Card = ({ className, ...props }) => <div className={cn('rounded-lg border border-border bg-card text-card-foreground shadow-card', className)} {...props} />;
 export const CardHeader = ({ className, ...props }) => <div className={cn('flex flex-col gap-1 p-5 pb-3', className)} {...props} />;
 export const CardTitle = ({ className, ...props }) => <h3 className={cn('text-base font-semibold tracking-tight', className)} {...props} />;
 export const CardDescription = ({ className, ...props }) => <p className={cn('text-sm text-muted-foreground', className)} {...props} />;
@@ -67,6 +68,11 @@ const badgeVariants = cva('inline-flex items-center gap-1 rounded-full px-2.5 py
   defaultVariants: { tone: 'neutral' },
 });
 export const Badge = ({ className, tone, ...props }) => <span className={cn(badgeVariants({ tone }), className)} {...props} />;
+export const RoleBadge = ({ role, className, ...props }) => (
+  <span className={cn(badgeVariants(), 'border-0', ROLE_CHIP[role], className)} {...props}>
+    {ROLE_LABELS[role]}
+  </span>
+);
 
 /* ---------------- Misc ---------------- */
 export const Skeleton = ({ className, ...props }) => <div className={cn('animate-pulse rounded-md bg-elevated', className)} {...props} />;

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmButton';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/overlays';
-import { Badge, Card, Input, Select } from '@/components/ui/primitives';
+import { Badge, Card, Input, RoleBadge, Select } from '@/components/ui/primitives';
 import { EmptyState, LoadingList, PageHeader, Pagination, QueryState, StatusBadge } from '@/components/ui/states';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
@@ -56,7 +56,7 @@ function UserDetail({ id, onOpenChange }) {
               <dt className="text-xs text-muted-foreground">Roles</dt>
               <dd className="mt-1 flex flex-wrap gap-1">
                 {query.data.user.roles.map((r) => (
-                  <Badge key={r}>{ROLE_LABELS[r]}</Badge>
+                  <RoleBadge key={r} role={r} />
                 ))}
               </dd>
             </div>
@@ -157,9 +157,7 @@ export default function AdminUsersPage() {
                     </button>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {u.roles.map((r) => (
-                        <Badge key={r} tone={r === 'admin' ? 'primary' : 'neutral'}>
-                          {ROLE_LABELS[r]}
-                        </Badge>
+                        <RoleBadge key={r} role={r} />
                       ))}
                       <StatusBadge status={u.status} />
                       {canManage && !isAdmin && !isMe && ['active', 'suspended'].includes(u.status) && (

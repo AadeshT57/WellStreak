@@ -7,6 +7,21 @@ export const LEGAL_OPERATOR = 'Aadesh Tawte';
 export const LEGAL_LAST_UPDATED = '31 October 2026';
 
 export const ROLE_LABELS = { member: 'Member', gym_owner: 'Gym Owner', trainer: 'Trainer', nutritionist: 'Nutritionist', admin: 'Administrator' };
+/** Role colour coding for chips, badges and role icons only. Literal class names so Tailwind can see them. */
+export const ROLE_TEXT = {
+  member: 'text-role-member',
+  gym_owner: 'text-role-gym',
+  trainer: 'text-role-trainer',
+  nutritionist: 'text-role-nutritionist',
+  admin: 'text-role-admin',
+};
+export const ROLE_CHIP = {
+  member: 'bg-role-member/12 text-role-member',
+  gym_owner: 'bg-role-gym/12 text-role-gym',
+  trainer: 'bg-role-trainer/12 text-role-trainer',
+  nutritionist: 'bg-role-nutritionist/12 text-role-nutritionist',
+  admin: 'bg-role-admin/15 text-role-admin',
+};
 export const ROLE_HOME = { member: '/app', gym_owner: '/app/gym', trainer: '/app/trainer', nutritionist: '/app/nutritionist', admin: '/app/admin' };
 
 export const GOAL_TYPES = options(['weight_loss', 'muscle_gain', 'strength', 'general_fitness', 'endurance', 'flexibility', 'healthy_lifestyle'], {

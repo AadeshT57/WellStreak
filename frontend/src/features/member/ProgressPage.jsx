@@ -278,7 +278,7 @@ function TrainingTab() {
                     <Tooltip {...chartTooltip} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar yAxisId="l" dataKey="workouts" name="Workouts" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
-                    <Bar yAxisId="r" dataKey="minutes" name="Minutes" fill="#38bdf8" radius={[4, 4, 0, 0]} />
+                    <Bar yAxisId="r" dataKey="minutes" name="Minutes" fill="var(--color-accent)" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>

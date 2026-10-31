@@ -44,7 +44,7 @@ FitSphere is a full-stack fitness and wellness ecosystem connecting individuals,
 | Notifications | In-app notifications with unread count (polling), preferences per category, transactional email via Brevo or Resend with logged retries |
 | Administration | Granular admin privileges (view/manage users, review gyms, review professionals, reports, audit logs, analytics, settings, manage admins), admin team management, 12-month analytics, live system health, user suspension, verification, reports, audit logs (including who opened which account), runtime platform settings |
 | Accounts | Email + password or **Sign in with Google** (OpenID Connect with PKCE; links to an existing account with the same verified email), active-session list with per-device sign-out, Terms/Privacy acceptance recorded at sign-up |
-| Experience | Light, dark and system themes (no flash on load), public landing page, Privacy Policy and Terms of Use pages, page titles, skip links |
+| Experience | Light, dark and system themes (no flash on load), role colour coding, public landing page, Privacy Policy and Terms of Use pages, page titles, skip links |
 
 FitSphere does not provide medical advice. Meal plans and progress data are general wellness information.
 

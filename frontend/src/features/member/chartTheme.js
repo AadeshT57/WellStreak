@@ -3,7 +3,7 @@ export const CHART = {
   grid: 'var(--color-border)',
   axis: 'var(--color-subtle)',
   primary: 'var(--color-primary)',
-  secondary: '#38bdf8',
+  secondary: 'var(--color-accent)',
 };
 
 export const chartTooltip = {
@@ -13,4 +13,4 @@ export const chartTooltip = {
   cursor: { fill: 'var(--color-primary-soft)' },
 };
 
-export const CHART_COLORS = ['var(--color-primary)', '#38bdf8', '#f59e0b', '#f472b6', '#a78bfa', '#34d399', '#fb7185'];
+export const CHART_COLORS = ['var(--color-primary)', 'var(--color-accent)', '#f59e0b', '#f472b6', '#60a5fa', '#34d399', '#fb7185'];
