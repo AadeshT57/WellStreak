@@ -13,10 +13,10 @@ build/
 coverage/
 
 # Test artifacts
-client/test-results/
-client/playwright-report/
-client/blob-report/
-client/playwright/.cache/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/playwright/.cache/
 
 # Logs and temp
 *.log

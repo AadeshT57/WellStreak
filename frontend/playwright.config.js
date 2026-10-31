@@ -4,8 +4,8 @@ import { defineConfig, devices } from '@playwright/test';
  * End-to-end tests run against the real stack: the Vite dev server (started here) proxies /api to
  * the Express API on :5000, which must be running against a seeded development database:
  *
- *   cd server && npm run seed && npm run dev
- *   cd client && npx playwright install chromium && npm run test:e2e
+ *   cd backend && npm run seed && npm run dev
+ *   cd frontend && npx playwright install chromium && npm run test:e2e
  *
  * Set E2E_BASE_URL to run against a deployed preview instead (the web server is then skipped).
  */

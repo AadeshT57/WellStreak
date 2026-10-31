@@ -2,8 +2,8 @@
 
 FitSphere deploys as **two Vercel projects from one GitHub repository**:
 
-- `fitsphere-api`, root directory `server/`: the Express app as a single Vercel function.
-- `fitsphere`, root directory `client/`: the static Vite build, with a rewrite that forwards `/api/*` to the API project.
+- `fitsphere-api`, root directory `backend/`: the Express app as a single Vercel function.
+- `fitsphere`, root directory `frontend/`: the static Vite build, with a rewrite that forwards `/api/*` to the API project.
 
 External services: MongoDB Atlas (database), Cloudinary (images), Brevo or Resend (email). All have free tiers that are enough for a first release.
 
@@ -43,7 +43,7 @@ git status --ignored    # .env files, node_modules, dist and test artefacts must
    Use `fitsphere_preview` (or a separate cluster) for Preview deployments.
 5. **Prepare the database.** Do this after the API project exists (step 5), because the scripts validate the full production environment. With `NODE_ENV=production` the API does not read `.env`, so pass the variables with Node's `--env-file` flag:
    ```bash
-   cd server
+   cd backend
    npx vercel link                                   # select the fitsphere-api project
    npx vercel env pull .env.production.local --environment=production
    node --env-file=.env.production.local src/scripts/sync-indexes.js
@@ -88,7 +88,7 @@ Choose one provider.
    |---|---|
    | Project name | `fitsphere-api` |
    | Framework preset | Other |
-   | Root directory | `server` |
+   | Root directory | `backend` |
    | Build command | leave empty |
    | Output directory | leave empty |
    | Install command | `npm install` (default) |
@@ -123,14 +123,14 @@ Choose one provider.
 
 ### How the function works
 
-- `server/vercel.json` rewrites every path to `/api`, which Vercel maps to `api/index.js`. That file exports the Express app; there is no `app.listen()`.
+- `backend/vercel.json` rewrites every path to `/api`, which Vercel maps to `api/index.js`. That file exports the Express app; there is no `app.listen()`.
 - The Mongo connection promise is cached on `globalThis`, so warm invocations reuse it and cold starts connect lazily on the first request.
 - `maxDuration` is 30 seconds.
 - **Cron jobs** are declared in the same file: `daily-maintenance` at 02:30 UTC and `email-retry` at 03:00 UTC. Vercel sends `Authorization: Bearer $CRON_SECRET` automatically when the `CRON_SECRET` variable is set. Crons run on **production deployments only**; the Hobby plan allows daily schedules, which these are. Check them under **Settings → Cron Jobs**, where you can also trigger a run manually.
 
-## 6. Vercel: client project
+## 6. Vercel: frontend project
 
-1. Edit `client/vercel.json` and replace the placeholder with your API's production domain:
+1. Edit `frontend/vercel.json` and replace the placeholder with your API's production domain:
    ```json
    { "source": "/api/:path*", "destination": "https://fitsphere-api.vercel.app/api/:path*" }
    ```
@@ -140,13 +140,13 @@ Choose one provider.
    |---|---|
    | Project name | `fitsphere` |
    | Framework preset | Vite |
-   | Root directory | `client` |
+   | Root directory | `frontend` |
    | Build command | `npm run build` |
    | Output directory | `dist` |
 3. **Environment variables** (Production and Preview): `VITE_API_BASE_URL=/api/v1`.
 4. **Deploy.**
 
-`client/vercel.json` also provides:
+`frontend/vercel.json` also provides:
 - The SPA fallback (all non-file routes serve `index.html`, so deep links such as `/app/workouts` work).
 - Long-term caching for hashed assets.
 - Security headers: `X-Frame-Options: DENY`, `nosniff`, a strict referrer policy and a `Permissions-Policy` that allows the camera for the QR scanner.
@@ -174,14 +174,14 @@ Now run the database preparation from step 2.5 (`sync-indexes` and `seed:exercis
 
 
 1. Set the API's `CLIENT_URL` to the final client URL (and custom domain, if any). Redeploy the API, because environment changes apply only to new deployments.
-2. With custom domains, add them in each project's **Settings → Domains** and update `CLIENT_URL` and the `client/vercel.json` rewrite accordingly.
+2. With custom domains, add them in each project's **Settings → Domains** and update `CLIENT_URL` and the `frontend/vercel.json` rewrite accordingly.
 
 ## 8. Create the first administrator
 
 Admins cannot be created through the API. Run the bootstrap script locally against the production database:
 
 ```bash
-cd server
+cd backend
 # bash (uses the file pulled in step 2)
 ADMIN_EMAIL=you@yourdomain.com ADMIN_NAME="Your Name" ADMIN_PASSWORD='a-long-unique-passphrase' \
   node --env-file=.env.production.local src/scripts/create-admin.js
@@ -216,7 +216,7 @@ Run this against the production client URL:
 You can also run the Playwright suite against a deployment, but only against an environment seeded with the demo data (never production):
 
 ```bash
-cd client
+cd frontend
 E2E_BASE_URL=https://<preview-client-url> npm run test:e2e
 ```
 

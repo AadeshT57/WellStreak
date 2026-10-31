@@ -6,18 +6,18 @@ FitSphere is one repository with two independently deployed applications:
 
 | Part | Location | Runtime | Hosting |
 |---|---|---|---|
-| Web client | `client/` | React 19 single-page app built by Vite | Vercel static hosting + edge rewrites |
-| REST API | `server/` | Express 5 app exported as a single Vercel function | Vercel Functions (Node.js 20+) |
+| Web client | `frontend/` | React 19 single-page app built by Vite | Vercel static hosting + edge rewrites |
+| REST API | `backend/` | Express 5 app exported as a single Vercel function | Vercel Functions (Node.js 20+) |
 | Data | — | MongoDB Atlas replica set | Atlas |
 | Media | — | Cloudinary (signed direct uploads) | Cloudinary |
 | Email | — | Brevo or Resend through a provider interface | Provider API |
 
 ```
-                 ┌──────────────────────────── Vercel: client project ────────────────────────────┐
+                 ┌─────────────────────────── Vercel: frontend project ───────────────────────────┐
 Browser ───────► │ dist/ (SPA)        /api/:path* ──rewrite──► https://<api>.vercel.app/api/:path* │
                  └────────────────────────────────────────────────────────────────────────────────┘
                                                         │
-                 ┌──────────────────────────── Vercel: server project ────────────────────────────┐
+                 ┌─────────────────────────── Vercel: backend project ────────────────────────────┐
                  │ api/index.js  → Express app (helmet, CORS, JSON 200 kB limit, cookies)         │
                  │   lazy connectDB() → cached mongoose connection on globalThis                  │
                  │   /api/v1/* routes → controllers → services → models                           │
@@ -42,7 +42,7 @@ Calling the API's own domain directly is still supported (set an absolute `VITE_
 ### Layers
 
 ```
-server/src/
+backend/src/
   routes/        URL → middleware chain (authenticate, requireRoles, validate, rate limiters) → controller
   controllers/   HTTP only: read req.validated, call a service, send the response envelope
   services/      business rules, resource-level authorisation, transactions, notifications, email
@@ -66,7 +66,7 @@ Express 5 forwards rejected promises from async handlers to the error handler, s
 | Shared state across instances | Rate limiting uses a MongoDB-backed store (`RateLimitHit` with TTL) because instances don't share memory. Only the coarse global limiter is per-instance memory |
 | Background work | Vercel Cron calls `/api/v1/cron/daily-maintenance` (02:30 UTC) and `/api/v1/cron/email-retry` (03:00 UTC). Daily schedules fit the Hobby plan |
 | Realtime | No Socket.IO server. Notifications use 30-second polling of `/notifications/unread-count`. `realtime.service.js` is the seam for adding Ably or Pusher later without touching business logic |
-| Execution limit | `maxDuration: 30` in `server/vercel.json`; cron jobs process bounded batches |
+| Execution limit | `maxDuration: 30` in `backend/vercel.json`; cron jobs process bounded batches |
 
 ### Response envelope
 
@@ -157,7 +157,7 @@ Status transitions are validated per actor (only the professional confirms, reje
 ## Frontend
 
 ```
-client/src/
+frontend/src/
   main.jsx / App.jsx      QueryClient, AuthProvider, router with lazy-loaded pages
   context/AuthContext     session bootstrap, login/logout, activeRole + switchRole
   lib/api.js              Axios instance, token refresh, error normaliser

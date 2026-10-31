@@ -1,5 +1,5 @@
 {
-  "name": "fitsphere-server",
+  "name": "fitsphere-backend",
   "version": "1.0.0",
   "private": true,
   "description": "FitSphere REST API (Express + MongoDB), deployable as a Vercel function",

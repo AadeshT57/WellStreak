@@ -58,10 +58,10 @@ JavaScript (ES modules) everywhere — no TypeScript.
 ## Architecture
 
 ```
-Browser ──► Vercel (client project: static Vite build)
+Browser ──► Vercel (frontend project: static Vite build)
               │  /api/*  rewrite (same-origin → first-party refresh cookie)
               ▼
-            Vercel (server project: Express app exported from api/index.js as one function)
+            Vercel (backend project: Express app exported from api/index.js as one function)
               │
               ├─► MongoDB Atlas (connection cached across warm invocations)
               ├─► Cloudinary (signed direct uploads from the browser)
@@ -74,7 +74,7 @@ Routes → controllers (HTTP only) → services (business rules, authorisation, 
 
 ```
 fitsphere/
-├── client/                 React + Vite frontend (Vercel project #1)
+├── frontend/               React + Vite app (Vercel project #1)
 │   ├── src/
 │   │   ├── components/     UI kit (ui/), layout, shared widgets
 │   │   ├── context/        AuthContext (session + active role)
@@ -83,7 +83,7 @@ fitsphere/
 │   │   └── test/           Vitest setup
 │   ├── e2e/                Playwright specs
 │   └── vercel.json         SPA fallback + /api rewrite to the backend
-├── server/                 Express API (Vercel project #2)
+├── backend/                Express API (Vercel project #2)
 │   ├── api/index.js        Vercel function entry (exports the app, no listen)
 │   ├── src/
 │   │   ├── app.js          Express app (security middleware, routes, errors)
@@ -110,15 +110,15 @@ fitsphere/
 git clone https://github.com/<you>/fitsphere.git
 cd fitsphere
 
-# API
-cd server
+# Backend (terminal 1)
+cd backend
 npm install
 cp .env.example .env        # fill in MONGODB_URI and generate the three secrets
 npm run seed                # development demo data (refuses to run unless NODE_ENV=development)
 npm run dev                 # http://localhost:5000/api/v1/health
 
-# Client (second terminal)
-cd client
+# Frontend (terminal 2, from the repository root)
+cd frontend
 npm install
 cp .env.example .env        # VITE_API_BASE_URL=/api/v1 (Vite proxies to :5000)
 npm run dev                 # http://localhost:5173
@@ -132,7 +132,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 ### Zero-setup try-out
 
-`npm run dev:memory` in `server/` starts an in-memory MongoDB replica set, seeds the demo data and runs the API — no Atlas account or `.env` needed. Data disappears when you stop it. It also relaxes rate limits so automated E2E runs are not throttled (never honoured in production).
+`npm run dev:memory` in `backend/` starts an in-memory MongoDB replica set, seeds the demo data and runs the API — no Atlas account or `.env` needed. Data disappears when you stop it. It also relaxes rate limits so automated E2E runs are not throttled (never honoured in production).
 
 ## MongoDB Atlas setup
 
@@ -163,7 +163,7 @@ Emails are recorded in an `EmailLog` collection. A failed send never rolls back 
 
 ## Environment variables
 
-### Server (`server/.env`)
+### Server (`backend/.env`)
 
 | Variable | Required | Notes |
 |---|---|---|
@@ -184,11 +184,11 @@ Emails are recorded in an `EmailLog` collection. A failed send never rolls back 
 
 The server validates all of these with Zod at startup and refuses to boot with a readable list of problems.
 
-### Client (`client/.env`)
+### Client (`frontend/.env`)
 
 | Variable | Notes |
 |---|---|
-| `VITE_API_BASE_URL` | Keep `/api/v1` (recommended). Vite proxies it locally; `client/vercel.json` rewrites it to the backend in production |
+| `VITE_API_BASE_URL` | Keep `/api/v1` (recommended). Vite proxies it locally; `frontend/vercel.json` rewrites it to the backend in production |
 
 Never commit `.env` files. Configure separate values for local, Vercel **Preview** and Vercel **Production** (different databases and secrets).
 
@@ -196,17 +196,17 @@ Never commit `.env` files. Configure separate values for local, Vercel **Preview
 
 | Where | Command | What it does |
 |---|---|---|
-| server | `npm run dev` | API with file watching on :5000 |
-| server | `npm run dev:memory` | In-memory MongoDB + seed + API (no setup) |
-| server | `npm run seed` / `npm run seed -- --reset` | Demo data (development only) |
-| server | `npm run seed:exercises` | Upsert the system exercise library (safe in production) |
-| server | `npm run create-admin` | Create an administrator, or add the admin role to an existing account (`ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` env vars) |
-| server | `npm run sync-indexes` | Build indexes on a new database |
-| server | `npm test` | API test suite |
-| client | `npm run dev` | Vite dev server on :5173 |
-| client | `npm run build` / `npm run preview` | Production build / serve it locally |
-| client | `npm test` | Component and context tests |
-| client | `npm run test:e2e` | Playwright end-to-end tests (needs the API running) |
+| backend | `npm run dev` | API with file watching on :5000 |
+| backend | `npm run dev:memory` | In-memory MongoDB + seed + API (no setup) |
+| backend | `npm run seed` / `npm run seed -- --reset` | Demo data (development only) |
+| backend | `npm run seed:exercises` | Upsert the system exercise library (safe in production) |
+| backend | `npm run create-admin` | Create an administrator, or add the admin role to an existing account (`ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` env vars) |
+| backend | `npm run sync-indexes` | Build indexes on a new database |
+| backend | `npm test` | API test suite |
+| frontend | `npm run dev` | Vite dev server on :5173 |
+| frontend | `npm run build` / `npm run preview` | Production build / serve it locally |
+| frontend | `npm test` | Component and context tests |
+| frontend | `npm run test:e2e` | Playwright end-to-end tests (needs the API running) |
 
 ## Demo accounts
 
@@ -225,12 +225,12 @@ All emails end in `@fitsphere.dev`. The seed script exits immediately unless `NO
 ## Testing
 
 ```bash
-cd server && npm test            # 52 API tests: auth, RBAC + resource authz, permissions, gyms, memberships, QR, bookings, plans
-cd client && npm test            # login validation, auth context role switching, route guards, role switcher
+cd backend && npm test            # 52 API tests: auth, RBAC + resource authz, permissions, gyms, memberships, QR, bookings, plans
+cd frontend && npm test            # login validation, auth context role switching, route guards, role switcher
 
 # End-to-end (real stack)
-cd server && npm run dev:memory  # or: npm run seed && npm run dev
-cd client && npx playwright install chromium && npm run test:e2e
+cd backend && npm run dev:memory  # or: npm run seed && npm run dev
+cd frontend && npx playwright install chromium && npm run test:e2e
 ```
 
 The Playwright suite runs on desktop and mobile viewports. It covers sign-in and sign-out, session restore, role gating, multi-role switching, direct API access by a non-admin (403), workout logging and verified-only discovery, plus a smoke pass that opens every page for each role and fails on console errors or failed API calls. Set `E2E_BASE_URL` to run it against a deployed preview.
@@ -252,11 +252,11 @@ Two Vercel projects point at the **same repository**:
 
 | Project | Root directory | Framework | Build | Output |
 |---|---|---|---|---|
-| `fitsphere-api` | `server` | Other | *(none)* | *(none)* |
-| `fitsphere` | `client` | Vite | `npm run build` | `dist` |
+| `fitsphere-api` | `backend` | Other | *(none)* | *(none)* |
+| `fitsphere` | `frontend` | Vite | `npm run build` | `dist` |
 
 1. Deploy the **API** first, add every server variable for Preview and Production, then open `https://<api>.vercel.app/api/v1/health`.
-2. Edit `client/vercel.json` and replace `YOUR-BACKEND-PROJECT` with the API's production hostname.
+2. Edit `frontend/vercel.json` and replace `YOUR-BACKEND-PROJECT` with the API's production hostname.
 3. Deploy the **client** with `VITE_API_BASE_URL=/api/v1`.
 4. Set the API's `CLIENT_URL` to the client's production URL (add preview URLs if you want previews to work end-to-end) and redeploy the API.
 5. Build indexes (`sync-indexes`), load the system exercise library (`seed-exercises`) and create an admin (`create-admin`) by running the scripts locally with the production variables pulled from Vercel (`node --env-file=.env.production.local …`, described in the deployment guide).
@@ -276,7 +276,7 @@ Full step-by-step instructions, cron notes and a verification checklist are in [
 | `E11000 duplicate key` after deploying to a new database | Run `npm run sync-indexes` against that database |
 | `Transaction numbers are only allowed on a replica set` | Use Atlas or a local replica set (`npm run dev:memory` provides one) |
 | `429 Too many …` while testing | Rate limits are intentional. Wait for the window to reset, or use `npm run dev:memory` for automated runs |
-| Cron jobs never run on Vercel Hobby | Hobby allows daily crons only; schedules in `server/vercel.json` are daily |
+| Cron jobs never run on Vercel Hobby | Hobby allows daily crons only; schedules in `backend/vercel.json` are daily |
 | Camera scanner missing on attendance page | `BarcodeDetector` is available in Chrome/Edge/Android; other browsers use manual pass-code entry |
 
 ## Further documentation
