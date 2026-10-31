@@ -65,7 +65,6 @@ export function RegisterForm() {
               </Link>
             </>
           }
-          description="FitSphere is for general wellness and is not a medical service."
           {...register('acceptTerms')}
         />
         {errors.acceptTerms && <p className="mt-1 text-xs text-danger">{errors.acceptTerms.message}</p>}
