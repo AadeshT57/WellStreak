@@ -1,8 +1,15 @@
-import { Activity, CalendarCheck, Flame, LineChart, ShieldCheck, Users } from 'lucide-react';
+import { Activity, Apple, CalendarCheck, Dumbbell, Flame, Footprints, GlassWater, Heart, LineChart, Scale, ShieldCheck, Sparkles, Target, Trophy, UserPlus, Users } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Logo } from '@/components/layout/Logo';
 import { ThemeToggle } from '@/components/ThemeControls';
 import { cn } from '@/lib/utils';
+
+const TONE = {
+  primary: 'bg-primary-soft text-primary',
+  accent: 'bg-accent/15 text-accent',
+  teal: 'bg-role-nutritionist/15 text-role-nutritionist',
+};
 
 const ASIDE = {
   login: {
@@ -13,6 +20,18 @@ const ASIDE = {
       { icon: LineChart, text: "See this week's workouts, meals and progress at a glance." },
       { icon: Users, text: 'Check upcoming sessions with your trainer or nutritionist.' },
     ],
+    visual: {
+      rings: [62, 48, 74],
+      label: 'Weekly goal',
+      feed: [
+        { icon: Dumbbell, text: 'Bench press 5×5 logged', tone: TONE.primary },
+        { icon: Flame, text: '420 kcal burned', tone: TONE.accent },
+        { icon: Footprints, text: '8,240 steps today', tone: TONE.teal },
+        { icon: Trophy, text: 'New PR: Squat 100 kg', tone: TONE.accent },
+        { icon: GlassWater, text: 'Water 1.8 L of 2.5 L', tone: TONE.primary },
+        { icon: CalendarCheck, text: 'Arjun confirmed 6:30 PM', tone: TONE.teal },
+      ],
+    },
   },
   default: {
     eyebrow: 'FitSphere',
@@ -22,10 +41,20 @@ const ASIDE = {
       { icon: CalendarCheck, text: 'Book verified trainers and nutritionists in a few taps.' },
       { icon: ShieldCheck, text: 'You decide exactly who can see your health data.' },
     ],
+    visual: {
+      rings: [12, 6, 18],
+      label: "Today's goal",
+      feed: [
+        { icon: Target, text: 'Goal set: Run 5 km', tone: TONE.primary },
+        { icon: Apple, text: 'Breakfast logged · 420 kcal', tone: TONE.accent },
+        { icon: UserPlus, text: 'Coach invite sent', tone: TONE.teal },
+        { icon: Dumbbell, text: 'First workout complete', tone: TONE.primary },
+        { icon: Scale, text: 'Starting weight saved', tone: TONE.teal },
+        { icon: Sparkles, text: 'Day 1 streak started', tone: TONE.accent },
+      ],
+    },
   },
 };
-
-const PULSE_PATH = 'M0 30 H110 L122 30 L132 14 L144 48 L156 4 L168 42 L178 30 H250 L260 22 L270 30 H400';
 
 /** Splits text into words that rise in one after another; restart it by changing the parent key. */
 export function RevealText({ parts }) {
@@ -43,50 +72,132 @@ export function RevealText({ parts }) {
   ));
 }
 
+const RING_TRACKS = [
+  { r: 66, className: 'stroke-primary' },
+  { r: 50, className: 'stroke-accent' },
+  { r: 34, className: 'stroke-role-nutritionist' },
+];
+
+const TICK_MS = 2200;
+const FEED_SIZE = 3;
+const FEED_AGO = ['now', '2m', '5m'];
+
+const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/** A simulated live dashboard: rings keep filling, heart rate drifts and new activity pushes into the feed. */
+function LiveActivity({ rings: start, label, feed }) {
+  const [rings, setRings] = useState(() => start.map(() => 0));
+  const [tick, setTick] = useState(0);
+  const [bpm, setBpm] = useState(124);
+
+  useEffect(() => {
+    const draw = setTimeout(() => setRings(start), 120);
+    if (reducedMotion()) return () => clearTimeout(draw);
+    const id = setInterval(() => {
+      setRings((rs) => rs.map((v) => (v >= 100 ? 6 : Math.min(100, v + 3 + Math.random() * 7))));
+      setBpm((b) => Math.max(108, Math.min(152, b + Math.round((Math.random() - 0.45) * 10))));
+      setTick((t) => t + 1);
+    }, TICK_MS);
+    return () => {
+      clearTimeout(draw);
+      clearInterval(id);
+    };
+  }, [start]);
+
+  const items = Array.from({ length: FEED_SIZE }, (_, k) => tick + FEED_SIZE - 1 - k);
+
+  return (
+    <div aria-hidden className="mt-8 flex items-center gap-8">
+      <div className="relative size-44 shrink-0">
+        <svg viewBox="0 0 160 160" className="size-full -rotate-90" fill="none">
+          {RING_TRACKS.map(({ r, className }, i) => (
+            <g key={r} className={className} strokeWidth="12" strokeLinecap="round">
+              <circle cx="80" cy="80" r={r} strokeOpacity="0.14" />
+              <circle
+                cx="80"
+                cy="80"
+                r={r}
+                pathLength="100"
+                strokeDasharray="100"
+                strokeDashoffset={100 - rings[i]}
+                className="transition-[stroke-dashoffset] duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{ transitionDelay: `${i * 120}ms` }}
+              />
+            </g>
+          ))}
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+          <span className="text-base font-bold tabular-nums tracking-tight">{Math.round(rings[0])}%</span>
+          <span className="mt-1 text-[0.5625rem] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
+        </div>
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="mb-3 flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="relative flex size-2">
+            <span className="auth-ping absolute inline-flex size-full rounded-full bg-danger" />
+            <span className="relative inline-flex size-2 rounded-full bg-danger" />
+          </span>
+          Live
+          <span className="ml-auto flex items-center gap-1.5 normal-case tracking-normal text-foreground">
+            <Heart className="auth-heartbeat size-3.5 fill-danger text-danger" />
+            <span className="tabular-nums">{bpm}</span>
+            <span className="text-muted-foreground">bpm</span>
+          </span>
+        </div>
+        <ul className="space-y-2">
+          {items.map((n, k) => {
+            const { icon: Icon, text, tone } = feed[n % feed.length];
+            return (
+              <li
+                key={n}
+                className="auth-feed-in"
+                style={tick === 0 ? { animationDelay: `${600 + (FEED_SIZE - 1 - k) * 180}ms` } : undefined}
+              >
+                <div
+                  className={cn(
+                    'flex items-center gap-2.5 rounded-lg border bg-background/70 py-1.5 pl-1.5 pr-3 text-xs font-medium shadow-card backdrop-blur transition-[opacity,border-color] duration-500',
+                    k === 0 ? 'border-primary/40' : 'border-border',
+                    k === FEED_SIZE - 1 && 'opacity-60',
+                  )}
+                >
+                  <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-md', tone)}>
+                    <Icon className="size-3.5" />
+                  </span>
+                  <span className="truncate">{text}</span>
+                  <span className="ml-auto pl-2 text-[0.625rem] text-subtle">{FEED_AGO[k]}</span>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function Aside({ mode }) {
   const copy = ASIDE[mode] || ASIDE.default;
-  const shifted = mode === 'register';
   return (
     <div className="relative hidden overflow-hidden border-r border-border bg-card lg:flex lg:flex-col lg:justify-between lg:p-10">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 [background-image:radial-gradient(color-mix(in_srgb,var(--color-foreground)_9%,transparent)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
       />
-      <div
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute -left-40 -top-40 transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
-          shifted && 'translate-x-[22rem] translate-y-[60vh]',
-        )}
-      >
-        <div className="auth-float size-[30rem] rounded-full bg-primary/15 blur-3xl" />
-      </div>
-      <div
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute -bottom-48 -right-40 transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
-          shifted && '-translate-x-[18rem] -translate-y-[55vh]',
-        )}
-      >
-        <div className="auth-float size-[26rem] rounded-full bg-accent/10 blur-3xl [animation-delay:-4s]" />
-      </div>
 
       <Link to="/" className="relative w-fit">
         <Logo className="text-xl" />
       </Link>
 
-      <div key={mode || 'default'} className="relative max-w-md" style={{ '--dir': shifted ? 1 : -1 }}>
+      <div key={mode || 'default'} className="relative max-w-md" style={{ '--dir': mode === 'register' ? 1 : -1 }}>
         <p className="auth-word text-sm font-semibold text-primary" style={{ '--i': 0 }}>
           {copy.eyebrow}
         </p>
         <h2 className="mt-3 text-4xl font-semibold leading-tight tracking-tight">
           <RevealText parts={copy.headline} />
         </h2>
-        <svg viewBox="0 0 400 52" className="mt-6 h-12 w-full max-w-sm" fill="none" aria-hidden>
-          <path d={PULSE_PATH} className="stroke-primary/20" strokeWidth="2" strokeLinejoin="round" />
-          <path d={PULSE_PATH} pathLength="100" className="auth-pulse stroke-primary" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <ul className="auth-enter mt-6 space-y-3.5 text-sm">
+        <LiveActivity {...copy.visual} />
+        <ul className="auth-enter mt-6 space-y-3.5 text-sm [@media(max-height:760px)]:hidden">
           {copy.highlights.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-center gap-3 text-muted-foreground">
               <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
