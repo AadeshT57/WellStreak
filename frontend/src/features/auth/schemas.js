@@ -30,3 +30,8 @@ export const changePasswordSchema = z
   .object({ currentPassword: z.string().min(1, 'Current password is required'), newPassword: passwordField, confirmPassword: z.string() })
   .refine((d) => d.newPassword === d.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] })
   .refine((d) => d.currentPassword !== d.newPassword, { message: 'New password must be different', path: ['newPassword'] });
+
+/** Google-only accounts set their first password without a current one. */
+export const setPasswordSchema = z
+  .object({ newPassword: passwordField, confirmPassword: z.string() })
+  .refine((d) => d.newPassword === d.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] });

@@ -1,18 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Field, handleFormError } from '@/components/ui/form';
 import { Input } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { AuthLayout } from './AuthLayout';
+import { AuthErrorAlert, GoogleButton } from './GoogleSignIn';
 import { loginSchema } from './schemas';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [params] = useSearchParams();
   const {
     register,
     handleSubmit,
@@ -44,6 +46,8 @@ export default function LoginPage() {
         </>
       }
     >
+      <AuthErrorAlert code={params.get('error')} />
+      <GoogleButton next={location.state?.from} />
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Field label="Email" error={errors.email}>
           {(p) => <Input type="email" autoComplete="email" placeholder="you@example.com" {...p} {...register('email')} />}

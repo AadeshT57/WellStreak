@@ -11,7 +11,7 @@ const lastTokenFor = (email, path) => {
 };
 
 async function register(email = uniqueEmail(), password = 'Password123') {
-  const res = await api().post('/api/v1/auth/register').set(browser).send({ name: 'Asha Test', email, password, timezone: 'Asia/Kolkata' });
+  const res = await api().post('/api/v1/auth/register').set(browser).send({ name: 'Asha Test', email, password, timezone: 'Asia/Kolkata', acceptTerms: true });
   return { res, email, password };
 }
 
@@ -34,10 +34,18 @@ describe('registration', () => {
   it('rejects duplicate emails, weak passwords and unknown fields', async () => {
     const { email } = await register();
     expect((await register(email)).res.status).toBe(409);
-    const weak = await api().post('/api/v1/auth/register').set(browser).send({ name: 'Weak', email: uniqueEmail(), password: 'short' });
+    const weak = await api().post('/api/v1/auth/register').set(browser).send({ name: 'Weak', email: uniqueEmail(), password: 'short', acceptTerms: true });
     expect(weak.status).toBe(400);
-    const massAssign = await api().post('/api/v1/auth/register').set(browser).send({ name: 'Sneaky', email: uniqueEmail(), password: 'Password123', roles: ['admin'] });
+    const massAssign = await api().post('/api/v1/auth/register').set(browser).send({ name: 'Sneaky', email: uniqueEmail(), password: 'Password123', acceptTerms: true, roles: ['admin'] });
     expect(massAssign.status).toBe(400);
+  });
+
+  it('requires accepting the terms and records when they were accepted', async () => {
+    const noTerms = await api().post('/api/v1/auth/register').set(browser).send({ name: 'No Terms', email: uniqueEmail(), password: 'Password123' });
+    expect(noTerms.status).toBe(400);
+    expect(noTerms.body.errors.some((e) => e.field === 'acceptTerms')).toBe(true);
+    const { email } = await register();
+    expect((await User.findOne({ email }).lean()).termsAcceptedAt).toBeInstanceOf(Date);
   });
 
   it('requires a trusted origin and client header (CSRF defence)', async () => {

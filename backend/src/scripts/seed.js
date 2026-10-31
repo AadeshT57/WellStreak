@@ -6,6 +6,7 @@
 import mongoose from 'mongoose';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { env } from '../config/env.js';
+import { ADMIN_PERMISSIONS } from '../constants/index.js';
 import {
   Attendance,
   Availability,
@@ -65,6 +66,10 @@ async function makeUser(name, email, roles, profile = {}, overrides = {}) {
 
 /* ---------------- Users ---------------- */
 const admin = await makeUser('Platform Admin', 'admin@fitsphere.dev', ['member', 'admin'], {}, { passwordHash: await hashPassword(ADMIN_PASSWORD) });
+await User.updateOne({ _id: admin._id }, { $set: { adminPermissions: [...ADMIN_PERMISSIONS] } });
+// A limited administrator, to demonstrate granular privileges.
+const moderator = await makeUser('Maya Moderator', 'moderator@fitsphere.dev', ['member', 'admin']);
+await User.updateOne({ _id: moderator._id }, { $set: { adminPermissions: ['users.read', 'gyms.review', 'professionals.review', 'reports.manage'] } });
 const aarav = await makeUser('Aarav Sharma', 'aarav@fitsphere.dev', ['member'], {
   dateOfBirth: new Date('1995-04-12'), gender: 'male', heightCm: 176, currentWeightKg: 84, targetWeightKg: 76,
   fitnessGoal: 'weight_loss', activityLevel: 'moderate', preferredWorkoutTypes: ['strength', 'cardio'], dietaryPreference: 'eggetarian', experienceLevel: 'intermediate',
@@ -291,8 +296,9 @@ await Notification.create([
 
 console.log(`
 FitSphere demo data created.
-  Admin:          admin@fitsphere.dev / ${ADMIN_PASSWORD}
+  Admin:          admin@fitsphere.dev / ${ADMIN_PASSWORD}  (super administrator)
   All other users use the password: ${DEMO_PASSWORD}
+  Moderator:      moderator@ (admin limited to users, gyms, professionals, reports)
   Members:        aarav@ (rich demo data), priya@, rohan@, sneha@ (new user)
   Gym owners:     vikram@ (2 approved gyms), meera@ (pending gym)
   Trainers:       arjun@, kavya@ (verified), dev@ (pending)

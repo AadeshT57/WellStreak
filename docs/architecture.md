@@ -81,7 +81,9 @@ Express 5 forwards rejected promises from async handlers to the error handler, s
 
 | Item | Design |
 |---|---|
-| Passwords | bcrypt (cost 12); minimum 8 characters with letters and numbers (12 for admins) |
+| Passwords | bcrypt (cost 12); minimum 8 characters with letters and numbers (12 for admins created with `create-admin`). Accounts created through Google have no password until the user sets one |
+| Google sign-in | Server-side OpenID Connect authorization-code flow with PKCE and a nonce, no SDK. State, verifier, nonce and the post-login path travel in a 10-minute HMAC-signed httpOnly cookie (`fs_oauth`, path `/api/v1/auth/google`). The ID token comes straight from Google's token endpoint over TLS, so its claims (`iss`, `aud`, `exp`, `nonce`, `email_verified`) are validated without fetching signing keys. Accounts are matched by `googleSub`, then by verified email (linked and audited). Admin accounts are refused. The callback sets the normal refresh cookie and redirects to `/auth/google/complete`, where the usual session restore signs the user in |
+| Sessions | `GET /auth/sessions` lists unrevoked, unrotated refresh sessions with user agent and last use; any session family can be revoked individually |
 | Access token | JWT HS256, 15 minutes, `iss`/`aud` checked, contains `sub` and `tv` (token version). Kept **in memory** in the client, never in localStorage |
 | Refresh token | A JWT signed with `JWT_REFRESH_SECRET` (subject, session family, random `jti`; 7 days) in the httpOnly, Secure (production), SameSite cookie `fs_rt`, scoped to path `/api/v1/auth`. The server stores only its SHA-256 hash in `RefreshTokenSession` |
 | Rotation | Every `/auth/refresh` revokes the presented token and issues a new one in the same family. Presenting a revoked token is treated as theft: the whole family is revoked |
@@ -104,11 +106,11 @@ Two independent layers run on every request:
 | Member | Personal records are always queried with `user: req.user.id`. Another user's record ID returns 404 |
 | Gym owner | `gym.owner === req.user.id` for every gym, plan, membership, attendance and association operation. Membership data shows contact, plan and payment info only, never health data |
 | Trainer / nutritionist | `access.service.js`: `getClientConnection` requires an **accepted** connection of the right type (otherwise 404), and `assertDataAccess(viewerId, memberId, scope)` requires an **active** `DataAccessGrant` containing the scope whose connection is still accepted. Missing scope → `403 NO_DATA_ACCESS` |
-| Admin | Admin routes cover moderation, verification and metrics. No admin endpoint returns workouts, measurements or nutrition data |
+| Admin | Admin routes cover moderation, verification and metrics. No admin endpoint returns workouts, measurements or nutrition data. Each admin route also requires a granular privilege via `requirePermission(...)`: `users.read`, `users.manage`, `gyms.review`, `professionals.review`, `reports.manage`, `audit.read`, `analytics.read`, `settings.manage`, `admins.manage`. `authenticate` resolves the effective list on every request (admins with no stored list are super admins), so privilege changes apply immediately. Super admins manage the team; nobody can change their own privileges |
 
 The **active role** in the client is purely a UI context (stored in localStorage to remember the last dashboard). Switching it changes navigation, not permissions.
 
-Roles are added through `POST /users/me/roles` (`trainer` or `nutritionist`, which creates an unverified profile) or automatically when a user registers a gym (`gym_owner`). `admin` can only be granted by the `create-admin` CLI script.
+Roles are added through `POST /users/me/roles` (`trainer` or `nutritionist`, which creates an unverified profile) or automatically when a user registers a gym (`gym_owner`). `admin` can only be granted by the `create-admin` CLI script or by a super admin from **Admin Team** (existing, verified accounts with a password only).
 
 ### Data-sharing lifecycle
 
@@ -152,7 +154,7 @@ Status transitions are validated per actor (only the professional confirms, reje
 3. `POST /uploads/confirm` fetches the asset from the Cloudinary Admin API and checks that its folder matches, its format is allowed (jpg/png/webp; PDF only for verification documents) and its size is at most 5 MB, then stores `{ url, publicId }` and deletes the replaced asset.
 
 ### Auditing
-`audit.service.js` records actor, action, target, metadata and IP for sensitive administrative actions: user suspension and reactivation, gym verification decisions, professional verification decisions and suspensions, report resolution and platform-setting changes. The `create-admin` script logs administrator bootstrap. Member-side permission changes are recorded on the `Connection` and `DataAccessGrant` documents themselves (timestamps and `revokedBy`), and the professional is notified.
+`audit.service.js` records actor, action, target, metadata and IP for sensitive administrative actions: user suspension and reactivation, gym verification decisions, professional verification decisions and suspensions, report resolution, platform-setting changes, admin team changes (`admin.granted`, `admin.permissions_updated`, `admin.revoked`) and every admin view of a user record (`user.viewed`). Google sign-in links, registrations and refusals are recorded too. The `create-admin` script logs administrator bootstrap. Member-side permission changes are recorded on the `Connection` and `DataAccessGrant` documents themselves (timestamps and `revokedBy`), and the professional is notified.
 
 ## Frontend
 
@@ -173,7 +175,9 @@ frontend/src/
 - **Forms:** React Hook Form with Zod schemas that mirror the server validators. Server field errors are mapped back onto inputs.
 - **States:** every data page renders explicit loading skeletons, empty states with a next action, an error state with retry, and success toasts.
 - **Responsive design:** desktop and laptop use a sidebar. Tablet and mobile use a top bar, a bottom navigation with the role's four primary destinations and a "More" sheet (role switcher, remaining links, account). Lists and grids reflow to single-column cards on small screens.
-- **Design system:** near-black surfaces, lime accent (`--primary`), Inter typography and Tailwind 4 theme tokens in `index.css`, with restrained motion.
+- **Design system:** Tailwind 4 theme tokens in `index.css` with two palettes — near-black surfaces with a lime accent (dark) and warm off-white with a deep-green accent (light) — Inter typography and restrained motion. Charts read the same CSS variables.
+- **Themes:** light, dark or system, stored in localStorage (`fs_theme`). `public/theme-init.js` sets `data-theme` before first paint (no flash, CSP-friendly external script); `lib/theme.js` exposes `useTheme()` via `useSyncExternalStore`, follows OS changes in system mode and syncs across tabs.
+- **Public pages:** `PublicLayout` (announcement bar, sticky header with section links on the landing page, footer with link columns, theme picker and copyright) wraps the landing page, Privacy Policy, Terms of Use and 404.
 - **Bundling:** routes are code-split. Vendor chunks are split by family (react, radix, charts, data) to keep initial load small.
 
 ## Known limitations

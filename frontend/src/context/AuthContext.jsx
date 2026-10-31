@@ -83,6 +83,7 @@ export function AuthProvider({ children }) {
       gyms: account?.gyms || [],
       roles,
       hasRole: (r) => roles.includes(r),
+      adminCan: (permission) => roles.includes('admin') && (account?.user?.adminPermissions || []).includes(permission),
       activeRole: effectiveRole,
       setActiveRole,
       login,

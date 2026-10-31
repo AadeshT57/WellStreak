@@ -1,5 +1,8 @@
+import { env } from '../config/env.js';
 import * as authService from '../services/auth.service.js';
+import { GoogleAuthError, OAUTH_COOKIE, OAUTH_COOKIE_PATH, OAUTH_TTL_MS, beginGoogleAuth, completeGoogleAuth } from '../services/google.service.js';
 import { REFRESH_COOKIE, clearRefreshCookie, setRefreshCookie } from '../services/token.service.js';
+import { logger } from '../utils/logger.js';
 import { sendSuccess } from '../utils/response.js';
 
 const meta = (req) => ({ userAgent: req.headers['user-agent'], ip: req.ip });
@@ -61,6 +64,56 @@ export async function resetPassword(req, res) {
   await authService.resetPassword(req.validated.body.token, req.validated.body.password);
   clearRefreshCookie(res);
   return sendSuccess(res, { message: 'Password updated. Please sign in with your new password.' });
+}
+
+const oauthCookieOptions = () => ({
+  httpOnly: true,
+  secure: env.isProduction,
+  // Lax so the cookie survives the top-level redirect back from accounts.google.com.
+  sameSite: 'lax',
+  path: OAUTH_COOKIE_PATH,
+  domain: env.COOKIE_DOMAIN,
+});
+
+const loginRedirect = (code) => `${env.appUrl}/login?error=${encodeURIComponent(code)}`;
+
+export function googleStart(req, res) {
+  if (!env.googleEnabled) return res.redirect(302, loginRedirect('google_disabled'));
+  const { url, cookieValue } = beginGoogleAuth({ next: req.query.next });
+  res.cookie(OAUTH_COOKIE, cookieValue, { ...oauthCookieOptions(), maxAge: OAUTH_TTL_MS });
+  return res.redirect(302, url);
+}
+
+export async function googleCallback(req, res) {
+  res.clearCookie(OAUTH_COOKIE, oauthCookieOptions());
+  if (!env.googleEnabled) return res.redirect(302, loginRedirect('google_disabled'));
+  try {
+    const { user, isNew, next } = await completeGoogleAuth(
+      { code: req.query.code, state: req.query.state, error: req.query.error, cookie: req.cookies?.[OAUTH_COOKIE] },
+      req,
+    );
+    const { refreshToken } = await authService.buildSession(user, meta(req));
+    setRefreshCookie(res, refreshToken);
+    const destination = isNew ? '/app/onboarding' : next;
+    return res.redirect(302, `${env.appUrl}/auth/google/complete?next=${encodeURIComponent(destination)}`);
+  } catch (err) {
+    if (err instanceof GoogleAuthError) {
+      if (err.code === 'google_failed') logger.warn('Google sign-in failed', { reason: err.message });
+      return res.redirect(302, loginRedirect(err.code));
+    }
+    logger.error('Google sign-in error', { error: err?.message });
+    return res.redirect(302, loginRedirect('google_failed'));
+  }
+}
+
+export async function listSessions(req, res) {
+  const data = await authService.listSessions(req.user.id, req.cookies?.[REFRESH_COOKIE]);
+  return sendSuccess(res, { data });
+}
+
+export async function revokeSession(req, res) {
+  await authService.revokeSession(req.user.id, req.validated.params.id);
+  return sendSuccess(res, { message: 'Device signed out' });
 }
 
 export async function changePassword(req, res) {

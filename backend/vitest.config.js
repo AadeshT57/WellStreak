@@ -15,6 +15,8 @@ export default defineConfig({
       QR_TOKEN_SECRET: 'test-qr-secret-test-qr-secret-test-qr-0003',
       EMAIL_PROVIDER: 'console',
       CRON_SECRET: 'test-cron-secret',
+      GOOGLE_CLIENT_ID: 'test-client.apps.googleusercontent.com',
+      GOOGLE_CLIENT_SECRET: 'test-google-secret',
     },
   },
 });

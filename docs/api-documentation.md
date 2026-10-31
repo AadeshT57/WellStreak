@@ -45,13 +45,13 @@ Requests from browsers need `withCredentials: true`.
 | Method | Path | Access | Description |
 |---|---|---|---|
 | GET | `/health` | Public | API and database status (503 if the DB is unreachable) |
-| GET | `/platform/config` | Public | Public settings: `registrationOpen`, `announcementBanner`, `uploadsEnabled`, `realtime: "polling"` |
+| GET | `/platform/config` | Public | Public settings: `registrationOpen`, `announcementBanner`, `uploadsEnabled`, `googleEnabled`, `realtime: "polling"` |
 
 ## Authentication `/auth`
 
 | Method | Path | Access | Body | Notes |
 |---|---|---|---|---|
-| POST | `/register` | Public + CSRF | `{ name, email, password }` | Creates a member account and sends a verification email. Returns `{ user, accessToken }` and sets the cookie. Blocked when `registrationOpen` is false. 10/h per IP |
+| POST | `/register` | Public + CSRF | `{ name, email, password, timezone?, acceptTerms: true }` | `acceptTerms` must be `true` (stored as `termsAcceptedAt`). Creates a member account and sends a verification email. Returns `{ user, accessToken }` and sets the cookie. Blocked when `registrationOpen` is false. 10/h per IP |
 | POST | `/login` | Public + CSRF | `{ email, password }` | Generic "Incorrect email or password" on failure. 10 per 15 min per IP+email |
 | POST | `/refresh` | Cookie + CSRF | — | Rotates the refresh token and returns a new access token and user. Replaying an old token revokes the session family |
 | POST | `/logout` | Cookie + CSRF | — | Revokes the current session family and clears the cookie |
@@ -60,6 +60,10 @@ Requests from browsers need `withCredentials: true`.
 | POST | `/resend-verification` | User | — | |
 | POST | `/forgot-password` | Public | `{ email }` | Always responds 200 with the same message |
 | POST | `/reset-password` | Public | `{ token, password }` | Single use, 30-minute expiry; revokes all sessions |
+| GET | `/sessions` | User | — | Active sessions `{ _id, userAgent, lastUsedAt, expiresAt, current }`; `current` is resolved from the refresh cookie |
+| DELETE | `/sessions/:id` | User + CSRF | — | Signs out that session (its whole rotation family) |
+| GET | `/google/start?next=/app/...` | Public (browser navigation) | — | Redirects to Google with PKCE + nonce; state is kept in a signed, httpOnly `fs_oauth` cookie scoped to `/api/v1/auth/google` (10 minutes). `next` must start with `/app`. Redirects to `/login?error=google_disabled` when not configured. 30 per 15 min |
+| GET | `/google/callback` | Google redirect | — | Validates state, exchanges the code, checks the ID token (`iss`, `aud`, `exp`, `nonce`, `email_verified`), then links/creates the account, sets the refresh cookie and redirects to `/auth/google/complete?next=…`. On failure redirects to `/login?error=<code>`: `google_cancelled`, `google_state`, `google_failed`, `google_unverified`, `google_not_allowed` (admin accounts), `google_mismatch`, `account_inactive`, `registration_closed` |
 
 Passwords: 8–128 characters, at least one letter and one number.
 
@@ -67,15 +71,15 @@ Passwords: 8–128 characters, at least one letter and one number.
 
 | Method | Path | Access | Description |
 |---|---|---|---|
-| GET | `/me` | User | Account, profile and roles |
+| GET | `/me` | User | Account (including `adminPermissions`, `hasPassword`, `googleLinked`), profile and roles |
 | PATCH | `/me` | User | `{ name?, profile?: { avatar excluded; dateOfBirth, gender, heightCm, currentWeightKg, targetWeightKg, fitnessGoal, activityLevel, preferredWorkoutTypes, dietaryPreference, experienceLevel, city, state, timezone, onboardingCompleted } }` |
-| PATCH | `/me/password` | User + CSRF | `{ currentPassword, newPassword }`; other sessions are revoked |
+| PATCH | `/me/password` | User + CSRF | `{ currentPassword, newPassword }`; other sessions are revoked. Google-only accounts omit `currentPassword` to set their first password |
 | GET | `/me/roles` | User | Roles plus professional verification status |
 | POST | `/me/roles` | Verified | `{ role: "trainer" \| "nutritionist" }`: adds the role and creates an unverified profile. `gym_owner` is granted by registering a gym; `admin` is never self-assignable |
 | PATCH | `/me/notification-preferences` | User | `{ email?: { <category>: bool }, inApp?: { … } }`; `account` cannot be muted |
 | GET | `/me/export` | User | JSON export of the caller's personal data |
-| POST | `/me/deactivate` | User + CSRF | `{ password }`; signs out everywhere |
-| POST | `/me/deletion-request` | User + CSRF | `{ password }`; data is erased after the grace period |
+| POST | `/me/deactivate` | User + CSRF | `{ password }` (Google-only accounts send `{ confirmation: "CONFIRM" }`); signs out everywhere |
+| POST | `/me/deletion-request` | User + CSRF | Same body as deactivate; data is erased after the grace period |
 
 ## Personal fitness `/fitness`
 
@@ -235,27 +239,33 @@ All upload routes return 503 when Cloudinary is not configured.
 
 ## Administration `/admin`
 
-All routes require the `admin` role. Sensitive actions are written to the audit log.
+All routes require the `admin` role **and** the listed privilege (403 with code `ADMIN_PERMISSION` otherwise). Privileges are stored per administrator in `adminPermissions`; an admin without that field (legacy or created by `create-admin` before privileges existed) is treated as a super admin. Sensitive actions are written to the audit log.
 
-| Method | Path | Description |
-|---|---|---|
-| GET | `/dashboard` | Users by role and status, gyms by status, pending verifications, open reports, signups, memberships and bookings |
-| GET | `/users` | `?q&role&status&page` |
-| GET | `/users/:id` | Account, roles, profile basics and owned gyms. No health data |
-| PATCH | `/users/:id/status` | `{ status: active \| suspended, reason? }`. Suspension revokes sessions. Admins cannot change their own status or suspend another admin |
-| GET | `/gyms` | All gyms (`?q&status&page`) |
-| GET | `/gyms/pending` | Verification queue |
-| PATCH | `/gyms/:id/verification` | `{ action: approve \| reject \| request_info \| suspend \| reinstate, note? }`. A note is required for reject, request_info and suspend |
-| GET | `/verifications` | Professional verification requests (`?type&status&page`) |
-| GET | `/verifications/:id` | Detail with documents |
-| PATCH | `/verifications/:id` | `{ action: approve \| reject \| request_info, note? }`. Updates the profile's `verificationStatus` |
-| GET | `/professionals/:type` | Trainers or nutritionists (`?q&status&page`) |
-| PATCH | `/professionals/:type/:id/status` | `{ status: suspended \| approved, note? }`. Suspended professionals disappear from discovery |
-| GET | `/reports` | `?status&page` |
-| PATCH | `/reports/:id` | `{ status: open \| reviewing \| resolved \| dismissed, resolutionNote? }` |
-| GET | `/audit-logs` | `?action&actor&page` |
-| GET | `/settings` | Platform settings with descriptions |
-| PUT | `/settings/:key` | `{ value }`. Type-checked per key (`registrationOpen`, `announcementBanner`, `maxGalleryImages`, `membershipReminderDays`, `deletionGraceDays`) |
+| Method | Path | Privilege | Description |
+|---|---|---|---|
+| GET | `/dashboard` | any admin | Users by role and status, gyms by status, pending verifications, open reports, signups, memberships and bookings |
+| GET | `/health` | any admin | Database latency, uptime, memory, Node version, integration status (email, uploads, Google, cron) and email queue |
+| GET | `/analytics` | `analytics.read` | 12 monthly buckets of users, gyms, memberships, bookings and coach connections; booking status totals; top audit actions of the last 7 days |
+| GET | `/team` | `admins.manage` | Administrators with their privileges, plus the privilege catalogue |
+| POST | `/team` | `admins.manage` | `{ email, permissions: [...] }`. The account must exist, be active, have a verified email and a password |
+| PATCH | `/team/:id` | `admins.manage` | `{ permissions: [...] }`. You cannot change your own privileges |
+| DELETE | `/team/:id` | `admins.manage` | Removes the admin role (the account remains). Not allowed on yourself |
+| GET | `/users` | `users.read` | `?q&role&status&page` |
+| GET | `/users/:id` | `users.read` | Account, roles, profile basics and owned gyms. No health data. Each view is audited as `user.viewed` |
+| PATCH | `/users/:id/status` | `users.manage` | `{ status: active \| suspended, reason? }`. Suspension revokes sessions. Admins cannot change their own status or suspend another admin |
+| GET | `/gyms` | `gyms.review` | All gyms (`?q&status&page`) |
+| GET | `/gyms/pending` | `gyms.review` | Verification queue |
+| PATCH | `/gyms/:id/verification` | `gyms.review` | `{ action: approve \| reject \| request_info \| suspend \| reinstate, note? }`. A note is required for reject, request_info and suspend |
+| GET | `/verifications` | `professionals.review` | Professional verification requests (`?type&status&page`) |
+| GET | `/verifications/:id` | `professionals.review` | Detail with documents |
+| PATCH | `/verifications/:id` | `professionals.review` | `{ action: approve \| reject \| request_info, note? }`. Updates the profile's `verificationStatus` |
+| GET | `/professionals/:type` | `professionals.review` | Trainers or nutritionists (`?q&status&page`) |
+| PATCH | `/professionals/:type/:id/status` | `professionals.review` | `{ status: suspended \| approved, note? }`. Suspended professionals disappear from discovery |
+| GET | `/reports` | `reports.manage` | `?status&page` |
+| PATCH | `/reports/:id` | `reports.manage` | `{ status: open \| reviewing \| resolved \| dismissed, resolutionNote? }` |
+| GET | `/audit-logs` | `audit.read` | `?action&actor&page` |
+| GET | `/settings` | any admin | Platform settings with descriptions |
+| PUT | `/settings/:key` | `settings.manage` | `{ value }`. Type-checked per key (`registrationOpen`, `announcementBanner`, `maxGalleryImages`, `membershipReminderDays`, `deletionGraceDays`) |
 
 ## Cron `/cron`
 

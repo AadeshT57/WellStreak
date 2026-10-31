@@ -8,6 +8,7 @@ import { Checkbox, Input } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { browserTimeZone } from '@/lib/utils';
 import { AuthLayout } from './AuthLayout';
+import { GoogleButton } from './GoogleSignIn';
 import { registerSchema } from './schemas';
 
 export default function RegisterPage() {
@@ -25,7 +26,7 @@ export default function RegisterPage() {
 
   const onSubmit = async ({ name, email, password }) => {
     try {
-      await registerAccount({ name, email, password, timezone: browserTimeZone() });
+      await registerAccount({ name, email, password, timezone: browserTimeZone(), acceptTerms: true });
       toast.success('Account created! We sent a verification link to your email.');
       navigate('/app/onboarding', { replace: true });
     } catch (err) {
@@ -46,6 +47,7 @@ export default function RegisterPage() {
         </>
       }
     >
+      <GoogleButton label="Sign up with Google" />
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Field label="Full name" error={errors.name}>
           {(p) => <Input autoComplete="name" {...p} {...register('name')} />}
@@ -60,7 +62,23 @@ export default function RegisterPage() {
           {(p) => <Input type="password" autoComplete="new-password" {...p} {...register('confirmPassword')} />}
         </Field>
         <div>
-          <Checkbox id="acceptTerms" label="I understand FitSphere is not a medical service" description="Plans and tracking are for general wellness only." {...register('acceptTerms')} />
+          <Checkbox
+            id="acceptTerms"
+            label={
+              <>
+                I agree to the{' '}
+                <Link to="/terms" target="_blank" className="text-primary hover:underline">
+                  Terms of Use
+                </Link>{' '}
+                and{' '}
+                <Link to="/privacy" target="_blank" className="text-primary hover:underline">
+                  Privacy Policy
+                </Link>
+              </>
+            }
+            description="FitSphere is for general wellness and is not a medical service."
+            {...register('acceptTerms')}
+          />
           {errors.acceptTerms && <p className="mt-1 text-xs text-danger">{errors.acceptTerms.message}</p>}
         </div>
         <Button type="submit" className="w-full" loading={isSubmitting}>

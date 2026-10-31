@@ -35,14 +35,14 @@ function RequestDialog({ gym, plans, plan, onOpenChange }) {
             {plans.map((p) => (
               <label key={p._id} className={cn('flex cursor-pointer items-center justify-between gap-3 rounded-md border p-3 text-sm', planId === p._id ? 'border-primary bg-primary-soft' : 'border-border')}>
                 <span className="flex items-center gap-2">
-                  <input type="radio" name="plan" value={p._id} checked={planId === p._id} onChange={() => setPlanId(p._id)} className="accent-[#a3e635]" />
+                  <input type="radio" name="plan" value={p._id} checked={planId === p._id} onChange={() => setPlanId(p._id)} className="accent-primary" />
                   {p.name} <span className="text-muted-foreground">· {p.durationDays} days</span>
                 </span>
                 <span className="font-semibold">{formatCurrency(p.price, p.currency)}</span>
               </label>
             ))}
             <label className={cn('flex cursor-pointer items-center gap-2 rounded-md border p-3 text-sm', !planId ? 'border-primary bg-primary-soft' : 'border-border')}>
-              <input type="radio" name="plan" checked={!planId} onChange={() => setPlanId('')} className="accent-[#a3e635]" />
+              <input type="radio" name="plan" checked={!planId} onChange={() => setPlanId('')} className="accent-primary" />
               Not sure yet — let the gym suggest one
             </label>
           </fieldset>

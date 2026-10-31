@@ -8,10 +8,12 @@ const login = vi.fn();
 const auth = vi.hoisted(() => ({ login: null }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const platform = vi.hoisted(() => ({ data: { googleEnabled: false } }));
+vi.mock('@/lib/hooks', async (importOriginal) => ({ ...(await importOriginal()), usePlatformConfig: () => platform }));
 
-function renderLogin() {
+function renderLogin(url = '/login') {
   return render(
-    <MemoryRouter initialEntries={['/login']}>
+    <MemoryRouter initialEntries={[url]}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/app" element={<p>Dashboard</p>} />
@@ -25,6 +27,21 @@ describe('LoginPage', () => {
   beforeEach(() => {
     login.mockReset();
     auth.login = login;
+    platform.data = { googleEnabled: false };
+  });
+
+  it('offers Google sign-in only when the platform enables it', () => {
+    const { unmount } = renderLogin();
+    expect(screen.queryByRole('link', { name: /continue with google/i })).not.toBeInTheDocument();
+    unmount();
+    platform.data = { googleEnabled: true };
+    renderLogin();
+    expect(screen.getByRole('link', { name: /continue with google/i })).toHaveAttribute('href', '/api/v1/auth/google/start');
+  });
+
+  it('explains Google sign-in failures from the callback', () => {
+    renderLogin('/login?error=google_not_allowed');
+    expect(screen.getByRole('alert')).toHaveTextContent('Administrator accounts must sign in with their email and password.');
   });
 
   it('shows validation errors and does not submit an empty form', async () => {

@@ -41,7 +41,7 @@ Select.displayName = 'Select';
 
 export const Checkbox = forwardRef(({ className, label, description, id, ...props }, ref) => (
   <label htmlFor={id} className={cn('flex cursor-pointer items-start gap-3 text-sm', className)}>
-    <input ref={ref} id={id} type="checkbox" className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-input accent-[#a3e635]" {...props} />
+    <input ref={ref} id={id} type="checkbox" className="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-input accent-primary" {...props} />
     <span>
       <span className="font-medium">{label}</span>
       {description && <span className="block text-xs text-muted-foreground">{description}</span>}

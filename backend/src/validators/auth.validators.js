@@ -14,6 +14,7 @@ export const registerSchema = z
     email,
     password,
     timezone: z.string().max(64).optional(),
+    acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Please accept the Terms of Use and Privacy Policy' }) }),
   })
   .strict();
 
@@ -26,6 +27,6 @@ export const forgotPasswordSchema = z.object({ email }).strict();
 export const resetPasswordSchema = z.object({ token: z.string().min(20).max(200), password }).strict();
 
 export const changePasswordSchema = z
-  .object({ currentPassword: z.string().min(1).max(128), newPassword: password })
+  .object({ currentPassword: z.string().max(128).optional(), newPassword: password })
   .strict()
   .refine((d) => d.currentPassword !== d.newPassword, { message: 'New password must be different', path: ['newPassword'] });

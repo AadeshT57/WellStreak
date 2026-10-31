@@ -29,7 +29,7 @@ import { publicUser, revokeAllSessions } from './auth.service.js';
 
 export async function getMe(userId) {
   const [user, profile, trainer, nutritionist, gyms] = await Promise.all([
-    User.findById(userId).lean(),
+    User.findById(userId).select('+passwordHash +googleSub').lean(),
     UserProfile.findOne({ user: userId }).lean(),
     TrainerProfile.findOne({ user: userId }).select('verificationStatus').lean(),
     NutritionistProfile.findOne({ user: userId }).select('verificationStatus').lean(),
@@ -37,7 +37,7 @@ export async function getMe(userId) {
   ]);
   if (!user) throw ApiError.notFound('User not found');
   return {
-    user: publicUser(user),
+    user: { ...publicUser(user), hasPassword: Boolean(user.passwordHash), googleLinked: Boolean(user.googleSub) },
     profile,
     professional: {
       trainer: trainer ? { verificationStatus: trainer.verificationStatus } : null,
@@ -96,16 +96,22 @@ export async function addProfessionalRole(userId, role) {
   });
 }
 
-async function confirmPassword(userId, password) {
+/** Password accounts re-enter their password; Google-only accounts type CONFIRM instead. */
+async function confirmIdentity(userId, { password, confirmation }) {
   const user = await User.findById(userId).select('+passwordHash');
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+  if (!user) throw ApiError.notFound('User not found');
+  if (!user.passwordHash) {
+    if (confirmation !== 'CONFIRM') throw ApiError.badRequest('Type CONFIRM to continue', [{ field: 'confirmation', message: 'Type CONFIRM to continue' }]);
+    return user;
+  }
+  if (!password || !(await bcrypt.compare(password, user.passwordHash))) {
     throw ApiError.badRequest('Password is incorrect', [{ field: 'password', message: 'Password is incorrect' }]);
   }
   return user;
 }
 
-export async function deactivate(userId, password) {
-  const user = await confirmPassword(userId, password);
+export async function deactivate(userId, body) {
+  const user = await confirmIdentity(userId, body);
   user.status = 'deactivated';
   user.statusReason = 'Self-deactivated';
   await user.save();
@@ -113,8 +119,8 @@ export async function deactivate(userId, password) {
 }
 
 /** Starts a 30-day grace period after which the daily cron job erases personal data. */
-export async function requestDeletion(userId, password) {
-  const user = await confirmPassword(userId, password);
+export async function requestDeletion(userId, body) {
+  const user = await confirmIdentity(userId, body);
   if (user.roles.includes(ROLES.ADMIN)) throw ApiError.badRequest('Administrator accounts must be removed by another administrator');
   user.status = 'deletion_requested';
   user.deletionRequestedAt = new Date();
@@ -181,6 +187,7 @@ export async function purgeUser(userId) {
     { _id: userId },
     {
       $set: { name: 'Deleted user', email: `deleted+${userId}@fitsphere.invalid`, status: 'deactivated', roles: ['member'], statusReason: 'Account erased on request' },
+      $unset: { passwordHash: '', googleSub: '', adminPermissions: '' },
       $inc: { tokenVersion: 1 },
     },
   );

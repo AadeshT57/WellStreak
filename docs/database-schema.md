@@ -44,14 +44,17 @@ AuditLog, Report, PlatformSetting, EmailLog, RateLimitHit: system collections
 | Field | Type | Notes |
 |---|---|---|
 | name, email | String | email unique, lowercased |
-| passwordHash | String | bcrypt; `select: false` |
-| roles | [String] | at least one; `admin` only via `create-admin` |
+| passwordHash | String | bcrypt; `select: false`. Absent for Google-only accounts |
+| googleSub | String | Google account ID; `select: false`; partial unique index |
+| roles | [String] | at least one; `admin` only via `create-admin` or a super admin |
+| adminPermissions | [String] | admin privileges; unset means every privilege (super admin) |
+| termsAcceptedAt | Date | when the Terms of Use and Privacy Policy were accepted |
 | status, statusReason | String | |
 | emailVerified, emailVerifiedAt | Boolean, Date | |
 | tokenVersion | Number | bumped to invalidate all access tokens (password change, logout-all, suspension); `select: false` |
 | lastLoginAt, passwordChangedAt, deletionRequestedAt | Date | |
 
-Indexes: `email` unique; `status`; `{ roles, status }`; `{ createdAt: -1 }`.
+Indexes: `email` unique; `googleSub` unique (partial, only when set); `status`; `{ roles, status }`; `{ createdAt: -1 }`.
 
 ### UserProfile
 Personal, optional details: `avatar` (Cloudinary `{ url, publicId }`), `dateOfBirth`, `gender`, `heightCm`, `currentWeightKg`, `targetWeightKg`, `fitnessGoal`, `activityLevel`, `preferredWorkoutTypes`, `dietaryPreference`, `experienceLevel`, `city`, `state`, `timezone`, `onboardingCompleted`, `notificationPreferences.{email,inApp}.<category>`.

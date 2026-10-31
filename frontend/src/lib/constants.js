@@ -2,6 +2,10 @@ import { titleCase } from './utils';
 
 const options = (values, labels = {}) => values.map((value) => ({ value, label: labels[value] || titleCase(value) }));
 
+export const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL || 'support@fitsphere.app';
+export const LEGAL_OPERATOR = 'Aadesh Tawte';
+export const LEGAL_LAST_UPDATED = '31 October 2026';
+
 export const ROLE_LABELS = { member: 'Member', gym_owner: 'Gym Owner', trainer: 'Trainer', nutritionist: 'Nutritionist', admin: 'Administrator' };
 export const ROLE_HOME = { member: '/app', gym_owner: '/app/gym', trainer: '/app/trainer', nutritionist: '/app/nutritionist', admin: '/app/admin' };
 

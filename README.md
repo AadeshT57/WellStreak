@@ -42,7 +42,9 @@ FitSphere is a full-stack fitness and wellness ecosystem connecting individuals,
 | Privacy | Explicit data-access grants per connection (workouts, weight, measurements, nutrition, goals, plans, notes). Members can change or revoke at any time; revocation takes effect on the next request. Gym owners never get health data from a membership. |
 | Bookings | Weekly availability, blocked dates, session length and buffer, in-person or online, confirm / reject / reschedule / cancel / complete / no-show, double-booking prevented by a unique index |
 | Notifications | In-app notifications with unread count (polling), preferences per category, transactional email via Brevo or Resend with logged retries |
-| Administration | Platform metrics, user suspension, gym and professional verification, reports, audit logs, runtime platform settings |
+| Administration | Granular admin privileges (view/manage users, review gyms, review professionals, reports, audit logs, analytics, settings, manage admins), admin team management, 12-month analytics, live system health, user suspension, verification, reports, audit logs (including who opened which account), runtime platform settings |
+| Accounts | Email + password or **Sign in with Google** (OpenID Connect with PKCE; links to an existing account with the same verified email), active-session list with per-device sign-out, Terms/Privacy acceptance recorded at sign-up |
+| Experience | Light, dark and system themes (no flash on load), public landing page, Privacy Policy and Terms of Use pages, page titles, skip links |
 
 FitSphere does not provide medical advice. Meal plans and progress data are general wellness information.
 
@@ -161,6 +163,17 @@ Set `EMAIL_PROVIDER` to `brevo` or `resend` and provide only that provider's key
 
 Emails are recorded in an `EmailLog` collection. A failed send never rolls back the business action; the `email-retry` cron re-attempts failed sends.
 
+## Google sign-in setup (optional)
+
+1. In [Google Cloud Console](https://console.cloud.google.com/) create a project, then **APIs & Services → OAuth consent screen**: choose *External*, add the app name, support email and the scopes `openid`, `email`, `profile`.
+2. **Credentials → Create credentials → OAuth client ID → Web application.**
+3. Add the **Authorized redirect URIs** (the callback goes through the frontend origin so cookies stay first-party):
+   - `http://localhost:5173/api/v1/auth/google/callback` (local)
+   - `https://<your-frontend>.vercel.app/api/v1/auth/google/callback` (production)
+4. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env` (and in Vercel). Restart the API; the "Continue with Google" button appears automatically.
+
+Behaviour: an existing account with the same verified email is linked on first Google sign-in; new emails create a member account (if registration is open). Administrator accounts are refused and must use their password. Google-only users can set a password later under *Account & settings → Security*.
+
 ## Environment variables
 
 ### Server (`backend/.env`)
@@ -181,6 +194,8 @@ Emails are recorded in an `EmailLog` collection. A failed send never rolls back 
 | `BREVO_API_KEY` / `RESEND_API_KEY` | for chosen provider | Only the selected provider's key |
 | `EMAIL_FROM` | yes | e.g. `FitSphere <no-reply@yourdomain.com>` |
 | `CRON_SECRET` | production | Vercel sends it as `Authorization: Bearer …` to cron routes |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | Set both or neither. When unset, the Google button is hidden |
+| `GOOGLE_REDIRECT_URI` | no | Defaults to `<first CLIENT_URL>/api/v1/auth/google/callback` |
 
 The server validates all of these with Zod at startup and refuses to boot with a readable list of problems.
 
@@ -189,6 +204,7 @@ The server validates all of these with Zod at startup and refuses to boot with a
 | Variable | Notes |
 |---|---|
 | `VITE_API_BASE_URL` | Keep `/api/v1` (recommended). Vite proxies it locally; `frontend/vercel.json` rewrites it to the backend in production |
+| `VITE_SUPPORT_EMAIL` | Contact and grievance address shown in the footer, Privacy Policy and Terms (defaults to `support@fitsphere.app`) |
 
 Never commit `.env` files. Configure separate values for local, Vercel **Preview** and Vercel **Production** (different databases and secrets).
 
@@ -214,7 +230,8 @@ Created by `npm run seed` (or `npm run dev:memory`) in **development only**:
 
 | Role | Email | Password |
 |---|---|---|
-| Administrator (+ member) | `admin@fitsphere.dev` | `Admin@123456` |
+| Super administrator (+ member) | `admin@fitsphere.dev` | `Admin@123456` |
+| Limited administrator (users, gyms, professionals, reports) | `moderator@fitsphere.dev` | `Demo@12345` |
 | Members | `aarav@` (rich history), `priya@`, `rohan@`, `sneha@` (brand new) | `Demo@12345` |
 | Gym owners | `vikram@` (two approved gyms), `meera@` (pending gym) | `Demo@12345` |
 | Trainers | `arjun@`, `kavya@` (verified), `dev@` (pending) | `Demo@12345` |

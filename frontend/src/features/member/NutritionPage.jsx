@@ -155,11 +155,11 @@ function TrendChart() {
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.map((d) => ({ ...d, label: d.date.slice(5) }))}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                  <XAxis dataKey="label" stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} width={40} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+                  <XAxis dataKey="label" stroke="var(--color-subtle)" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis stroke="var(--color-subtle)" fontSize={11} tickLine={false} axisLine={false} width={40} />
                   <Tooltip {...chartTooltip} formatter={(v) => [`${formatNumber(v)} kcal`, 'Calories']} />
-                  <Bar dataKey="calories" fill="#a3e635" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="calories" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

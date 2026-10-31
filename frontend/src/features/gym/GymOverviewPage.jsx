@@ -63,11 +63,11 @@ export default function GymOverviewPage() {
                 {d.attendance.length ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={d.attendance.map((a) => ({ ...a, label: a.date.slice(5) }))}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                      <XAxis dataKey="label" stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} minTickGap={12} />
-                      <YAxis stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} width={30} allowDecimals={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+                      <XAxis dataKey="label" stroke="var(--color-subtle)" fontSize={11} tickLine={false} axisLine={false} minTickGap={12} />
+                      <YAxis stroke="var(--color-subtle)" fontSize={11} tickLine={false} axisLine={false} width={30} allowDecimals={false} />
                       <Tooltip {...chartTooltip} formatter={(v) => [v, 'Check-ins']} />
-                      <Bar dataKey="count" fill="#a3e635" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="count" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (

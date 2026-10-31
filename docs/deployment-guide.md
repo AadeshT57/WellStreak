@@ -112,6 +112,10 @@ Choose one provider.
    | `BREVO_API_KEY` or `RESEND_API_KEY` | from step 4 |
    | `EMAIL_FROM` | verified sender |
    | `CRON_SECRET` | 32+ random characters |
+   | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | optional, enables "Continue with Google" (set both) |
+   | `GOOGLE_REDIRECT_URI` | optional; defaults to `<first CLIENT_URL>/api/v1/auth/google/callback` |
+
+   For Google sign-in, add `https://<your-frontend-domain>/api/v1/auth/google/callback` as an **Authorized redirect URI** on the OAuth client in Google Cloud Console. The callback deliberately goes through the frontend domain (the `/api` rewrite) so the session cookie is first-party. Add the Preview domain too if you test Google on previews, and set `GOOGLE_REDIRECT_URI` there explicitly.
 
    Generate secrets with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Use different secrets for Preview and Production. Never set `RELAX_RATE_LIMITS` here.
 4. **Deploy.** Then check:
@@ -143,7 +147,7 @@ Choose one provider.
    | Root directory | `frontend` |
    | Build command | `npm run build` |
    | Output directory | `dist` |
-3. **Environment variables** (Production and Preview): `VITE_API_BASE_URL=/api/v1`.
+3. **Environment variables** (Production and Preview): `VITE_API_BASE_URL=/api/v1`, and `VITE_SUPPORT_EMAIL` (the contact/grievance address shown in the footer and legal pages).
 4. **Deploy.**
 
 `frontend/vercel.json` also provides:

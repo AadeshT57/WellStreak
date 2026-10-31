@@ -73,6 +73,7 @@ export const registerLimiter = limiter('register', { windowMs: 60 * MIN, limit: 
 export const passwordResetLimiter = limiter('pwreset', { windowMs: 60 * MIN, limit: 5, msg: 'Too many password reset requests. Please try again later.' });
 export const emailVerificationLimiter = limiter('verify', { windowMs: 60 * MIN, limit: 10, msg: 'Too many verification attempts. Please try again later.' });
 export const refreshLimiter = limiter('refresh', { windowMs: 15 * MIN, limit: 120, msg: 'Too many session refresh requests.' });
+export const oauthLimiter = limiter('oauth', { windowMs: 15 * MIN, limit: 30, msg: 'Too many sign-in attempts. Please try again in a few minutes.' });
 export const qrCheckInLimiter = limiter('checkin', { windowMs: MIN, limit: 60, msg: 'Too many check-in attempts. Slow down.' });
 
 /** Broad per-instance limiter for all API traffic (in-memory; acts as a burst guard). */

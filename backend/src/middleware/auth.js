@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
+import { adminPermissionsOf } from '../constants/index.js';
 import { User } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 
@@ -20,13 +21,29 @@ export async function authenticate(req, _res, next) {
     throw ApiError.unauthorized('Invalid access token', 'TOKEN_INVALID');
   }
 
-  const user = await User.findById(payload.sub).select('+tokenVersion name email roles status emailVerified').lean();
+  const user = await User.findById(payload.sub).select('+tokenVersion name email roles status emailVerified adminPermissions').lean();
   if (!user || user.tokenVersion !== payload.tv) throw ApiError.unauthorized('Session is no longer valid', 'TOKEN_INVALID');
   if (user.status !== 'active') throw ApiError.forbidden('This account is not active', 'ACCOUNT_INACTIVE');
 
-  req.user = { id: String(user._id), _id: user._id, name: user.name, email: user.email, roles: user.roles, emailVerified: user.emailVerified };
+  req.user = {
+    id: String(user._id),
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+    roles: user.roles,
+    emailVerified: user.emailVerified,
+    adminPermissions: adminPermissionsOf(user),
+  };
   next();
 }
+
+/** Admin privilege check. Must run after requireRoles(ROLES.ADMIN). */
+export const requirePermission = (permission) => (req, _res, next) => {
+  if (!req.user?.adminPermissions?.includes(permission)) {
+    throw ApiError.forbidden('Your administrator account does not have this privilege', 'ADMIN_PERMISSION');
+  }
+  next();
+};
 
 /** RBAC: the user must hold at least one of the given roles. Resource checks happen in services. */
 export const requireRoles =

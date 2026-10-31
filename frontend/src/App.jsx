@@ -1,7 +1,8 @@
-import { lazy, Suspense } from 'react';
-import { Navigate, Outlet, Route, Routes } from 'react-router';
+import { lazy, Suspense, useEffect } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { AppShell } from './components/layout/AppShell';
-import { FullPageLoader, GuestOnly, RequireAuth, RequireRole } from './components/layout/guards';
+import { FullPageLoader, GuestOnly, RequireAuth, RequirePermission, RequireRole } from './components/layout/guards';
+import { PublicLayout } from './components/layout/PublicLayout';
 import { LoadingCards } from './components/ui/states';
 
 const page = (loader) => lazy(loader);
@@ -14,6 +15,9 @@ const ForgotPasswordPage = page(() => import('./features/auth/ForgotPasswordPage
 const ResetPasswordPage = page(() => import('./features/auth/ResetPasswordPage'));
 const VerifyEmailPage = page(() => import('./features/auth/VerifyEmailPage'));
 const NotFoundPage = page(() => import('./features/landing/NotFoundPage'));
+const PrivacyPage = page(() => import('./features/legal/LegalPages').then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = page(() => import('./features/legal/LegalPages').then((m) => ({ default: m.TermsPage })));
+const GoogleCompletePage = page(() => import('./features/auth/GoogleSignIn').then((m) => ({ default: m.GoogleCompletePage })));
 
 // Member
 const MemberOverview = page(() => import('./features/member/OverviewPage'));
@@ -61,6 +65,8 @@ const AdminVerificationsPage = page(() => import('./features/admin/AdminVerifica
 const AdminReportsPage = page(() => import('./features/admin/AdminReportsPage'));
 const AdminAuditLogsPage = page(() => import('./features/admin/AdminAuditLogsPage'));
 const AdminSettingsPage = page(() => import('./features/admin/AdminSettingsPage'));
+const AdminAnalyticsPage = page(() => import('./features/admin/AdminAnalyticsPage'));
+const AdminTeamPage = page(() => import('./features/admin/AdminTeamPage'));
 
 function professionalRoutes(type) {
   return (
@@ -78,8 +84,17 @@ function professionalRoutes(type) {
 export default function App() {
   return (
     <Suspense fallback={<FullPageLoader />}>
+      <ScrollManager />
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route element={<PublicLayout />}>
+          <Route element={<SuspenseOutlet fallback={<div className="min-h-[60vh]" />} />}>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Route>
+        <Route path="/auth/google/complete" element={<GoogleCompletePage />} />
         <Route element={<GuestOnly />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
@@ -130,29 +145,65 @@ export default function App() {
 
               <Route path="admin" element={<RequireRole role="admin" />}>
                 <Route index element={<AdminOverviewPage />} />
-                <Route path="users" element={<AdminUsersPage />} />
-                <Route path="gyms" element={<AdminGymsPage />} />
-                <Route path="trainers" element={<AdminProfessionalsPage type="trainer" />} />
-                <Route path="nutritionists" element={<AdminProfessionalsPage type="nutritionist" />} />
-                <Route path="verifications" element={<AdminVerificationsPage />} />
-                <Route path="reports" element={<AdminReportsPage />} />
-                <Route path="audit-logs" element={<AdminAuditLogsPage />} />
                 <Route path="settings" element={<AdminSettingsPage />} />
+                <Route element={<RequirePermission permission="analytics.read" />}>
+                  <Route path="analytics" element={<AdminAnalyticsPage />} />
+                </Route>
+                <Route element={<RequirePermission permission="users.read" />}>
+                  <Route path="users" element={<AdminUsersPage />} />
+                </Route>
+                <Route element={<RequirePermission permission="gyms.review" />}>
+                  <Route path="gyms" element={<AdminGymsPage />} />
+                </Route>
+                <Route element={<RequirePermission permission="professionals.review" />}>
+                  <Route path="trainers" element={<AdminProfessionalsPage type="trainer" />} />
+                  <Route path="nutritionists" element={<AdminProfessionalsPage type="nutritionist" />} />
+                  <Route path="verifications" element={<AdminVerificationsPage />} />
+                </Route>
+                <Route element={<RequirePermission permission="reports.manage" />}>
+                  <Route path="reports" element={<AdminReportsPage />} />
+                </Route>
+                <Route element={<RequirePermission permission="audit.read" />}>
+                  <Route path="audit-logs" element={<AdminAuditLogsPage />} />
+                </Route>
+                <Route element={<RequirePermission permission="admins.manage" />}>
+                  <Route path="team" element={<AdminTeamPage />} />
+                </Route>
               </Route>
               <Route path="*" element={<Navigate to="/app" replace />} />
             </Route>
           </Route>
         </Route>
-        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
   );
 }
 
+/** Scrolls to the top on navigation, or to the `#section` in the URL (sections may render after a lazy chunk loads). */
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return undefined;
+    }
+    let tries = 0;
+    const timer = setInterval(() => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el || ++tries > 20) {
+        clearInterval(timer);
+        el?.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 50);
+    return () => clearInterval(timer);
+  }, [pathname, hash]);
+  return null;
+}
+
 /** Keeps the shell visible while a lazily-loaded page chunk downloads. */
-function SuspenseOutlet() {
+function SuspenseOutlet({ fallback = <LoadingCards count={3} /> }) {
   return (
-    <Suspense fallback={<LoadingCards count={3} />}>
+    <Suspense fallback={fallback}>
       <Outlet />
     </Suspense>
   );

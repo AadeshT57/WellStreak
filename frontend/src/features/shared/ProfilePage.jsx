@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Building2, Download, Dumbbell, LogOut, ShieldAlert, Utensils } from 'lucide-react';
+import { Building2, Download, Dumbbell, KeyRound, LogOut, Mail, Monitor, ShieldAlert, Utensils } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { ImageUpload } from '@/components/ImageUpload';
 import { ConfirmDialog } from '@/components/ConfirmButton';
+import { ThemePicker } from '@/components/ThemeControls';
 import { Button } from '@/components/ui/button';
 import { Field, handleFormError } from '@/components/ui/form';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/overlays';
@@ -15,9 +16,9 @@ import { PageHeader, StatusBadge } from '@/components/ui/states';
 import { useAuth } from '@/context/AuthContext';
 import { api, apiError, tokenStore, unwrap } from '@/lib/api';
 import { ACTIVITY_LEVELS, DIETARY_PREFERENCES, EXPERIENCE_LEVELS, GENDERS, GOAL_TYPES, ROLE_HOME, ROLE_LABELS, TIMEZONES } from '@/lib/constants';
-import { isoToDay, useAction } from '@/lib/hooks';
-import { formatDate } from '@/lib/utils';
-import { changePasswordSchema } from '../auth/schemas';
+import { isoToDay, useAction, useApi, usePlatformConfig } from '@/lib/hooks';
+import { formatDate, formatDateTime } from '@/lib/utils';
+import { changePasswordSchema, setPasswordSchema } from '../auth/schemas';
 
 const optNum = (min, max) => z.preprocess((v) => (v === '' || v == null ? null : Number(v)), z.number({ invalid_type_error: 'Enter a number' }).min(min).max(max).nullable());
 const profileSchema = z.object({
@@ -202,28 +203,103 @@ function RolesTab() {
   );
 }
 
-function SecurityTab() {
-  const { logout } = useAuth();
-  const navigate = useNavigate();
+function PasswordCard() {
+  const { user, refreshMe } = useAuth();
+  const hasPassword = user?.hasPassword !== false;
   const {
     register,
     handleSubmit,
     reset,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(changePasswordSchema), defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' } });
+  } = useForm({ resolver: zodResolver(hasPassword ? changePasswordSchema : setPasswordSchema), defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' } });
 
   const submit = async ({ currentPassword, newPassword }) => {
     try {
-      const session = unwrap(await api.patch('/users/me/password', { currentPassword, newPassword }));
+      const session = unwrap(await api.patch('/users/me/password', hasPassword ? { currentPassword, newPassword } : { newPassword }));
       if (session?.accessToken) tokenStore.set(session.accessToken);
       reset();
-      toast.success('Password changed. Other devices were signed out.');
+      await refreshMe();
+      toast.success(hasPassword ? 'Password changed. Other devices were signed out.' : 'Password set. You can now sign in with your email too.');
     } catch (err) {
       handleFormError(err, setError);
     }
   };
 
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{hasPassword ? 'Change password' : 'Set a password'}</CardTitle>
+        {!hasPassword && <CardDescription>You sign in with Google. Add a password to also sign in with your email address.</CardDescription>}
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit(submit)} className="max-w-md space-y-4" noValidate>
+          {hasPassword && (
+            <Field label="Current password" error={errors.currentPassword}>
+              {(p) => <Input type="password" autoComplete="current-password" {...p} {...register('currentPassword')} />}
+            </Field>
+          )}
+          <Field label="New password" error={errors.newPassword} hint="At least 8 characters, with a letter and a number.">
+            {(p) => <Input type="password" autoComplete="new-password" {...p} {...register('newPassword')} />}
+          </Field>
+          <Field label="Confirm new password" error={errors.confirmPassword}>
+            {(p) => <Input type="password" autoComplete="new-password" {...p} {...register('confirmPassword')} />}
+          </Field>
+          <Button type="submit" loading={isSubmitting}>
+            {hasPassword ? 'Update password' : 'Set password'}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SignInMethodsCard() {
+  const { user, hasRole } = useAuth();
+  const { data: config } = usePlatformConfig();
+  const canLinkGoogle = config?.googleEnabled && !user?.googleLinked && !hasRole('admin');
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Sign-in methods</CardTitle>
+      </CardHeader>
+      <CardContent className="divide-y divide-border">
+        <div className="flex items-center justify-between gap-3 pb-3">
+          <span className="flex items-center gap-2 text-sm">
+            <KeyRound className="size-4 text-subtle" /> Email and password
+          </span>
+          {user?.hasPassword === false ? <Badge tone="neutral">Not set</Badge> : <Badge tone="success">Active</Badge>}
+        </div>
+        <div className="pt-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2 text-sm">
+              <Mail className="size-4 text-subtle" /> Google
+            </span>
+            {user?.googleLinked ? <Badge tone="success">Connected</Badge> : <Badge tone="neutral">{hasRole('admin') ? 'Not available for admins' : 'Not connected'}</Badge>}
+          </div>
+          {canLinkGoogle && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              To connect, sign out and choose “Continue with Google” using the Google account for <strong className="text-foreground">{user.email}</strong>.
+            </p>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function deviceLabel(ua) {
+  if (!ua) return 'Unknown device';
+  const browser = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const os = /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Unknown OS';
+  return `${browser} on ${os}`;
+}
+
+function SessionsCard() {
+  const { logout, timezone } = useAuth();
+  const navigate = useNavigate();
+  const sessions = useApi(['auth', 'sessions'], '/auth/sessions');
+  const revoke = useAction((id) => api.delete(`/auth/sessions/${id}`), { success: 'Session signed out', invalidate: [['auth', 'sessions']] });
   const logoutAll = useAction(() => api.post('/auth/logout-all'), {
     success: 'Signed out of all devices',
     onSuccess: async () => {
@@ -233,40 +309,66 @@ function SecurityTab() {
   });
 
   return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Active sessions</CardTitle>
+        <CardDescription>Devices signed in to your account. Sign out any you don&apos;t recognise.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        {sessions.isPending ? (
+          <p className="text-sm text-muted-foreground">Loading sessions…</p>
+        ) : sessions.isError ? (
+          <p className="text-sm text-danger">Could not load sessions.</p>
+        ) : (
+          <ul className="divide-y divide-border rounded-md border border-border">
+            {sessions.data.map((s) => (
+              <li key={s._id} className="flex items-center gap-3 px-4 py-3">
+                <Monitor className="size-4 shrink-0 text-subtle" />
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-2 text-sm font-medium">
+                    {deviceLabel(s.userAgent)} {s.current && <Badge tone="success">This device</Badge>}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Last active {formatDateTime(s.lastUsedAt, timezone)}</p>
+                </div>
+                {!s.current && (
+                  <Button size="sm" variant="ghost" loading={revoke.isPending && revoke.variables === s._id} onClick={() => revoke.mutate(s._id)}>
+                    Sign out
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Button variant="secondary" className="mt-4" onClick={() => logoutAll.mutate()} loading={logoutAll.isPending}>
+          <LogOut /> Sign out of all devices
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SecurityTab() {
+  const { user } = useAuth();
+  return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Change password</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(submit)} className="max-w-md space-y-4" noValidate>
-            <Field label="Current password" error={errors.currentPassword}>
-              {(p) => <Input type="password" autoComplete="current-password" {...p} {...register('currentPassword')} />}
-            </Field>
-            <Field label="New password" error={errors.newPassword} hint="At least 8 characters, with a letter and a number.">
-              {(p) => <Input type="password" autoComplete="new-password" {...p} {...register('newPassword')} />}
-            </Field>
-            <Field label="Confirm new password" error={errors.confirmPassword}>
-              {(p) => <Input type="password" autoComplete="new-password" {...p} {...register('confirmPassword')} />}
-            </Field>
-            <Button type="submit" loading={isSubmitting}>
-              Update password
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Sessions</CardTitle>
-          <CardDescription>Sign out everywhere, including this device, if you think someone else has access.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button variant="secondary" onClick={() => logoutAll.mutate()} loading={logoutAll.isPending}>
-            <LogOut /> Sign out of all devices
-          </Button>
-        </CardContent>
-      </Card>
+      <SignInMethodsCard />
+      <PasswordCard key={String(user?.hasPassword)} />
+      <SessionsCard />
     </div>
+  );
+}
+
+function AppearanceTab() {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Appearance</CardTitle>
+        <CardDescription>Choose a theme. System follows your device&apos;s light or dark setting. Saved on this device.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ThemePicker />
+      </CardContent>
+    </Card>
   );
 }
 
@@ -315,7 +417,7 @@ function NotificationsTab() {
                   <td className="py-2.5">{label}</td>
                   {['inApp', 'email'].map((ch) => (
                     <td key={ch} className="text-center">
-                      <input type="checkbox" className="size-4 cursor-pointer accent-[#a3e635] disabled:cursor-not-allowed" checked={cat === 'account' || value(ch, cat)} disabled={cat === 'account'} onChange={() => toggle(ch, cat)} aria-label={`${label} ${ch === 'email' ? 'email' : 'in-app'}`} />
+                      <input type="checkbox" className="size-4 cursor-pointer accent-primary disabled:cursor-not-allowed" checked={cat === 'account' || value(ch, cat)} disabled={cat === 'account'} onChange={() => toggle(ch, cat)} aria-label={`${label} ${ch === 'email' ? 'email' : 'in-app'}`} />
                     </td>
                   ))}
                 </tr>
@@ -334,7 +436,8 @@ function NotificationsTab() {
 }
 
 function PrivacyTab() {
-  const { logout, hasRole } = useAuth();
+  const { logout, hasRole, user } = useAuth();
+  const googleOnly = user?.hasPassword === false;
   const navigate = useNavigate();
   const [exporting, setExporting] = useState(false);
   const [dialog, setDialog] = useState(null);
@@ -358,7 +461,7 @@ function PrivacyTab() {
 
   const run = async () => {
     try {
-      await api.post(dialog === 'delete' ? '/users/me/deletion-request' : '/users/me/deactivate', { password });
+      await api.post(dialog === 'delete' ? '/users/me/deletion-request' : '/users/me/deactivate', googleOnly ? { confirmation: password } : { password });
       toast.success(dialog === 'delete' ? 'Deletion scheduled. Your data will be erased in 30 days unless you sign in again before then.' : 'Account deactivated. Sign in any time to reactivate it.');
       await logout().catch(() => {});
       navigate('/');
@@ -419,8 +522,19 @@ function PrivacyTab() {
         title={dialog === 'delete' ? 'Delete your account?' : 'Deactivate your account?'}
         description={
           <span className="block space-y-3">
-            <span className="block">Enter your password to confirm.</span>
-            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" aria-label="Password" />
+            {googleOnly ? (
+              <>
+                <span className="block">
+                  Type <strong className="text-foreground">CONFIRM</strong> to continue.
+                </span>
+                <Input value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="off" aria-label="Type CONFIRM" />
+              </>
+            ) : (
+              <>
+                <span className="block">Enter your password to confirm.</span>
+                <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" aria-label="Password" />
+              </>
+            )}
           </span>
         }
         confirmLabel={dialog === 'delete' ? 'Delete my account' : 'Deactivate'}
@@ -441,6 +555,7 @@ export default function ProfilePage() {
           <TabsTrigger value="roles">Roles</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="appearance">Appearance</TabsTrigger>
           <TabsTrigger value="privacy">Privacy</TabsTrigger>
         </TabsList>
         <TabsContent value="account">
@@ -454,6 +569,9 @@ export default function ProfilePage() {
         </TabsContent>
         <TabsContent value="notifications">
           <NotificationsTab />
+        </TabsContent>
+        <TabsContent value="appearance">
+          <AppearanceTab />
         </TabsContent>
         <TabsContent value="privacy">
           <PrivacyTab />

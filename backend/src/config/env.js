@@ -33,6 +33,10 @@ const schema = z
     RESEND_API_KEY: optional,
     EMAIL_FROM: z.string().default('FitSphere <no-reply@example.com>'),
     CRON_SECRET: optional,
+    GOOGLE_CLIENT_ID: optional,
+    GOOGLE_CLIENT_SECRET: optional,
+    // Defaults to <first CLIENT_URL>/api/v1/auth/google/callback (works through the /api rewrite and Vite proxy).
+    GOOGLE_REDIRECT_URI: optional,
   })
   .superRefine((cfg, ctx) => {
     const issue = (path, message) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
@@ -43,6 +47,9 @@ const schema = z
       if (cfg.EMAIL_PROVIDER === 'console') issue('EMAIL_PROVIDER', 'console provider is not allowed in production');
       if (!cfg.CRON_SECRET) issue('CRON_SECRET', 'CRON_SECRET is required in production');
       if (cfg.JWT_ACCESS_SECRET === cfg.JWT_REFRESH_SECRET) issue('JWT_REFRESH_SECRET', 'Access and refresh secrets must differ');
+    }
+    if (Boolean(cfg.GOOGLE_CLIENT_ID) !== Boolean(cfg.GOOGLE_CLIENT_SECRET)) {
+      issue('GOOGLE_CLIENT_SECRET', 'Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither');
     }
     if (cfg.COOKIE_SAMESITE === 'none' && cfg.NODE_ENV === 'development') {
       issue('COOKIE_SAMESITE', 'SameSite=None requires HTTPS; use lax for local development');
@@ -80,4 +87,6 @@ export const env = Object.freeze({
   accessTokenTtlMs: parseDuration(cfg.ACCESS_TOKEN_EXPIRES_IN),
   refreshTokenTtlMs: parseDuration(cfg.REFRESH_TOKEN_EXPIRES_IN),
   cloudinaryEnabled: Boolean(cfg.CLOUDINARY_CLOUD_NAME && cfg.CLOUDINARY_API_KEY && cfg.CLOUDINARY_API_SECRET),
+  googleEnabled: Boolean(cfg.GOOGLE_CLIENT_ID && cfg.GOOGLE_CLIENT_SECRET),
+  googleRedirectUri: cfg.GOOGLE_REDIRECT_URI || `${clientOrigins[0]}/api/v1/auth/google/callback`,
 });

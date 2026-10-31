@@ -1,82 +1,223 @@
-import { Activity, ArrowRight, Building2, CalendarCheck, Dumbbell, LineChart, QrCode, ShieldCheck, Utensils } from 'lucide-react';
+import {
+  Activity,
+  ArrowRight,
+  Building2,
+  CalendarCheck,
+  Check,
+  ChevronDown,
+  Dumbbell,
+  Flame,
+  LineChart,
+  Lock,
+  QrCode,
+  ShieldCheck,
+  Target,
+  UserCheck,
+  Users,
+  Utensils,
+} from 'lucide-react';
 import { Link } from 'react-router';
-import { Logo } from '@/components/layout/Logo';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 
-const AUDIENCES = [
-  { icon: Activity, title: 'Individuals', text: 'Log workouts, meals, weight and measurements. Set goals and watch your progress — no gym needed.' },
-  { icon: Building2, title: 'Gym owners', text: 'Publish your gym, sell membership plans, manage members and run QR check-ins.' },
-  { icon: Dumbbell, title: 'Trainers', text: 'Build workout plans, manage clients who opted in, and fill your schedule with bookings.' },
-  { icon: Utensils, title: 'Nutritionists', text: 'Review food logs with permission, assign meal plans and run consultations.' },
+const STATS = [
+  { value: '1 account', label: 'for every role you hold' },
+  { value: '7 scopes', label: 'of data you can share or withhold' },
+  { value: '0 ads', label: 'and no selling of your data' },
+  { value: 'Any device', label: 'phone, tablet or desktop' },
 ];
 
 const FEATURES = [
-  { icon: LineChart, title: 'Progress you can see', text: 'Charts for weight, measurements and training volume over time.' },
-  { icon: ShieldCheck, title: 'Consent-first sharing', text: 'Grant coaches specific permissions and revoke them instantly.' },
-  { icon: CalendarCheck, title: 'Conflict-free booking', text: 'Real availability, time-zone aware, no double bookings.' },
-  { icon: QrCode, title: 'Digital gym pass', text: 'Secure, rotating QR passes for fast, verified check-ins.' },
+  { icon: Dumbbell, title: 'Workout logging', text: 'Sets, reps, weight, duration and how hard it felt — with a built-in exercise library.' },
+  { icon: Utensils, title: 'Nutrition tracking', text: 'Log meals and water, see calories and macros against your daily targets.' },
+  { icon: LineChart, title: 'Progress charts', text: 'Weight, measurements, training volume and streaks, all in one place.' },
+  { icon: Target, title: 'Goals that stick', text: 'Set targets with deadlines and watch them move as you log.' },
+  { icon: QrCode, title: 'Digital gym pass', text: 'Rotating, signed QR passes make check-ins fast and impossible to copy.' },
+  { icon: CalendarCheck, title: 'Bookings', text: 'Book trainers and nutritionists in real availability, across time zones.' },
 ];
+
+const AUDIENCES = [
+  {
+    icon: Building2,
+    title: 'Gym owners',
+    points: ['Publish a verified gym listing', 'Sell monthly, quarterly and annual plans', 'Approve members and scan QR check-ins', 'See attendance and revenue at a glance'],
+  },
+  {
+    icon: Activity,
+    title: 'Trainers',
+    points: ['Clients connect with you on their terms', 'Build and assign workout plans', 'Track adherence with permitted data', 'Publish availability and take bookings'],
+  },
+  {
+    icon: Utensils,
+    title: 'Nutritionists',
+    points: ['Review food logs only with consent', 'Assign structured meal plans', 'Run in-person or online consultations', 'Keep private notes per client'],
+  },
+];
+
+const STEPS = [
+  { title: 'Create your account', text: 'Sign up with email or Google. Tell us your goals and experience in under a minute.' },
+  { title: 'Track on your own', text: 'Log workouts, meals and measurements. Your dashboard turns them into trends.' },
+  { title: 'Connect when ready', text: 'Join a gym or invite a coach, choosing exactly which data they can see.' },
+];
+
+const PRIVACY_POINTS = [
+  'Coaches see only the data scopes you approve',
+  'Revoke access instantly — it takes effect on their next request',
+  'Administrators verify professionals but cannot read your health logs',
+  'Export everything or request deletion from your profile',
+];
+
+const FAQS = [
+  { q: 'Is FitSphere free?', a: 'Yes for individuals. Tracking workouts, nutrition, goals and progress costs nothing. Gyms and professionals set their own prices for memberships and sessions.' },
+  { q: 'Do I need a gym or a trainer to use it?', a: 'No. FitSphere works fully on its own. Connecting to a gym, trainer or nutritionist is optional and can be added later.' },
+  { q: 'Who can see my health data?', a: 'Only you, by default. When you connect with a professional you choose specific scopes such as workouts or weight, and you can revoke them at any time.' },
+  { q: 'Can I be a member and a trainer with one account?', a: 'Yes. Add professional roles from your profile and switch between them from the sidebar. Professional profiles go public only after verification.' },
+  { q: 'How are professionals verified?', a: 'Trainers, nutritionists and gyms submit details that our administrators review before their listing becomes visible in Discover.' },
+  { q: 'Is this medical advice?', a: 'No. FitSphere supports general wellness. Always consult a qualified medical professional about health conditions.' },
+];
+
+function AppMockup() {
+  const bars = [40, 65, 30, 80, 55, 90, 70];
+  return (
+    <div className="relative" aria-hidden>
+      <div className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-primary/10 blur-2xl" />
+      <div className="relative rounded-xl border border-border bg-card p-5 shadow-2xl shadow-black/10">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs text-subtle">Good evening</p>
+            <p className="font-semibold">Aarav&apos;s week</p>
+          </div>
+          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">
+            <Flame className="size-3.5" /> 12-day streak
+          </span>
+        </div>
+
+        <div className="mt-5 grid grid-cols-3 gap-3">
+          {[
+            ['Workouts', '4 / 5'],
+            ['Calories', '1,820'],
+            ['Weight', '78.4 kg'],
+          ].map(([label, value]) => (
+            <div key={label} className="rounded-lg border border-border bg-background/60 p-3">
+              <p className="text-[11px] text-subtle">{label}</p>
+              <p className="mt-1 text-sm font-bold">{value}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-5 rounded-lg border border-border bg-background/60 p-4">
+          <p className="text-xs font-medium text-muted-foreground">Training minutes</p>
+          <div className="mt-3 flex h-24 gap-2">
+            {bars.map((h, i) => (
+              <div key={i} className="flex h-full flex-1 flex-col items-center gap-1.5">
+                <div className="flex w-full flex-1 items-end">
+                  <div className={i === 5 ? 'w-full rounded-t bg-primary' : 'w-full rounded-t bg-primary/35'} style={{ height: `${h}%` }} />
+                </div>
+                <span className="text-[10px] text-subtle">{'MTWTFSS'[i]}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 space-y-2">
+          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
+            <span className="flex size-8 items-center justify-center rounded-md bg-primary-soft text-primary">
+              <CalendarCheck className="size-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">Strength session with Arjun</p>
+              <p className="text-xs text-subtle">Today · 6:30 PM</p>
+            </div>
+            <span className="text-xs font-semibold text-success">Confirmed</span>
+          </div>
+          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
+            <span className="flex size-8 items-center justify-center rounded-md bg-primary-soft text-primary">
+              <QrCode className="size-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">Iron Temple Gym pass</p>
+              <p className="text-xs text-subtle">Quarterly plan · 54 days left</p>
+            </div>
+            <span className="text-xs font-semibold text-primary">Show</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SectionHeading({ eyebrow, title, text }) {
+  return (
+    <div className="mx-auto mb-10 max-w-2xl text-center">
+      <p className="text-sm font-semibold text-primary">{eyebrow}</p>
+      <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
+      {text && <p className="mt-3 text-muted-foreground">{text}</p>}
+    </div>
+  );
+}
 
 export default function LandingPage() {
   const { status } = useAuth();
   const authed = status === 'authenticated';
 
   return (
-    <div className="min-h-dvh">
-      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Logo className="text-lg" />
-        <nav className="flex items-center gap-2">
-          {authed ? (
-            <Button asChild>
-              <Link to="/app">Open dashboard</Link>
-            </Button>
-          ) : (
-            <>
-              <Button asChild variant="ghost">
-                <Link to="/login">Sign in</Link>
-              </Button>
-              <Button asChild>
-                <Link to="/register">Get started</Link>
-              </Button>
-            </>
-          )}
-        </nav>
-      </header>
+    <>
+      <title>FitSphere — Every fitness journey, connected</title>
 
+      {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute left-1/2 top-0 size-[40rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
-        <div className="relative mx-auto max-w-4xl px-5 pb-20 pt-16 text-center sm:pt-24">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary-soft px-3 py-1 text-xs font-medium text-primary">
-            The connected fitness & wellness ecosystem
-          </p>
-          <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-            One platform. Every fitness journey.
-            <span className="block text-primary">All your wellness connections.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Track your training and nutrition on your own, then connect with gyms, trainers and nutritionists — from the same account, on your terms.
-          </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg">
-              <Link to={authed ? '/app' : '/register'}>
-                {authed ? 'Go to dashboard' : 'Create a free account'} <ArrowRight />
-              </Link>
-            </Button>
-            {!authed && (
-              <Button asChild size="lg" variant="secondary">
-                <Link to="/login">I already have an account</Link>
+        <div className="pointer-events-none absolute -top-40 left-1/2 size-[44rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-14 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:pb-24">
+          <div>
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary-soft px-3 py-1 text-xs font-medium text-primary">
+              <Users className="size-3.5" /> For members, gyms, trainers and nutritionists
+            </p>
+            <h1 className="text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              Every fitness journey, <span className="text-primary">connected.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">
+              Track training, nutrition and progress on your own. When you&apos;re ready, bring in a gym, trainer or nutritionist — and decide exactly what they can see.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg">
+                <Link to={authed ? '/app' : '/register'}>
+                  {authed ? 'Open dashboard' : 'Create a free account'} <ArrowRight />
+                </Link>
               </Button>
-            )}
+              <Button asChild size="lg" variant="secondary">
+                <a href="#how-it-works">See how it works</a>
+              </Button>
+            </div>
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+              {['Free for individuals', 'Consent-first sharing', 'Light and dark mode'].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Check className="size-4 text-primary" /> {t}
+                </li>
+              ))}
+            </ul>
           </div>
+          <AppMockup />
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 pb-20">
-        <h2 className="mb-8 text-center text-2xl font-bold tracking-tight sm:text-3xl">Built for everyone in fitness</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {AUDIENCES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-lg border border-border bg-card p-6">
+      {/* Stats strip */}
+      <section className="border-y border-border bg-card/50" aria-label="FitSphere at a glance">
+        <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-8 lg:grid-cols-4">
+          {STATS.map((s) => (
+            <div key={s.value} className="text-center">
+              <dt className="text-2xl font-extrabold tracking-tight text-primary sm:text-3xl">{s.value}</dt>
+              <dd className="mt-1 text-sm text-muted-foreground">{s.label}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* Features */}
+      <section id="features" className="scroll-mt-24 mx-auto max-w-6xl px-5 py-20">
+        <SectionHeading eyebrow="Features" title="Everything you need to train smarter" text="A complete personal fitness tracker that works on its own — no gym membership required." />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-lg border border-border bg-card p-6 transition-colors hover:border-primary/40">
               <span className="mb-4 flex size-10 items-center justify-center rounded-md bg-primary-soft text-primary">
                 <Icon className="size-5" />
               </span>
@@ -87,22 +228,130 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="border-y border-border bg-card/50">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title}>
-              <Icon className="mb-3 size-6 text-primary" />
-              <h3 className="font-semibold">{title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+      {/* For professionals */}
+      <section id="professionals" className="scroll-mt-24 border-y border-border bg-card/40">
+        <div className="mx-auto max-w-6xl px-5 py-20">
+          <SectionHeading eyebrow="For professionals" title="Run your fitness business in the same app" text="Add a professional role to your account. Your listing goes live once our team verifies it." />
+          <div className="grid gap-4 lg:grid-cols-3">
+            {AUDIENCES.map(({ icon: Icon, title, points }) => (
+              <div key={title} className="flex flex-col rounded-lg border border-border bg-background p-6">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-10 items-center justify-center rounded-md bg-primary-soft text-primary">
+                    <Icon className="size-5" />
+                  </span>
+                  <h3 className="text-lg font-semibold">{title}</h3>
+                </div>
+                <ul className="mt-5 space-y-2.5">
+                  {points.map((p) => (
+                    <li key={p} className="flex gap-2 text-sm text-muted-foreground">
+                      <Check className="mt-0.5 size-4 shrink-0 text-primary" /> {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how-it-works" className="scroll-mt-24 mx-auto max-w-6xl px-5 py-20">
+        <SectionHeading eyebrow="How it works" title="Up and running in three steps" />
+        <ol className="grid gap-6 md:grid-cols-3">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="relative rounded-lg border border-border bg-card p-6">
+              <span className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
+              <h3 className="mt-4 font-semibold">{s.title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Privacy */}
+      <section id="privacy" className="scroll-mt-24 border-y border-border bg-card/40">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 lg:grid-cols-2">
+          <div>
+            <p className="text-sm font-semibold text-primary">Privacy by design</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Your health data, on your terms</h2>
+            <p className="mt-3 text-muted-foreground">Sharing is opt-in, granular and reversible. Every access check happens on our servers, not just in the app.</p>
+            <ul className="mt-6 space-y-3">
+              {PRIVACY_POINTS.map((p) => (
+                <li key={p} className="flex gap-3 text-sm">
+                  <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" /> {p}
+                </li>
+              ))}
+            </ul>
+            <Link to="/privacy" className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+              Read our Privacy Policy <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="rounded-xl border border-border bg-background p-6" aria-hidden>
+            <div className="flex items-center gap-3">
+              <span className="flex size-10 items-center justify-center rounded-full bg-primary-soft text-primary">
+                <UserCheck className="size-5" />
+              </span>
+              <div>
+                <p className="font-semibold">Share with Arjun (Trainer)</p>
+                <p className="text-xs text-subtle">Choose what this coach can access</p>
+              </div>
             </div>
+            <div className="mt-5 divide-y divide-border rounded-lg border border-border">
+              {[
+                ['Workout history', true],
+                ['Weight trend', true],
+                ['Body measurements', false],
+                ['Food logs', false],
+                ['Goals', true],
+              ].map(([label, on]) => (
+                <div key={label} className="flex items-center justify-between px-4 py-3 text-sm">
+                  <span className="flex items-center gap-2">
+                    {!on && <Lock className="size-3.5 text-subtle" />}
+                    {label}
+                  </span>
+                  <span className={on ? 'relative h-5 w-9 rounded-full bg-primary' : 'relative h-5 w-9 rounded-full bg-input'}>
+                    <span className={on ? 'absolute right-0.5 top-0.5 size-4 rounded-full bg-primary-foreground' : 'absolute left-0.5 top-0.5 size-4 rounded-full bg-card'} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="scroll-mt-24 mx-auto max-w-3xl px-5 py-20">
+        <SectionHeading eyebrow="FAQ" title="Questions, answered" />
+        <div className="space-y-3">
+          {FAQS.map((f) => (
+            <details key={f.q} className="group rounded-lg border border-border bg-card px-5 py-4 open:border-primary/40">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
+                {f.q}
+                <ChevronDown className="size-4 shrink-0 text-subtle transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-3 text-sm text-muted-foreground">{f.a}</p>
+            </details>
           ))}
         </div>
       </section>
 
-      <footer className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-8 text-xs text-subtle sm:flex-row">
-        <Logo className="text-sm" />
-        <p>FitSphere supports general wellness and does not provide medical diagnosis or treatment.</p>
-      </footer>
-    </div>
+      {/* Final call to action */}
+      <section className="mx-auto max-w-6xl px-5 pb-20">
+        <div className="relative overflow-hidden rounded-xl border border-primary/30 bg-primary-soft px-6 py-10 sm:px-10">
+          <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full bg-primary/15 blur-3xl" />
+          <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+            <div className="max-w-xl">
+              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Start your journey today</h2>
+              <p className="mt-2 text-muted-foreground">Free for individuals. Bring in a gym or coach whenever you&apos;re ready.</p>
+            </div>
+            <Button asChild size="lg" className="shrink-0">
+              <Link to={authed ? '/app' : '/register'}>
+                {authed ? 'Open dashboard' : 'Create your free account'} <ArrowRight />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

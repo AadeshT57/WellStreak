@@ -1,8 +1,16 @@
-export const chartTooltip = {
-  contentStyle: { background: '#18181b', border: '1px solid #27272a', borderRadius: 8, fontSize: 12 },
-  labelStyle: { color: '#a1a1aa' },
-  itemStyle: { color: '#fafafa' },
-  cursor: { fill: 'rgba(163,230,53,0.06)' },
+/** Chart colours resolve from CSS variables so charts follow the light/dark theme. */
+export const CHART = {
+  grid: 'var(--color-border)',
+  axis: 'var(--color-subtle)',
+  primary: 'var(--color-primary)',
+  secondary: '#38bdf8',
 };
 
-export const CHART_COLORS = ['#a3e635', '#38bdf8', '#f59e0b', '#f472b6', '#a78bfa', '#34d399', '#fb7185'];
+export const chartTooltip = {
+  contentStyle: { background: 'var(--color-card)', border: '1px solid var(--color-border)', borderRadius: 8, fontSize: 12, color: 'var(--color-foreground)' },
+  labelStyle: { color: 'var(--color-muted-foreground)' },
+  itemStyle: { color: 'var(--color-foreground)' },
+  cursor: { fill: 'var(--color-primary-soft)' },
+};
+
+export const CHART_COLORS = ['var(--color-primary)', '#38bdf8', '#f59e0b', '#f472b6', '#a78bfa', '#34d399', '#fb7185'];

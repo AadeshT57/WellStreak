@@ -17,7 +17,12 @@ export const platformRouter = Router();
 platformRouter.get('/config', async (_req, res) => {
   const settings = await getAllSettings({ publicOnly: true });
   return sendSuccess(res, {
-    data: { ...Object.fromEntries(settings.map((s) => [s.key, s.value])), uploadsEnabled: env.cloudinaryEnabled, realtime: 'polling' },
+    data: {
+      ...Object.fromEntries(settings.map((s) => [s.key, s.value])),
+      uploadsEnabled: env.cloudinaryEnabled,
+      googleEnabled: env.googleEnabled,
+      realtime: 'polling',
+    },
   });
 });
 

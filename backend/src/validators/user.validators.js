@@ -45,4 +45,7 @@ export const notificationPrefsSchema = z.object({ email: channel.optional(), inA
 
 export const addRoleSchema = z.object({ role: z.enum(['trainer', 'nutritionist']) }).strict();
 
-export const confirmPasswordSchema = z.object({ password: z.string().min(1).max(128) }).strict();
+export const confirmPasswordSchema = z
+  .object({ password: z.string().max(128).optional(), confirmation: z.string().max(20).optional() })
+  .strict()
+  .refine((d) => d.password || d.confirmation, { message: 'Password is required', path: ['password'] });

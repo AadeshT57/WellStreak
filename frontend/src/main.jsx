@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router';
 import { Toaster } from 'sonner';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
+import { useTheme } from './lib/theme';
 import './index.css';
 
 const queryClient = new QueryClient({
@@ -17,13 +18,18 @@ const queryClient = new QueryClient({
   },
 });
 
+function ThemedToaster() {
+  const { resolved } = useTheme();
+  return <Toaster theme={resolved} position="top-center" richColors closeButton />;
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
           <App />
-          <Toaster theme="dark" position="top-center" richColors closeButton toastOptions={{ style: { background: '#18181b', border: '1px solid #27272a' } }} />
+          <ThemedToaster />
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

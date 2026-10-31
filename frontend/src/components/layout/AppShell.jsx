@@ -1,13 +1,14 @@
-import { useQuery } from '@tanstack/react-query';
 import { LogOut, Menu, MailWarning, UserCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { toast } from 'sonner';
+import { ThemeToggle } from '@/components/ThemeControls';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/overlays';
 import { Avatar } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
-import { api, apiError, unwrap } from '@/lib/api';
+import { api, apiError } from '@/lib/api';
+import { usePlatformConfig } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 import { Logo } from './Logo';
 import { NAVIGATION } from './navigation';
@@ -62,7 +63,7 @@ function VerifyEmailBanner() {
 }
 
 function AnnouncementBanner() {
-  const { data } = useQuery({ queryKey: ['platform-config'], queryFn: async () => unwrap(await api.get('/platform/config')), staleTime: 5 * 60_000 });
+  const { data } = usePlatformConfig();
   if (!data?.announcementBanner) return null;
   return <div className="border-b border-primary/20 bg-primary-soft px-4 py-2 text-center text-sm text-primary">{data.announcementBanner}</div>;
 }
@@ -94,14 +95,19 @@ function UserMenu() {
 }
 
 export function AppShell() {
-  const { activeRole } = useAuth();
+  const { activeRole, adminCan } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
-  const items = NAVIGATION[activeRole] || NAVIGATION.member;
+  const items = (NAVIGATION[activeRole] || NAVIGATION.member).filter((i) => !i.permission || adminCan(i.permission));
   const primary = items.filter((i) => i.primary).slice(0, 4);
+  const current = [...items].sort((a, b) => b.to.length - a.to.length).find((i) => (i.end ? location.pathname === i.to : location.pathname.startsWith(i.to)));
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
+      <title>{current ? `${current.label} · FitSphere` : 'FitSphere'}</title>
+      <a href="#main-content" className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+        Skip to content
+      </a>
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border bg-card/40 lg:flex">
         <div className="px-5 py-5">
@@ -125,13 +131,14 @@ export function AppShell() {
             <Logo />
           </Link>
           <div className="flex-1" />
+          <ThemeToggle />
           <NotificationBell />
           <UserMenu />
         </header>
         <AnnouncementBanner />
         <VerifyEmailBanner />
 
-        <main key={location.pathname} className="mx-auto w-full max-w-7xl flex-1 animate-fade-in px-4 pb-28 pt-6 sm:px-6 lg:pb-10">
+        <main id="main-content" tabIndex={-1} key={location.pathname} className="mx-auto w-full max-w-7xl flex-1 animate-fade-in px-4 pb-28 pt-6 sm:px-6 lg:pb-10">
           <Outlet />
         </main>
       </div>

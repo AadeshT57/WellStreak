@@ -41,6 +41,11 @@ export function useAction(fn, { invalidate = [], success, silent = false, onSucc
   });
 }
 
+/** Public platform flags (announcement banner, registration, Google sign-in). Shared cache across the app. */
+export function usePlatformConfig() {
+  return useQuery({ queryKey: ['platform-config'], queryFn: async () => unwrap(await api.get('/platform/config')), staleTime: 5 * 60_000 });
+}
+
 function stripEmpty(params) {
   return Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v !== undefined && v !== null));
 }

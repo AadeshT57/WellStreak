@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { env } from '../config/env.js';
 import { withTransaction } from '../config/db.js';
+import { adminPermissionsOf } from '../constants/index.js';
 import { EmailVerificationToken, PasswordResetToken, RefreshTokenSession, User, UserProfile } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { randomToken, sha256 } from '../utils/crypto.js';
@@ -29,11 +30,12 @@ export function publicUser(user) {
     roles: user.roles,
     status: user.status,
     emailVerified: user.emailVerified,
+    adminPermissions: adminPermissionsOf(user),
     createdAt: user.createdAt,
   };
 }
 
-async function buildSession(user, meta, family) {
+export async function buildSession(user, meta, family) {
   const refreshToken = await createRefreshSession(user, { family, userAgent: meta?.userAgent });
   return {
     accessToken: signAccessToken(user),
@@ -57,7 +59,7 @@ export async function register({ name, email, password, timezone }, meta) {
 
   const passwordHash = await hashPassword(password);
   const user = await withTransaction(async (session) => {
-    const [created] = await User.create([{ name, email, passwordHash, roles: ['member'] }], { session });
+    const [created] = await User.create([{ name, email, passwordHash, roles: ['member'], termsAcceptedAt: new Date() }], { session });
     await UserProfile.create([{ user: created._id, timezone: timezone && isValidTimeZone(timezone) ? timezone : 'UTC' }], { session });
     return created;
   });
@@ -194,7 +196,8 @@ export async function resetPassword(token, password) {
 export async function changePassword(userId, { currentPassword, newPassword }, meta) {
   const user = await User.findById(userId).select('+passwordHash +tokenVersion');
   if (!user) throw ApiError.notFound('User not found');
-  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+  // Google-only accounts set their first password without one; everyone else must prove the current one.
+  if (user.passwordHash && !(await bcrypt.compare(currentPassword || '', user.passwordHash))) {
     throw ApiError.badRequest('Current password is incorrect', [{ field: 'currentPassword', message: 'Current password is incorrect' }]);
   }
   user.passwordHash = await hashPassword(newPassword);
@@ -211,4 +214,26 @@ export async function changePassword(userId, { currentPassword, newPassword }, m
     email: { template: 'passwordChanged' },
   });
   return buildSession(fresh, meta);
+}
+
+/** One entry per signed-in device: the live (unrevoked) token of each session family. */
+export async function listSessions(userId, currentToken) {
+  const currentFamily = currentToken ? (await RefreshTokenSession.findOne({ tokenHash: sha256(currentToken) }).select('family').lean())?.family : null;
+  const sessions = await RefreshTokenSession.find({ user: userId, revokedAt: null, replacedAt: null, expiresAt: { $gt: new Date() } })
+    .sort({ lastUsedAt: -1 })
+    .select('family userAgent lastUsedAt createdAt expiresAt')
+    .lean();
+  return sessions.map((s) => ({
+    _id: s._id,
+    userAgent: s.userAgent || null,
+    lastUsedAt: s.lastUsedAt || s.createdAt,
+    expiresAt: s.expiresAt,
+    current: Boolean(currentFamily && s.family === currentFamily),
+  }));
+}
+
+export async function revokeSession(userId, sessionId) {
+  const target = await RefreshTokenSession.findOne({ _id: sessionId, user: userId }).select('family').lean();
+  if (!target) throw ApiError.notFound('Session not found');
+  await RefreshTokenSession.updateMany({ family: target.family, revokedAt: null }, { $set: { revokedAt: new Date() } });
 }

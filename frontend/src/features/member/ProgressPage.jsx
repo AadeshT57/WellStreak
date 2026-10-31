@@ -153,11 +153,11 @@ function MeasurementsTab() {
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={chartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                        <XAxis dataKey="date" stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} minTickGap={20} />
-                        <YAxis stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} width={40} domain={['auto', 'auto']} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+                        <XAxis dataKey="date" stroke="var(--color-subtle)" fontSize={11} tickLine={false} axisLine={false} minTickGap={20} />
+                        <YAxis stroke="var(--color-subtle)" fontSize={11} tickLine={false} axisLine={false} width={40} domain={['auto', 'auto']} />
                         <Tooltip {...chartTooltip} formatter={(v) => [`${v} ${field.unit}`, field.label]} />
-                        <Line type="monotone" dataKey="value" stroke="#a3e635" strokeWidth={2.5} dot={{ r: 3, fill: '#a3e635' }} activeDot={{ r: 5 }} />
+                        <Line type="monotone" dataKey="value" stroke="var(--color-primary)" strokeWidth={2.5} dot={{ r: 3, fill: 'var(--color-primary)' }} activeDot={{ r: 5 }} />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
@@ -271,13 +271,13 @@ function TrainingTab() {
               <CardContent className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={d.weekly.map((w) => ({ ...w, label: w.week.split('-')[1] }))}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                    <XAxis dataKey="label" stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} />
-                    <YAxis yAxisId="l" stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} width={30} allowDecimals={false} />
-                    <YAxis yAxisId="r" orientation="right" stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} width={40} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+                    <XAxis dataKey="label" stroke="var(--color-subtle)" fontSize={11} tickLine={false} axisLine={false} />
+                    <YAxis yAxisId="l" stroke="var(--color-subtle)" fontSize={11} tickLine={false} axisLine={false} width={30} allowDecimals={false} />
+                    <YAxis yAxisId="r" orientation="right" stroke="var(--color-subtle)" fontSize={11} tickLine={false} axisLine={false} width={40} />
                     <Tooltip {...chartTooltip} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar yAxisId="l" dataKey="workouts" name="Workouts" fill="#a3e635" radius={[4, 4, 0, 0]} />
+                    <Bar yAxisId="l" dataKey="workouts" name="Workouts" fill="var(--color-primary)" radius={[4, 4, 0, 0]} />
                     <Bar yAxisId="r" dataKey="minutes" name="Minutes" fill="#38bdf8" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -308,11 +308,11 @@ function TrainingTab() {
               <CardContent className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={d.weekly.map((w) => ({ ...w, label: w.week.split('-')[1] }))}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                    <XAxis dataKey="label" stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} />
-                    <YAxis stroke="#71717a" fontSize={11} tickLine={false} axisLine={false} width={50} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+                    <XAxis dataKey="label" stroke="var(--color-subtle)" fontSize={11} tickLine={false} axisLine={false} />
+                    <YAxis stroke="var(--color-subtle)" fontSize={11} tickLine={false} axisLine={false} width={50} />
                     <Tooltip {...chartTooltip} formatter={(v) => [`${formatNumber(v)} kg`, 'Volume']} />
-                    <Line type="monotone" dataKey="volumeKg" stroke="#a3e635" strokeWidth={2.5} dot={{ r: 3 }} />
+                    <Line type="monotone" dataKey="volumeKg" stroke="var(--color-primary)" strokeWidth={2.5} dot={{ r: 3 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </CardContent>

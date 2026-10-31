@@ -1,6 +1,7 @@
 import { Activity, CalendarCheck, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router';
 import { Logo } from '@/components/layout/Logo';
+import { ThemeToggle } from '@/components/ThemeControls';
 
 const HIGHLIGHTS = [
   { icon: Activity, text: 'Track workouts, meals and progress — no gym required.' },
@@ -34,7 +35,9 @@ export function AuthLayout({ title, description, children, footer }) {
         <p className="relative text-xs text-subtle">FitSphere does not provide medical advice. Consult a qualified professional for medical concerns.</p>
       </div>
 
-      <div className="flex flex-col justify-center px-5 py-10 sm:px-10">
+      <div className="relative flex flex-col justify-center px-5 py-10 sm:px-10">
+        <title>{`${title} · FitSphere`}</title>
+        <ThemeToggle className="absolute right-4 top-4" />
         <div className="mx-auto w-full max-w-sm">
           <Link to="/" className="mb-10 inline-block lg:hidden">
             <Logo className="text-xl" />
@@ -43,6 +46,15 @@ export function AuthLayout({ title, description, children, footer }) {
           {description && <p className="mt-1.5 text-sm text-muted-foreground">{description}</p>}
           <div className="mt-8">{children}</div>
           {footer && <div className="mt-8 text-center text-sm text-muted-foreground">{footer}</div>}
+          <p className="mt-10 text-center text-xs text-subtle">
+            <Link to="/privacy" className="hover:text-foreground">
+              Privacy Policy
+            </Link>
+            {' · '}
+            <Link to="/terms" className="hover:text-foreground">
+              Terms of Use
+            </Link>
+          </p>
         </div>
       </div>
     </div>

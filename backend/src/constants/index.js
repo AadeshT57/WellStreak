@@ -7,6 +7,36 @@ export const ROLES = Object.freeze({
 });
 export const ALL_ROLES = Object.values(ROLES);
 
+/** Granular administrator privileges. `admins.manage` makes an administrator a super administrator. */
+export const ADMIN_PERMISSIONS = [
+  'users.read',
+  'users.manage',
+  'gyms.review',
+  'professionals.review',
+  'reports.manage',
+  'audit.read',
+  'analytics.read',
+  'settings.manage',
+  'admins.manage',
+];
+export const ADMIN_PERMISSION_LABELS = {
+  'users.read': 'View users',
+  'users.manage': 'Suspend and reactivate users',
+  'gyms.review': 'Review and moderate gyms',
+  'professionals.review': 'Verify and moderate trainers and nutritionists',
+  'reports.manage': 'Handle user reports',
+  'audit.read': 'View audit logs',
+  'analytics.read': 'View platform analytics',
+  'settings.manage': 'Change platform settings',
+  'admins.manage': 'Manage the admin team (super administrator)',
+};
+
+/** Effective permissions for a user document. Legacy bootstrapped admins without a list get everything. */
+export function adminPermissionsOf(user) {
+  if (!user?.roles?.includes(ROLES.ADMIN)) return [];
+  return Array.isArray(user.adminPermissions) ? user.adminPermissions.filter((p) => ADMIN_PERMISSIONS.includes(p)) : [...ADMIN_PERMISSIONS];
+}
+
 export const USER_STATUS = ['active', 'suspended', 'deactivated', 'deletion_requested'];
 
 export const PROFESSIONAL_TYPES = ['trainer', 'nutritionist'];

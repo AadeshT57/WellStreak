@@ -112,7 +112,8 @@ function UserDetail({ id, onOpenChange }) {
 }
 
 export default function AdminUsersPage() {
-  const { user: me, timezone } = useAuth();
+  const { user: me, timezone, adminCan } = useAuth();
+  const canManage = adminCan('users.manage');
   const [filters, setFilters] = useState({ q: '', role: '', status: '', page: 1 });
   const [search, setSearch] = useState('');
   const [detail, setDetail] = useState(null);
@@ -124,7 +125,7 @@ export default function AdminUsersPage() {
 
   return (
     <>
-      <PageHeader title="Users" description="Search accounts, review roles and suspend or reactivate access." />
+      <PageHeader title="Users" description={canManage ? 'Search accounts, review roles and suspend or reactivate access.' : 'Search accounts and review roles. Opening an account is recorded in the audit log.'} />
       <Card className="mb-4 flex flex-col gap-3 p-3 md:flex-row">
         <form
           className="relative flex-1"
@@ -161,7 +162,7 @@ export default function AdminUsersPage() {
                         </Badge>
                       ))}
                       <StatusBadge status={u.status} />
-                      {!isAdmin && !isMe && ['active', 'suspended'].includes(u.status) && (
+                      {canManage && !isAdmin && !isMe && ['active', 'suspended'].includes(u.status) && (
                         <Button size="sm" variant={u.status === 'active' ? 'ghost' : 'secondary'} onClick={() => setTarget(u)}>
                           {u.status === 'active' ? 'Suspend' : 'Reactivate'}
                         </Button>

@@ -119,9 +119,9 @@ function MeasurementView({ items, timezone }) {
           <div className="h-56">
             <ResponsiveContainer>
               <LineChart data={weights}>
-                <CartesianGrid stroke="#27272a" vertical={false} />
-                <XAxis dataKey="date" stroke="#71717a" fontSize={12} />
-                <YAxis stroke="#71717a" fontSize={12} domain={['auto', 'auto']} width={40} />
+                <CartesianGrid stroke="var(--color-border)" vertical={false} />
+                <XAxis dataKey="date" stroke="var(--color-subtle)" fontSize={12} />
+                <YAxis stroke="var(--color-subtle)" fontSize={12} domain={['auto', 'auto']} width={40} />
                 <Tooltip {...chartTooltip} />
                 <Line type="monotone" dataKey="weight" stroke={CHART_COLORS[0]} strokeWidth={2} dot={false} />
               </LineChart>

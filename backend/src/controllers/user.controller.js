@@ -25,13 +25,13 @@ export async function updateNotificationPreferences(req, res) {
 }
 
 export async function deactivate(req, res) {
-  await userService.deactivate(req.user.id, req.validated.body.password);
+  await userService.deactivate(req.user.id, req.validated.body);
   clearRefreshCookie(res);
   return sendSuccess(res, { message: 'Account deactivated. Sign in again any time to reactivate it.' });
 }
 
 export async function requestDeletion(req, res) {
-  await userService.requestDeletion(req.user.id, req.validated.body.password);
+  await userService.requestDeletion(req.user.id, req.validated.body);
   clearRefreshCookie(res);
   return sendSuccess(res, {
     message: 'Deletion requested. Your data will be erased in 30 days unless you sign in again to cancel.',

@@ -5,11 +5,12 @@ import { requireTrustedOrigin } from '../middleware/csrf.js';
 import {
   emailVerificationLimiter,
   loginLimiter,
+  oauthLimiter,
   passwordResetLimiter,
   refreshLimiter,
   registerLimiter,
 } from '../middleware/rateLimiters.js';
-import { validate } from '../middleware/validate.js';
+import { idParams, validate } from '../middleware/validate.js';
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -26,6 +27,14 @@ router.post('/login', requireTrustedOrigin, loginLimiter, validate({ body: login
 router.post('/refresh', requireTrustedOrigin, refreshLimiter, ctrl.refresh);
 router.post('/logout', requireTrustedOrigin, ctrl.logout);
 router.post('/logout-all', authenticate, requireTrustedOrigin, ctrl.logoutAll);
+
+// Google sign-in: top-level browser navigations. The signed state cookie protects the callback.
+router.get('/google/start', oauthLimiter, ctrl.googleStart);
+router.get('/google/callback', oauthLimiter, ctrl.googleCallback);
+
+// Signed-in devices. Lives under /auth so the refresh cookie identifies the current device.
+router.get('/sessions', authenticate, ctrl.listSessions);
+router.delete('/sessions/:id', authenticate, requireTrustedOrigin, validate({ params: idParams }), ctrl.revokeSession);
 
 router.post('/verify-email', emailVerificationLimiter, validate({ body: tokenSchema }), ctrl.verifyEmail);
 router.post('/resend-verification', authenticate, emailVerificationLimiter, ctrl.resendVerification);

@@ -39,3 +39,10 @@ export function RequireRole({ role }) {
   if (!allowed) return <Navigate to="/app" replace />;
   return <Outlet />;
 }
+
+/** Hides admin areas the administrator has no privilege for (UX only; the API returns 403 regardless). */
+export function RequirePermission({ permission }) {
+  const { adminCan } = useAuth();
+  if (!adminCan(permission)) return <Navigate to="/app/admin" replace />;
+  return <Outlet />;
+}

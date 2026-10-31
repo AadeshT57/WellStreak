@@ -1,4 +1,5 @@
 import * as admin from '../services/admin.service.js';
+import * as team from '../services/adminTeam.service.js';
 import { audit } from '../services/audit.service.js';
 import * as settings from '../services/settings.service.js';
 import { sendSuccess } from '../utils/response.js';
@@ -13,9 +14,20 @@ const list = (fn) => async (req, res) => {
 };
 
 export const dashboard = async (_req, res) => sendSuccess(res, { data: await admin.dashboard() });
+export const health = async (_req, res) => sendSuccess(res, { data: await team.systemHealth() });
+export const analytics = async (_req, res) => sendSuccess(res, { data: await team.analytics() });
+
+export const listTeam = async (_req, res) => sendSuccess(res, { data: await team.listTeam() });
+export const addAdmin = async (req, res) => sendSuccess(res, { status: 201, message: 'Administrator added', data: await team.addAdmin(req, b(req)) });
+export const updateAdmin = async (req, res) => sendSuccess(res, { message: 'Privileges updated', data: await team.updateAdmin(req, p(req).id, b(req)) });
+export const removeAdmin = async (req, res) => sendSuccess(res, { message: 'Administrator access removed', data: await team.removeAdmin(req, p(req).id) });
 
 export const listUsers = list(admin.listUsers);
-export const getUser = async (req, res) => sendSuccess(res, { data: await admin.getUser(p(req).id) });
+export async function getUser(req, res) {
+  const data = await admin.getUser(p(req).id);
+  await audit(req, 'user.viewed', { targetType: 'user', targetId: data.user._id });
+  return sendSuccess(res, { data });
+}
 export const setUserStatus = async (req, res) => sendSuccess(res, { message: 'User status updated', data: await admin.setUserStatus(req, p(req).id, b(req)) });
 
 export const listGyms = list(admin.listGyms);
