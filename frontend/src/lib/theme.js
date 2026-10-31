@@ -1,8 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
-/** Light / dark / system theme. The choice lives in localStorage; public/theme-init.js applies it before paint. */
+/**
+ * Light / dark / system theme. Every new tab opens in dark; a choice made in a tab lives in sessionStorage,
+ * so it survives refreshes of that tab only. public/theme-init.js applies it before paint.
+ */
 export const THEME_KEY = 'fs_theme';
 export const THEME_CHOICES = ['light', 'dark', 'system'];
+export const DEFAULT_THEME = 'dark';
 const META_COLORS = { light: '#f8f9fa', dark: '#0b0f19' };
 
 const listeners = new Set();
@@ -10,10 +14,10 @@ const media = typeof window !== 'undefined' && window.matchMedia ? window.matchM
 
 export function getThemeChoice() {
   try {
-    const value = localStorage.getItem(THEME_KEY);
-    return THEME_CHOICES.includes(value) ? value : 'system';
+    const value = sessionStorage.getItem(THEME_KEY);
+    return THEME_CHOICES.includes(value) ? value : DEFAULT_THEME;
   } catch {
-    return 'system';
+    return DEFAULT_THEME;
   }
 }
 
@@ -32,8 +36,8 @@ const emit = () => listeners.forEach((listener) => listener());
 export function setThemeChoice(choice) {
   if (!THEME_CHOICES.includes(choice)) return;
   try {
-    if (choice === 'system') localStorage.removeItem(THEME_KEY);
-    else localStorage.setItem(THEME_KEY, choice);
+    if (choice === DEFAULT_THEME) sessionStorage.removeItem(THEME_KEY);
+    else sessionStorage.setItem(THEME_KEY, choice);
   } catch {
     /* storage unavailable: the choice still applies to this page */
   }
@@ -41,20 +45,12 @@ export function setThemeChoice(choice) {
   emit();
 }
 
-if (typeof window !== 'undefined') {
-  media?.addEventListener?.('change', () => {
-    if (getThemeChoice() === 'system') {
-      applyTheme();
-      emit();
-    }
-  });
-  window.addEventListener('storage', (event) => {
-    if (event.key === THEME_KEY) {
-      applyTheme();
-      emit();
-    }
-  });
-}
+media?.addEventListener?.('change', () => {
+  if (getThemeChoice() === 'system') {
+    applyTheme();
+    emit();
+  }
+});
 
 function subscribe(listener) {
   listeners.add(listener);
@@ -62,7 +58,7 @@ function subscribe(listener) {
 }
 
 export function useTheme() {
-  const choice = useSyncExternalStore(subscribe, getThemeChoice, () => 'system');
-  const resolved = useSyncExternalStore(subscribe, () => resolveTheme(getThemeChoice()), () => 'dark');
+  const choice = useSyncExternalStore(subscribe, getThemeChoice, () => DEFAULT_THEME);
+  const resolved = useSyncExternalStore(subscribe, () => resolveTheme(getThemeChoice()), () => DEFAULT_THEME);
   return { choice, resolved, setTheme: setThemeChoice };
 }

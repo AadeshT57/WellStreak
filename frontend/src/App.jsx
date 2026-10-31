@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { AppShell } from './components/layout/AppShell';
 import { FullPageLoader, GuestOnly, RequireAuth, RequirePermission, RequireRole } from './components/layout/guards';
@@ -182,12 +182,21 @@ export default function App() {
   );
 }
 
-/** Scrolls to the top on navigation, or to the `#section` in the URL (sections may render after a lazy chunk loads). */
+if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+
+/**
+ * Scrolls to the top on load, on every page change and when the current page's link is clicked again, or to the
+ * `#section` in the URL (sections may render after a lazy chunk loads). Search-only changes (tabs, filters) keep the position.
+ */
 function ScrollManager() {
-  const { pathname, hash } = useLocation();
+  const { pathname, search, hash, key } = useLocation();
+  const prev = useRef(null);
   useEffect(() => {
+    const last = prev.current;
+    prev.current = { pathname, search };
+    if (last && last.pathname === pathname && last.search !== search) return undefined;
     if (!hash) {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       return undefined;
     }
     let tries = 0;
@@ -199,7 +208,7 @@ function ScrollManager() {
       }
     }, 50);
     return () => clearInterval(timer);
-  }, [pathname, hash]);
+  }, [pathname, search, hash, key]);
   return null;
 }
 
