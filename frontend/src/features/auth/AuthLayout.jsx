@@ -32,9 +32,9 @@ const ASIDE = {
         { icon: CalendarCheck, text: 'Arjun confirmed 6:30 PM', tone: TONE.teal },
       ],
       stats: [
-        { icon: Footprints, label: 'Steps', value: 8240, step: [40, 120], decimals: 0, tone: TONE.teal },
-        { icon: Flame, label: 'Kcal', value: 420, step: [3, 9], decimals: 0, tone: TONE.accent },
-        { icon: GlassWater, label: 'Water', value: 1.8, step: [0.02, 0.06], decimals: 1, unit: 'L', tone: TONE.primary },
+        { icon: Footprints, label: 'Steps', value: 8240, step: [20, 60], decimals: 0, tone: TONE.teal },
+        { icon: Flame, label: 'Kcal', value: 420, step: [1.5, 4.5], decimals: 0, tone: TONE.accent },
+        { icon: GlassWater, label: 'Water', value: 1.8, step: [0.01, 0.03], decimals: 1, unit: 'L', tone: TONE.primary },
       ],
     },
   },
@@ -58,9 +58,9 @@ const ASIDE = {
         { icon: Sparkles, text: 'Day 1 streak started', tone: TONE.accent },
       ],
       stats: [
-        { icon: Footprints, label: 'Steps', value: 0, step: [60, 160], decimals: 0, tone: TONE.teal },
-        { icon: Flame, label: 'Kcal', value: 0, step: [4, 12], decimals: 0, tone: TONE.accent },
-        { icon: GlassWater, label: 'Water', value: 0, step: [0.03, 0.08], decimals: 1, unit: 'L', tone: TONE.primary },
+        { icon: Footprints, label: 'Steps', value: 0, step: [30, 80], decimals: 0, tone: TONE.teal },
+        { icon: Flame, label: 'Kcal', value: 0, step: [2, 6], decimals: 0, tone: TONE.accent },
+        { icon: GlassWater, label: 'Water', value: 0, step: [0.015, 0.04], decimals: 1, unit: 'L', tone: TONE.primary },
       ],
     },
   },
@@ -88,7 +88,7 @@ const RING_TRACKS = [
   { r: 34, className: 'stroke-role-nutritionist' },
 ];
 
-const TICK_MS = 2200;
+const TICK_MS = 1100;
 const FEED_SIZE = 3;
 const FEED_ROW = 44;
 const FEED_AGO = ['now', '2m', '5m', '8m'];
@@ -111,8 +111,8 @@ function CountUp({ value, decimals = 0 }) {
     const began = performance.now();
     let frame;
     const step = (now) => {
-      const t = Math.min(1, (now - began) / 900);
-      const next = start + (value - start) * (1 - (1 - t) ** 3);
+      const t = Math.min(1, (now - began) / TICK_MS);
+      const next = start + (value - start) * t;
       from.current = next;
       setShown(next);
       if (t < 1) frame = requestAnimationFrame(step);
@@ -135,7 +135,7 @@ function LiveActivity({ rings: start, label, feed, stats }) {
     const draw = setTimeout(() => setRings(start), 120);
     if (reducedMotion()) return () => clearTimeout(draw);
     const id = setInterval(() => {
-      setRings((rs) => rs.map((v) => (v >= 100 ? 6 : Math.min(100, v + 3 + Math.random() * 7))));
+      setRings((rs) => rs.map((v) => (v >= 100 ? 6 : Math.min(100, v + 1.5 + Math.random() * 3.5))));
       setBpm((b) => Math.max(108, Math.min(152, b + Math.round((Math.random() - 0.45) * 10))));
       setTotals((ts) => ts.map((v, i) => v + stats[i].step[0] + Math.random() * (stats[i].step[1] - stats[i].step[0])));
       setTick((t) => t + 1);
@@ -164,8 +164,8 @@ function LiveActivity({ rings: start, label, feed, stats }) {
                 pathLength="100"
                 strokeDasharray="100"
                 strokeDashoffset={100 - rings[i]}
-                className="transition-[stroke-dashoffset] duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-                style={{ transitionDelay: `${i * 120}ms` }}
+                className="transition-[stroke-dashoffset] ease-linear"
+                style={{ transitionDuration: `${TICK_MS}ms`, transitionDelay: `${i * 60}ms` }}
               />
             </g>
           ))}
@@ -201,7 +201,7 @@ function LiveActivity({ rings: start, label, feed, stats }) {
             return (
               <li
                 key={n}
-                className="absolute inset-x-0 top-0 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="absolute inset-x-0 top-0 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{
                   transform: `translateY(${k * FEED_ROW}px) scale(${1 - k * 0.035})`,
                   opacity: gone ? 0 : 1 - k * 0.22,
