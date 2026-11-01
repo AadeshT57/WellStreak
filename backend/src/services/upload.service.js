@@ -24,16 +24,16 @@ async function resolveTarget(user, { purpose, gymId, target }) {
   switch (purpose) {
     case 'avatar':
       if (target && target !== 'user' && !user.roles.includes(target)) throw ApiError.forbidden();
-      return { folder: `fitsphere/avatars/${user.id}`, formats: ALLOWED_IMAGE_FORMATS };
+      return { folder: `wellsphere/avatars/${user.id}`, formats: ALLOWED_IMAGE_FORMATS };
     case 'gym_logo':
     case 'gym_cover':
     case 'gym_gallery':
       if (!gymId) throw ApiError.badRequest('gymId is required');
       await getOwnedGym(user.id, gymId);
-      return { folder: `fitsphere/gyms/${gymId}/${purpose.replace('gym_', '')}`, formats: ALLOWED_IMAGE_FORMATS };
+      return { folder: `wellsphere/gyms/${gymId}/${purpose.replace('gym_', '')}`, formats: ALLOWED_IMAGE_FORMATS };
     case 'verification_document':
       if (!['trainer', 'nutritionist'].includes(target) || !user.roles.includes(target)) throw ApiError.forbidden('Add the professional role first');
-      return { folder: `fitsphere/verification/${user.id}/${target}`, formats: DOC_FORMATS };
+      return { folder: `wellsphere/verification/${user.id}/${target}`, formats: DOC_FORMATS };
     default:
       throw ApiError.badRequest('Unknown upload purpose');
   }

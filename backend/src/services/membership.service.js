@@ -253,7 +253,7 @@ export async function getPass(userId, membershipId) {
 
 function parsePassToken(token) {
   const parts = token.split('.');
-  if (parts.length !== 4 || parts[0] !== 'FS1') throw ApiError.badRequest('This is not a valid FitSphere pass');
+  if (parts.length !== 4 || parts[0] !== 'FS1') throw ApiError.badRequest('This is not a valid WellSphere pass');
   const [, passId, expRaw, sig] = parts;
   const exp = Number(expRaw);
   if (!Number.isInteger(exp) || !safeEqual(sig, signPass(passId, exp))) throw ApiError.badRequest('This pass could not be verified');

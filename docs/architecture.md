@@ -2,7 +2,7 @@
 
 ## System overview
 
-FitSphere is one repository with two independently deployed applications:
+WellSphere is one repository with two independently deployed applications:
 
 | Part | Location | Runtime | Hosting |
 |---|---|---|---|
@@ -85,7 +85,7 @@ Express 5 forwards rejected promises from async handlers to the error handler, s
 | Refresh token | A JWT signed with `JWT_REFRESH_SECRET` (subject, session family, random `jti`; 7 days) in the httpOnly, Secure (production), SameSite cookie `fs_rt`, scoped to path `/api/v1/auth`. The server stores only its SHA-256 hash in `RefreshTokenSession` |
 | Rotation | Every `/auth/refresh` revokes the presented token and issues a new one in the same family. Presenting a revoked token is treated as theft: the whole family is revoked |
 | Invalidation | `tokenVersion` on the user is bumped on password change, reset, logout-all and suspension. `authenticate` loads the user on every request, so suspensions and role changes apply immediately |
-| CSRF | Cookie-authenticated endpoints (`register`, `login`, `refresh`, `logout`, password change, deactivation) require an allowed `Origin`/`Referer` **and** the `X-FitSphere-Client: web` header. Other endpoints use bearer tokens, which browsers never attach automatically |
+| CSRF | Cookie-authenticated endpoints (`register`, `login`, `refresh`, `logout`, password change, deactivation) require an allowed `Origin`/`Referer` **and** the `X-WellSphere-Client: web` header. Other endpoints use bearer tokens, which browsers never attach automatically |
 | Email verification / reset | Single-use random tokens, stored hashed, with TTL expiry (24 hours for verification, 30 minutes for reset). Forgot-password always returns the same response whether or not the email exists |
 | Rate limits | Login 10 per IP+email per 15 min; register 10/h; password reset 5/h; email verification 10/h; refresh 120 per 15 min; QR check-in 60/min; global 300/min per instance |
 
@@ -146,7 +146,7 @@ Status transitions are validated per actor (only the professional confirms, reje
 `notify()` writes an in-app notification if the user's in-app preference for that category allows it (the `account` category cannot be muted), then optionally sends email through `email.service.js`. Email sends are recorded in `EmailLog`. Provider failures are caught, logged and retried by the cron job; they never roll back the business transaction.
 
 ### Uploads
-1. `POST /uploads/signature` (purpose + target): the service checks permission (own avatar, own gym, own verification) and returns a Cloudinary signature for a fixed folder such as `fitsphere/gyms/<gymId>/logo`, with allowed formats.
+1. `POST /uploads/signature` (purpose + target): the service checks permission (own avatar, own gym, own verification) and returns a Cloudinary signature for a fixed folder such as `wellsphere/gyms/<gymId>/logo`, with allowed formats.
 2. The browser uploads directly to Cloudinary, so the file never passes through the function.
 3. `POST /uploads/confirm` fetches the asset from the Cloudinary Admin API and checks that its folder matches, its format is allowed (jpg/png/webp; PDF only for verification documents) and its size is at most 5 MB, then stores `{ url, publicId }` and deletes the replaced asset.
 

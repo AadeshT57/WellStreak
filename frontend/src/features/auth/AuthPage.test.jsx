@@ -91,17 +91,17 @@ describe('Sign in', () => {
   it('signs in and sends onboarded members to the dashboard', async () => {
     login.mockResolvedValue({ user: { name: 'Aarav Shah', roles: ['member'] }, profile: { onboardingCompleted: true } });
     renderLogin();
-    await userEvent.type(screen.getByLabelText('Email'), 'aarav@fitsphere.dev');
+    await userEvent.type(screen.getByLabelText('Email'), 'aarav@wellsphere.dev');
     await userEvent.type(screen.getByLabelText('Password'), 'Demo@12345');
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }));
-    await waitFor(() => expect(login).toHaveBeenCalledWith({ email: 'aarav@fitsphere.dev', password: 'Demo@12345' }));
+    await waitFor(() => expect(login).toHaveBeenCalledWith({ email: 'aarav@wellsphere.dev', password: 'Demo@12345' }));
     expect(await screen.findByText('Dashboard')).toBeInTheDocument();
   });
 
   it('sends members who have not onboarded to onboarding', async () => {
     login.mockResolvedValue({ user: { name: 'New User', roles: ['member'] }, profile: { onboardingCompleted: false } });
     renderLogin();
-    await userEvent.type(screen.getByLabelText('Email'), 'new@fitsphere.dev');
+    await userEvent.type(screen.getByLabelText('Email'), 'new@wellsphere.dev');
     await userEvent.type(screen.getByLabelText('Password'), 'Demo@12345');
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }));
     expect(await screen.findByText('Onboarding')).toBeInTheDocument();
@@ -114,7 +114,7 @@ describe('Sign in', () => {
     };
     const { toast } = await import('sonner');
     renderLogin();
-    await userEvent.type(screen.getByLabelText('Email'), 'aarav@fitsphere.dev');
+    await userEvent.type(screen.getByLabelText('Email'), 'aarav@wellsphere.dev');
     await userEvent.type(screen.getByLabelText('Password'), 'wrong-pass1');
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Invalid email or password'));

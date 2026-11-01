@@ -1,6 +1,6 @@
 # Database schema
 
-FitSphere uses MongoDB Atlas through Mongoose. Models live in `backend/src/models/`. All collections have `createdAt` / `updatedAt` timestamps unless noted. `toJSON` strips `__v` and internal fields (password hashes, token versions, QR pass IDs) through the shared `cleanJson` helper.
+WellSphere uses MongoDB Atlas through Mongoose. Models live in `backend/src/models/`. All collections have `createdAt` / `updatedAt` timestamps unless noted. `toJSON` strips `__v` and internal fields (password hashes, token versions, QR pass IDs) through the shared `cleanJson` helper.
 
 Run `npm run sync-indexes` on every new database. Several business rules are enforced by the unique and partial indexes listed below, not just by application code.
 

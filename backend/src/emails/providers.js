@@ -3,7 +3,7 @@ import { logger } from '../utils/logger.js';
 
 function parseFrom(from) {
   const match = from.match(/^\s*(.*?)\s*<\s*([^>]+)\s*>\s*$/);
-  return match ? { name: match[1] || 'FitSphere', email: match[2] } : { name: 'FitSphere', email: from.trim() };
+  return match ? { name: match[1] || 'WellSphere', email: match[2] } : { name: 'WellSphere', email: from.trim() };
 }
 
 async function postJson(url, headers, body) {

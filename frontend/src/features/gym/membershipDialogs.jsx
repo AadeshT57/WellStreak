@@ -149,7 +149,7 @@ export function PaymentsDialog({ membership, gymId, onOpenChange }) {
   });
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent wide title={`Payments · ${membership.member?.name}`} description="FitSphere records payments you collect manually; it does not process card payments.">
+      <DialogContent wide title={`Payments · ${membership.member?.name}`} description="WellSphere records payments you collect manually; it does not process card payments.">
         <div className="space-y-5">
           {current.payments?.length ? (
             <div className="overflow-x-auto">

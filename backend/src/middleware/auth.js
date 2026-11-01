@@ -15,7 +15,7 @@ export async function authenticate(req, _res, next) {
 
   let payload;
   try {
-    payload = jwt.verify(token, env.JWT_ACCESS_SECRET, { algorithms: ['HS256'], issuer: 'fitsphere', audience: 'fitsphere-api' });
+    payload = jwt.verify(token, env.JWT_ACCESS_SECRET, { algorithms: ['HS256'], issuer: 'wellsphere', audience: 'wellsphere-api' });
   } catch (err) {
     if (err.name === 'TokenExpiredError') throw ApiError.unauthorized('Access token expired', 'TOKEN_EXPIRED');
     throw ApiError.unauthorized('Invalid access token', 'TOKEN_INVALID');

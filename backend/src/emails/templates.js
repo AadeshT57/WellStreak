@@ -29,7 +29,7 @@ function layout({ heading, paragraphs = [], cta, footnote }) {
 ${body}${button}
 ${footnote ? `<p style="margin:16px 0 0;font-size:12px;color:#94a3b8">${footnote}</p>` : ''}
 </td></tr></table>
-<p style="margin:16px 0 0;font-size:11px;color:#64748b">FitSphere Ã¢â‚¬â€ one platform, every fitness journey. This is a transactional email about your account.</p>
+<p style="margin:16px 0 0;font-size:11px;color:#64748b">WellSphere — one platform, every fitness journey. This is a transactional email about your account.</p>
 </td></tr></table></body></html>`;
 }
 
@@ -44,24 +44,24 @@ function build(subject, content) {
 
 export const templates = {
   welcome: ({ name }) =>
-    build('Welcome to FitSphere', {
+    build('Welcome to WellSphere', {
       heading: `Welcome, ${escape(name)}!`,
       paragraphs: [
-        'Your FitSphere account is ready. Track workouts, nutrition and progress on your own Ã¢â‚¬â€ and connect with gyms, trainers and nutritionists whenever you are ready.',
+        'Your WellSphere account is ready. Track workouts, nutrition and progress on your own — and connect with gyms, trainers and nutritionists whenever you are ready.',
       ],
-      cta: { label: 'Open FitSphere', url: link('/app') },
+      cta: { label: 'Open WellSphere', url: link('/app') },
     }),
 
   emailVerification: ({ name, token }) =>
-    build('Verify your FitSphere email', {
+    build('Verify your WellSphere email', {
       heading: 'Confirm your email address',
-      paragraphs: [`Hi ${escape(name)}, please confirm this email address to activate all FitSphere features.`],
+      paragraphs: [`Hi ${escape(name)}, please confirm this email address to activate all WellSphere features.`],
       cta: { label: 'Verify email', url: link(`/verify-email?token=${encodeURIComponent(token)}`) },
-      footnote: 'This link expires in 24 hours. If you did not create a FitSphere account, you can ignore this email.',
+      footnote: 'This link expires in 24 hours. If you did not create a WellSphere account, you can ignore this email.',
     }),
 
   passwordReset: ({ name, token }) =>
-    build('Reset your FitSphere password', {
+    build('Reset your WellSphere password', {
       heading: 'Reset your password',
       paragraphs: [`Hi ${escape(name)}, we received a request to reset your password.`],
       cta: { label: 'Choose a new password', url: link(`/reset-password?token=${encodeURIComponent(token)}`) },
@@ -69,7 +69,7 @@ export const templates = {
     }),
 
   passwordChanged: ({ name }) =>
-    build('Your FitSphere password was changed', {
+    build('Your WellSphere password was changed', {
       heading: 'Password changed',
       paragraphs: [
         `Hi ${escape(name)}, your password was just changed and all other sessions were signed out.`,
@@ -89,7 +89,7 @@ export const templates = {
 
   gymVerificationDecision: ({ name, gymName, status, note }) =>
     build(`Gym verification update: ${gymName}`, {
-      heading: `Your gym was ${status === 'approved' ? 'approved' : status === 'more_info' ? 'reviewed Ã¢â‚¬â€ more information needed' : status}`,
+      heading: `Your gym was ${status === 'approved' ? 'approved' : status === 'more_info' ? 'reviewed — more information needed' : status}`,
       paragraphs: [
         `Hi ${escape(name)}, the verification status of <strong>${escape(gymName)}</strong> has been updated.`,
         note ? `Reviewer note: ${escape(note)}` : '',

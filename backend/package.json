@@ -1,8 +1,8 @@
 {
-  "name": "fitsphere-backend",
+  "name": "wellsphere-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "FitSphere REST API (Express + MongoDB), served by the root api/index.js Vercel function",
+  "description": "WellSphere REST API (Express + MongoDB), served by the root api/index.js Vercel function",
   "type": "module",
   "main": "src/app.js",
   "engines": {

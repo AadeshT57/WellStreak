@@ -5,7 +5,7 @@ import { LEGAL_LAST_UPDATED, LEGAL_OPERATOR, SUPPORT_EMAIL } from '@/lib/constan
 function LegalPage({ title, children }) {
   return (
     <article className="mx-auto max-w-[46rem] px-4 pb-16 pt-10">
-      <title>{`${title} · FitSphere`}</title>
+      <title>{`${title} · WellSphere`}</title>
       <header className="mb-10 border-b border-border pb-6">
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
         <p className="mt-2 text-sm text-subtle">Last updated {LEGAL_LAST_UPDATED}</p>
@@ -23,7 +23,7 @@ export function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy">
       <p>
-        FitSphere (“we”, “us”) helps people track their fitness and connect with gyms, trainers and nutritionists. It is operated by {LEGAL_OPERATOR} in India.
+        WellSphere (“we”, “us”) helps people track their fitness and connect with gyms, trainers and nutritionists. It is operated by {LEGAL_OPERATOR} in India.
         This policy explains what we collect, why, who can see it, and the choices you have.
       </p>
 
@@ -128,7 +128,7 @@ export function PrivacyPage() {
 
       <h2>Children</h2>
       <p>
-        FitSphere is meant for people aged 18 and over. We do not knowingly collect data from children; if you believe a child has an account, contact us and
+        WellSphere is meant for people aged 18 and over. We do not knowingly collect data from children; if you believe a child has an account, contact us and
         we will delete it.
       </p>
 
@@ -150,13 +150,13 @@ export function TermsPage() {
   return (
     <LegalPage title="Terms of Use">
       <p>
-        These terms apply when you use FitSphere, operated by {LEGAL_OPERATOR} in India. By creating an account or using the service, you agree to them. If you
-        don&apos;t agree, please don&apos;t use FitSphere.
+        These terms apply when you use WellSphere, operated by {LEGAL_OPERATOR} in India. By creating an account or using the service, you agree to them. If you
+        don&apos;t agree, please don&apos;t use WellSphere.
       </p>
 
-      <h2>What FitSphere is</h2>
+      <h2>What WellSphere is</h2>
       <p>
-        FitSphere is a tool for tracking fitness and nutrition and for connecting members with gyms, trainers and nutritionists. It is{' '}
+        WellSphere is a tool for tracking fitness and nutrition and for connecting members with gyms, trainers and nutritionists. It is{' '}
         <strong>not a medical service</strong>. Nothing in the app is medical advice, diagnosis or treatment. Consult a qualified doctor before starting a new
         exercise or diet programme, especially if you have a health condition, and stop exercising if you feel pain, dizziness or shortness of breath.
       </p>
@@ -182,7 +182,7 @@ export function TermsPage() {
 
       <h2>Payments between users</h2>
       <p>
-        Prices for memberships and sessions are set by gyms and professionals. FitSphere does not process payments; arrangements, refunds and disputes are
+        Prices for memberships and sessions are set by gyms and professionals. WellSphere does not process payments; arrangements, refunds and disputes are
         between you and the provider.
       </p>
 
@@ -204,7 +204,7 @@ export function TermsPage() {
 
       <h2>Availability and changes</h2>
       <p>
-        We work to keep FitSphere available and accurate, but it is provided “as is”, without guarantees that it will always be available or free of errors. We
+        We work to keep WellSphere available and accurate, but it is provided “as is”, without guarantees that it will always be available or free of errors. We
         may change or stop features; for important changes we will give notice where we reasonably can. Export your data regularly if it matters to you.
       </p>
 

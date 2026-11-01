@@ -39,7 +39,7 @@ const ASIDE = {
     },
   },
   default: {
-    eyebrow: 'FitSphere',
+    eyebrow: 'WellSphere',
     headline: [{ text: 'One platform.' }, { text: 'Every fitness journey.', className: 'text-primary' }],
     highlights: [
       { icon: Activity, text: 'Track workouts, meals and progress — no gym required.' },
@@ -280,7 +280,7 @@ function Aside({ mode }) {
         </ul>
       </div>
 
-      <p className="relative text-xs text-subtle">FitSphere does not provide medical advice. Consult a qualified professional for medical concerns.</p>
+      <p className="relative text-xs text-subtle">WellSphere does not provide medical advice. Consult a qualified professional for medical concerns.</p>
     </div>
   );
 }
@@ -291,7 +291,7 @@ export function AuthLayout({ title, description, children, footer, top, mode }) 
       <Aside mode={mode} />
 
       <div className="relative flex flex-col px-5 pb-6 pt-[max(3.5rem,calc(50dvh-20rem))] sm:px-10 lg:pt-[max(2rem,calc(50dvh-20rem))]">
-        <title>{`${title} · FitSphere`}</title>
+        <title>{`${title} · WellSphere`}</title>
         <ThemeToggle className="absolute right-4 top-4" />
         <div className="mx-auto w-full max-w-md">
           <Link to="/" className="mb-6 inline-block lg:hidden">

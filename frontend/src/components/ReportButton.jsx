@@ -32,7 +32,7 @@ export function ReportButton({ targetType, targetId, label = 'Report' }) {
         <Flag /> {label}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title="Report a problem" description="Reports are reviewed by the FitSphere team. The reported party is not told who reported them.">
+        <DialogContent title="Report a problem" description="Reports are reviewed by the WellSphere team. The reported party is not told who reported them.">
           <form
             className="space-y-4"
             onSubmit={(e) => {

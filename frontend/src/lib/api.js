@@ -27,7 +27,7 @@ export const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
   timeout: 20_000,
-  headers: { 'X-FitSphere-Client': 'web' },
+  headers: { 'X-WellSphere-Client': 'web' },
 });
 
 api.interceptors.request.use((config) => {
@@ -46,7 +46,7 @@ export function refreshSession() {
         try {
           const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, null, {
             withCredentials: true,
-            headers: { 'X-FitSphere-Client': 'web' },
+            headers: { 'X-WellSphere-Client': 'web' },
           });
           tokenStore.set(data.data.accessToken);
           return data.data;

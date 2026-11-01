@@ -31,7 +31,7 @@ const schema = z
     EMAIL_PROVIDER: z.enum(['brevo', 'resend', 'console']).default('console'),
     BREVO_API_KEY: optional,
     RESEND_API_KEY: optional,
-    EMAIL_FROM: z.string().default('FitSphere <no-reply@example.com>'),
+    EMAIL_FROM: z.string().default('WellSphere <no-reply@example.com>'),
     CRON_SECRET: optional,
     GOOGLE_CLIENT_ID: optional,
     GOOGLE_CLIENT_SECRET: optional,

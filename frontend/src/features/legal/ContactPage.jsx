@@ -30,11 +30,11 @@ const DETAILS = [
 export default function ContactPage() {
   return (
     <div className="mx-auto max-w-[76rem] px-4 pb-20 pt-10">
-      <title>Contact · FitSphere</title>
+      <title>Contact · WellSphere</title>
       <header className="max-w-2xl">
         <p className="text-sm font-semibold text-primary">Contact</p>
         <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">We&apos;re here to help</h1>
-        <p className="mt-3 text-muted-foreground">Reach the FitSphere team by email. Click the address to copy it.</p>
+        <p className="mt-3 text-muted-foreground">Reach the WellSphere team by email. Click the address to copy it.</p>
       </header>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
@@ -76,7 +76,7 @@ export default function ContactPage() {
             ))}
           </ul>
           <p className="mt-6 text-sm text-muted-foreground">
-            FitSphere is not a medical service. For a medical emergency, contact your local emergency number. See our{' '}
+            WellSphere is not a medical service. For a medical emergency, contact your local emergency number. See our{' '}
             <Link to="/privacy" className="font-medium text-primary hover:underline">
               Privacy Policy
             </Link>{' '}

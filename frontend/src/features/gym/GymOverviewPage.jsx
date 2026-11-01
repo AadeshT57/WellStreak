@@ -18,7 +18,7 @@ export function VerificationBanner({ gym }) {
       <AlertTriangle className="size-5 shrink-0 text-warning" aria-hidden />
       <div className="flex-1 text-sm">
         <p className="font-medium">
-          {gym.status === 'pending' && (v.infoRequest ? 'The FitSphere team needs more information' : 'Your gym is awaiting verification')}
+          {gym.status === 'pending' && (v.infoRequest ? 'The WellSphere team needs more information' : 'Your gym is awaiting verification')}
           {gym.status === 'rejected' && 'Your gym registration was not approved'}
           {gym.status === 'suspended' && 'Your gym is suspended'}
         </p>

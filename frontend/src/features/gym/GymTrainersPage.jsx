@@ -24,7 +24,7 @@ function InviteDialog({ open, onOpenChange, gymId }) {
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Invite a professional" description="They must already have a FitSphere account with the trainer or nutritionist role. They keep their own account and can accept or decline.">
+      <DialogContent title="Invite a professional" description="They must already have a WellSphere account with the trainer or nutritionist role. They keep their own account and can accept or decline.">
         <form
           className="space-y-4"
           onSubmit={(e) => {

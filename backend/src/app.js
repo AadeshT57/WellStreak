@@ -47,7 +47,7 @@ export function createApp() {
     const ok = database === 'connected';
     res.status(ok ? 200 : 503).json({
       success: ok,
-      message: ok ? 'FitSphere API is healthy' : 'Database is unreachable',
+      message: ok ? 'WellSphere API is healthy' : 'Database is unreachable',
       data: { status: ok ? 'ok' : 'degraded', database, environment: env.NODE_ENV, time: new Date().toISOString() },
     });
   });
@@ -60,7 +60,7 @@ export function createApp() {
   app.use('/api', apiLimiter);
   app.use('/api/v1', routes);
 
-  app.get('/', (_req, res) => sendSuccess(res, { message: 'FitSphere API', data: { docs: '/api/v1/health' } }));
+  app.get('/', (_req, res) => sendSuccess(res, { message: 'WellSphere API', data: { docs: '/api/v1/health' } }));
 
   app.use(notFound);
   app.use(errorHandler);

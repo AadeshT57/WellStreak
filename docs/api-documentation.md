@@ -8,7 +8,7 @@ Base URL: `/api/v1`, for example `http://localhost:5000/api/v1` locally or `http
 
 **Cookie endpoints** (`register`, `login`, `refresh`, `logout`, `logout-all`, `PATCH /users/me/password`, `deactivate`, `deletion-request`) also require:
 - an `Origin` (or `Referer`) listed in `CLIENT_URL`
-- the header `X-FitSphere-Client: web`
+- the header `X-WellSphere-Client: web`
 
 Requests from browsers need `withCredentials: true`.
 
@@ -281,14 +281,14 @@ Called by Vercel Cron with `Authorization: Bearer <CRON_SECRET>`. Any other call
 ```bash
 # Login (the Origin and client header are required for cookie endpoints)
 curl -i -c jar.txt -H "Content-Type: application/json" \
-  -H "Origin: http://localhost:5173" -H "X-FitSphere-Client: web" \
-  -d '{"email":"aarav@fitsphere.dev","password":"Demo@12345"}' \
+  -H "Origin: http://localhost:5173" -H "X-WellSphere-Client: web" \
+  -d '{"email":"aarav@wellsphere.dev","password":"Demo@12345"}' \
   http://localhost:5000/api/v1/auth/login
 
 # Use the returned accessToken
 curl -H "Authorization: Bearer <accessToken>" http://localhost:5000/api/v1/fitness/dashboard
 
 # Refresh using the cookie
-curl -b jar.txt -c jar.txt -X POST -H "Origin: http://localhost:5173" -H "X-FitSphere-Client: web" \
+curl -b jar.txt -c jar.txt -X POST -H "Origin: http://localhost:5173" -H "X-WellSphere-Client: web" \
   http://localhost:5000/api/v1/auth/refresh
 ```

@@ -9,13 +9,13 @@ export function signAccessToken(user) {
   return jwt.sign({ sub: String(user._id), tv: user.tokenVersion ?? 0 }, env.JWT_ACCESS_SECRET, {
     algorithm: 'HS256',
     expiresIn: Math.floor(env.accessTokenTtlMs / 1000),
-    issuer: 'fitsphere',
-    audience: 'fitsphere-api',
+    issuer: 'wellsphere',
+    audience: 'wellsphere-api',
   });
 }
 
 export function verifyRefreshJwt(token) {
-  return jwt.verify(token, env.JWT_REFRESH_SECRET, { algorithms: ['HS256'], issuer: 'fitsphere', audience: 'fitsphere-refresh' });
+  return jwt.verify(token, env.JWT_REFRESH_SECRET, { algorithms: ['HS256'], issuer: 'wellsphere', audience: 'wellsphere-refresh' });
 }
 
 /** Creates a refresh token and persists only its hash. */
@@ -23,8 +23,8 @@ export async function createRefreshSession(user, { family = randomToken(16), use
   const token = jwt.sign({ sub: String(user._id), fam: family, jti: randomToken(24) }, env.JWT_REFRESH_SECRET, {
     algorithm: 'HS256',
     expiresIn: Math.floor(env.refreshTokenTtlMs / 1000),
-    issuer: 'fitsphere',
-    audience: 'fitsphere-refresh',
+    issuer: 'wellsphere',
+    audience: 'wellsphere-refresh',
   });
   await RefreshTokenSession.create(
     [

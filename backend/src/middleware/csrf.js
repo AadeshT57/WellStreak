@@ -1,7 +1,7 @@
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 
-export const CLIENT_HEADER = 'x-fitsphere-client';
+export const CLIENT_HEADER = 'x-wellsphere-client';
 
 /**
  * CSRF protection for endpoints authenticated by the refresh-token cookie.

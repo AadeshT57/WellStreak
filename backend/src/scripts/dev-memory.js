@@ -17,7 +17,7 @@ const secret = () => randomBytes(48).toString('hex');
 
 Object.assign(process.env, {
   NODE_ENV: 'development',
-  MONGODB_URI: replSet.getUri('fitsphere'),
+  MONGODB_URI: replSet.getUri('wellsphere'),
   JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET || secret(),
   JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || secret(),
   QR_TOKEN_SECRET: process.env.QR_TOKEN_SECRET || secret(),

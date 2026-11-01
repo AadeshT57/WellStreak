@@ -40,6 +40,6 @@ export async function requestDeletion(req, res) {
 
 export async function exportData(req, res) {
   const data = await userService.exportData(req.user.id);
-  res.setHeader('Content-Disposition', 'attachment; filename="fitsphere-data-export.json"');
+  res.setHeader('Content-Disposition', 'attachment; filename="wellsphere-data-export.json"');
   return sendSuccess(res, { message: 'Data export generated', data });
 }

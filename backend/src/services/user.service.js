@@ -186,7 +186,7 @@ export async function purgeUser(userId) {
   await User.updateOne(
     { _id: userId },
     {
-      $set: { name: 'Deleted user', email: `deleted+${userId}@fitsphere.invalid`, status: 'deactivated', roles: ['member'], statusReason: 'Account erased on request' },
+      $set: { name: 'Deleted user', email: `deleted+${userId}@wellsphere.invalid`, status: 'deactivated', roles: ['member'], statusReason: 'Account erased on request' },
       $unset: { passwordHash: '', googleSub: '', adminPermissions: '' },
       $inc: { tokenVersion: 1 },
     },
