@@ -13,6 +13,7 @@ import {
 } from '../models/index.js';
 import { dateKeyInZone, zonedTimeToUtc, addDays } from '../utils/time.js';
 import { weeklySummary } from './fitness.service.js';
+import { memberStreak } from './streak.service.js';
 
 const oid = (id) => new mongoose.Types.ObjectId(String(id));
 
@@ -88,7 +89,7 @@ export async function memberDashboard(userId) {
   const todayStart = zonedTimeToUtc(todayKey, '00:00', tz);
   const todayEnd = addDays(todayStart, 1);
 
-  const [latestWeight, goals, weekly, recent, upcoming, todayMeals, memberships, unread, workoutPlans, mealPlans, counts] = await Promise.all([
+  const [latestWeight, goals, weekly, recent, upcoming, todayMeals, memberships, unread, workoutPlans, mealPlans, counts, streak] = await Promise.all([
     BodyMeasurement.findOne({ user: userId, weightKg: { $ne: null } }).sort({ date: -1 }).select('weightKg date').lean(),
     FitnessGoal.find({ user: userId, status: 'active' }).sort({ targetDate: 1 }).limit(5).lean(),
     weeklySummary(userId),
@@ -110,6 +111,7 @@ export async function memberDashboard(userId) {
     WorkoutPlan.countDocuments({ assignedTo: userId, status: 'active' }),
     MealPlan.countDocuments({ assignedTo: userId, status: 'active' }),
     Promise.all([Workout.countDocuments({ user: userId }), BodyMeasurement.countDocuments({ user: userId }), NutritionLog.countDocuments({ user: userId })]),
+    memberStreak(userId, tz),
   ]);
 
   const [workoutCount, measurementCount, mealCount] = counts;
@@ -131,6 +133,7 @@ export async function memberDashboard(userId) {
     memberships,
     unreadNotifications: unread,
     activePlans: { workout: workoutPlans, meal: mealPlans },
+    streak,
     isNewUser: workoutCount + measurementCount + mealCount === 0,
   };
 }

@@ -4,11 +4,12 @@ import { AppShell } from './components/layout/AppShell';
 import { FullPageLoader, GuestOnly, RequireAuth, RequirePermission, RequireRole } from './components/layout/guards';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { LoadingCards } from './components/ui/states';
+import LandingPage from './features/landing/LandingPage';
 
 const page = (loader) => lazy(loader);
 
-// Public & auth
-const LandingPage = page(() => import('./features/landing/LandingPage'));
+// Public & auth. The landing page is part of the first bundle: loading it later left the
+// header and footer on screen with an empty middle until that second download finished.
 const AuthPage = page(() => import('./features/auth/AuthPage'));
 const ContactPage = page(() => import('./features/legal/ContactPage'));
 const ForgotPasswordPage = page(() => import('./features/auth/ForgotPasswordPage'));

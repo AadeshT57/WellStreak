@@ -177,8 +177,10 @@ frontend/src/
   - **Light (dashboards, meal planning, scheduling):** off-white `#f8f9fa`, white cards with `#e2e8f0` borders and soft shadows, obsidian text `#0f172a`, slate `#475569`; forest-green brand `#2e7d32` (chosen over `#16a34a` so white button labels meet WCAG AA); coral-orange accent `#ea580c`; success `#22c55e`, warning `#f59e0b`, error `#ef4444`. Text utilities for these bright hues are darkened in light mode for legibility; fills and charts keep the token colour.
   - **Accent usage:** orange only for streaks, calories burned and the logo dot — not for general UI.
   - **Role colour coding:** chips, badges and role icons only (`ROLE_CHIP` / `ROLE_TEXT` / `RoleBadge`): member green, gym blue (`#1e90ff` / `#2d9cdb`), trainer orange, nutritionist teal (`#0d9488` / `#14b8a6`), admin slate.
-- **Themes:** light, dark or system, stored in localStorage (`fs_theme`). `public/theme-init.js` sets `data-theme` before first paint (no flash, CSP-friendly external script); `lib/theme.js` exposes `useTheme()` via `useSyncExternalStore`, follows OS changes in system mode and syncs across tabs.- **Public pages:** `PublicLayout` (announcement bar, sticky header with section links on the landing page, footer with link columns, theme picker and copyright) wraps the landing page, Privacy Policy, Terms of Use and 404.
-- **Bundling:** routes are code-split. Vendor chunks are split by family (react, radix, charts, data) to keep initial load small.
+- **Themes:** light, dark or system, stored in sessionStorage (`fs_theme`) for the current tab. New tabs open in dark. `public/theme-init.js` sets `data-theme` and the page background before first paint; `lib/theme.js` exposes `useTheme()`.
+- **Streaks:** a day counts when the member logs a workout, a meal or a weigh-in. The count uses the profile timezone and is calculated from those logs on each read (`GET /fitness/streak` and the member dashboard). It is not a stored counter, so editing or deleting a log changes the streak. Coaches do not get a separate streak feed; they only see the logs the member has shared.
+- **Public pages:** `PublicLayout` (announcement bar, sticky header with section links on the landing page, footer with link columns, theme picker and copyright) wraps the landing page, Privacy Policy, Terms of Use and 404.
+- **Bundling:** routes other than the landing page are code-split. The landing page is in the first bundle so the homepage is not an empty shell while a second file downloads. Charting code stays with the pages that draw charts.
 
 ## Known limitations
 

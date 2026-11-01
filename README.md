@@ -34,7 +34,7 @@ WellStreak is a full-stack fitness and wellness ecosystem connecting individuals
 
 | Area | Highlights |
 |---|---|
-| Members | Onboarding, goals with progress history, workout logging with a reusable exercise library, body measurements, nutrition logs, progress charts, activity timeline, digital gym pass (QR), data export and deletion requests |
+| Members | Onboarding, goals with progress history, workout logging with a reusable exercise library, body measurements, nutrition logs, a daily streak (workout, meal or weigh-in), progress charts, activity timeline, digital gym pass (QR), data export and deletion requests |
 | Gym owners | Gym registration with admin verification, membership plans (monthly / quarterly / half-yearly / yearly / custom), membership requests, manual payments, renewals, suspensions, trainer/nutritionist associations, QR check-in with duplicate prevention, attendance dashboard |
 | Trainers | Profile and verification, client requests, scoped access to client data, reusable workout plan library, plan assignment, coaching notes, weekly availability and bookings |
 | Nutritionists | Same professional workflow with meal plans and food-log review |
@@ -106,22 +106,22 @@ wellstreak/
 
 ## Local setup
 
-```bash
+```cmd
 git clone https://github.com/<you>/wellstreak.git
 cd wellstreak
 
-# Backend (terminal 1)
+REM Backend (terminal 1). Fill MONGODB_URI and the three secrets in .env.local.
 cd backend
 npm install
-cp .env.example .env        # fill in MONGODB_URI and generate the three secrets
-npm run seed                # development demo data (refuses to run unless NODE_ENV=development)
-npm run dev                 # http://localhost:5000/api/v1/health
+copy .env.example .env.local
+npm run seed
+npm run dev
 
-# Frontend (terminal 2, from the repository root)
+REM Frontend (terminal 2, from the repository root)
 cd frontend
 npm install
-cp .env.example .env        # VITE_API_BASE_URL=/api/v1 (Vite proxies to :5000)
-npm run dev                 # http://localhost:5173
+copy .env.example .env.local
+npm run dev
 ```
 
 Generate secrets with:
@@ -168,13 +168,15 @@ Emails are recorded in an `EmailLog` collection. A failed send never rolls back 
 3. Add the **Authorized redirect URIs** (the callback goes through the frontend origin so cookies stay first-party):
    - `http://localhost:5173/api/v1/auth/google/callback` (local)
    - `https://<your-frontend>.vercel.app/api/v1/auth/google/callback` (production)
-4. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env` (and in Vercel). Restart the API; the "Continue with Google" button appears automatically.
+4. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `backend/.env.local` (and in Vercel). Restart the API; the "Continue with Google" button appears automatically.
 
 Behaviour: an existing account with the same verified email is linked on first Google sign-in; new emails create a member account (if registration is open). Administrator accounts are refused and must use their password. Google-only users can set a password later under *Account & settings → Security*.
 
 ## Environment variables
 
-### Server (`backend/.env`)
+### Server (`backend/.env.local`)
+
+Local development reads `.env`, then `.env.local`. Put machine-specific values (Atlas URI, secrets) in `.env.local` and leave `.env` alone. A variable already set in the shell is kept. `npm run dev:memory`, tests and production do not use these files.
 
 | Variable | Required | Notes |
 |---|---|---|
@@ -197,7 +199,9 @@ Behaviour: an existing account with the same verified email is linked on first G
 
 The server validates all of these with Zod at startup and refuses to boot with a readable list of problems.
 
-### Client (`frontend/.env`)
+### Client (`frontend/.env.local`)
+
+Vite loads `.env.local` over `.env`. Use `.env.local` for local-only values.
 
 | Variable | Notes |
 |---|---|
@@ -240,7 +244,7 @@ All emails end in `@wellstreak.dev`. The seed script exits immediately unless `N
 ## Testing
 
 ```bash
-cd backend && npm test            # 52 API tests: auth, RBAC + resource authz, permissions, gyms, memberships, QR, bookings, plans
+cd backend && npm test            # 75 API tests: auth, RBAC, permissions, gyms, memberships, QR, bookings, plans, streaks
 cd frontend && npm test            # login validation, auth context role switching, route guards, role switcher
 
 # End-to-end (real stack)
@@ -300,3 +304,5 @@ Full step-by-step instructions, cron notes and a verification checklist are in [
 - [docs/database-schema.md](docs/database-schema.md) — collections, relationships and indexes
 - [docs/api-documentation.md](docs/api-documentation.md) — every endpoint and its authorisation
 - [docs/deployment-guide.md](docs/deployment-guide.md) — GitHub, Atlas, Cloudinary, email, Vercel, verification
+- [docs/WellStreak-Deployment-Guide.docx](docs/WellStreak-Deployment-Guide.docx) — the same deployment guide as a Word document
+- [docs/WellStreak-Pitch.docx](docs/WellStreak-Pitch.docx) — customer pitch, interviewer pitch, demo script, trade-offs

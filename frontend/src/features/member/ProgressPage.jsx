@@ -16,6 +16,7 @@ import { api } from '@/lib/api';
 import { dayToISO, isoToDay, useAction, useApi } from '@/lib/hooks';
 import { cn, formatDate, formatNumber, titleCase, todayKey } from '@/lib/utils';
 import { CHART_COLORS, chartTooltip } from './chartTheme';
+import { StreakCard } from './StreakCard';
 
 const FIELDS = [
   { key: 'weightKg', label: 'Weight', unit: 'kg', min: 20, max: 400 },
@@ -328,6 +329,7 @@ export default function ProgressPage() {
   return (
     <>
       <PageHeader title="Progress" description="Your body measurements and training trends over time." />
+      <StreakCard className="mb-6" />
       <Tabs defaultValue="body">
         <TabsList>
           <TabsTrigger value="body">

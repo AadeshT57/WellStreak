@@ -9,6 +9,7 @@ describe('independent member fitness tracking', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.isNewUser).toBe(true);
     expect(res.body.data.weeklySummary.workouts).toBe(0);
+    expect(res.body.data.streak).toMatchObject({ current: 0, longest: 0, loggedToday: false, atRisk: false });
   });
 
   it('logs workouts with sets and reports weekly stats', async () => {
@@ -61,6 +62,7 @@ describe('independent member fitness tracking', () => {
     expect(res.status).toBe(200);
     expect(res.body.data.account.email).toBe(member.email);
     expect(res.body.data.account.passwordHash).toBeUndefined();
+    expect(res.body.data.fitness.streak.current).toBe(0);
   });
 });
 
@@ -72,6 +74,35 @@ describe('platform and cron', () => {
     expect((await api().get('/api/v1/cron/daily-maintenance')).status).toBe(401);
     const ok = await api().get('/api/v1/cron/daily-maintenance').set('Authorization', 'Bearer test-cron-secret');
     expect(ok.status).toBe(200);
+  });
+
+  it('counts a streak from a workout yesterday and a meal today, and keeps it off other accounts', async () => {
+    const member = await createUser({ timezone: 'UTC' });
+    const other = await createUser({ timezone: 'UTC' });
+    const at = (days) => new Date(Date.now() + days * 86_400_000).toISOString();
+    const workout = await api()
+      .post('/api/v1/fitness/workouts')
+      .set(bearer(member.token))
+      .send({ title: 'Run', category: 'cardio', date: at(-1), durationMinutes: 20, exercises: [{ name: 'Run', sets: [{ durationSeconds: 1200 }] }] });
+    expect(workout.status).toBe(201);
+
+    const held = await api().get('/api/v1/fitness/streak').set(bearer(member.token));
+    expect(held.status).toBe(200);
+    expect(held.body.data).toMatchObject({ current: 1, loggedToday: false, atRisk: true });
+
+    const meal = await api()
+      .post('/api/v1/fitness/nutrition-logs')
+      .set(bearer(member.token))
+      .send({ date: at(0), mealCategory: 'lunch', items: [{ name: 'Dal', calories: 180 }] });
+    expect(meal.status).toBe(201);
+
+    const kept = await api().get('/api/v1/fitness/streak').set(bearer(member.token));
+    expect(kept.body.data.current).toBe(2);
+    expect(kept.body.data.loggedToday).toBe(true);
+    expect(kept.body.data.atRisk).toBe(false);
+    expect(kept.body.data.week).toHaveLength(7);
+    expect((await api().get('/api/v1/fitness/dashboard').set(bearer(member.token))).body.data.streak.current).toBe(2);
+    expect((await api().get('/api/v1/fitness/streak').set(bearer(other.token))).body.data.current).toBe(0);
   });
 
   it('returns consistent error envelopes', async () => {

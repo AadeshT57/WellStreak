@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/lib/hooks';
 import { formatDate, formatDateTime, formatNumber, titleCase } from '@/lib/utils';
 import { ActivityTimeline, GoalProgressRow } from './components';
+import { StreakCard } from './StreakCard';
 
 function greeting() {
   const h = new Date().getHours();
@@ -75,6 +76,8 @@ export default function OverviewPage() {
     <>
       {header}
       {(d.isNewUser || !profile.onboardingCompleted) && <GettingStarted onboardingCompleted={profile.onboardingCompleted} />}
+
+      <StreakCard streak={d.streak} className="mb-6" />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard

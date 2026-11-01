@@ -152,6 +152,8 @@ All records carry `user` and are only ever queried with the authenticated user's
 | BodyMeasurement | `date`, `weightKg`, `bodyFatPct`, `waistCm`, `chestCm`, `hipCm`, `armCm`, `thighCm`, `notes` | `{ user, date: -1 }` |
 | NutritionLog | `date`, `mealCategory`, `items [{ name, quantity, unit, calories, proteinG, carbsG, fatsG }]`, `notes`, `totals` (computed on save) | `{ user, date: -1 }` |
 
+There is no streak collection. `GET /fitness/streak` groups the `date` of `Workout`, `NutritionLog` and `BodyMeasurement` into calendar days in the user's `timezone`. The current run, the longest run and the last seven days are calculated on read.
+
 ## Plans
 
 ### WorkoutPlan

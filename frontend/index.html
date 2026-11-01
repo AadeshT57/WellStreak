@@ -5,11 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0f19" />
+    <style>
+      html { background: #0b0f19; color-scheme: dark; }
+      html[data-theme='light'] { background: #f8f9fa; color-scheme: light; }
+    </style>
     <script src="/theme-init.js"></script>
     <meta name="description" content="WellStreak — one platform for every fitness journey. Track workouts, nutrition and progress, and connect with gyms, trainers and nutritionists." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" /></noscript>
     <title>WellStreak — Every fitness journey, connected</title>
   </head>
   <body>

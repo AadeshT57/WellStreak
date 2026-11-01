@@ -29,6 +29,7 @@ const STATS = [
 ];
 
 const FEATURES = [
+  { icon: Flame, title: 'Daily streak', text: 'A day counts when you log a workout, a meal or a weigh-in. Your current run, your longest run and the last seven days stay on the dashboard.' },
   { icon: Dumbbell, title: 'Workout logging', text: 'Sets, reps, weight, duration and how hard it felt — with a built-in exercise library.' },
   { icon: Utensils, title: 'Nutrition tracking', text: 'Log meals and water, see calories and macros against your daily targets.' },
   { icon: LineChart, title: 'Progress charts', text: 'Weight, measurements, training volume and streaks, all in one place.' },

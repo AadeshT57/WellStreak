@@ -9,6 +9,7 @@ const router = Router();
 router.use(authenticate);
 
 router.get('/dashboard', ctrl.dashboardOverview);
+router.get('/streak', ctrl.streak);
 router.get('/activity', validate({ query: v.activityQuery }), ctrl.activity);
 
 router.get('/goals', validate({ query: v.listQuery }), ctrl.listGoals);

@@ -256,7 +256,8 @@ await BodyMeasurement.create(measurements);
 await UserProfile.updateOne({ user: aarav._id }, { $set: { currentWeightKg: measurements[measurements.length - 1].weightKg } });
 
 const meals = [];
-for (let d = 4; d >= 0; d -= 1) {
+// Twelve consecutive days, including today, so the demo account opens on a 12-day streak.
+for (let d = 11; d >= 0; d -= 1) {
   for (const meal of balanced.meals) meals.push({ user: aarav._id, date: zonedTimeToUtc(dateKeyInZone(addDays(new Date(), -d), TZ), { breakfast: '08:30', lunch: '13:30', evening_snack: '17:30', dinner: '20:30' }[meal.category], TZ), mealCategory: meal.category, items: meal.items });
 }
 for (const m of meals) await NutritionLog.create(m);

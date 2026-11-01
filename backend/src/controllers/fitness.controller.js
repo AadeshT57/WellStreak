@@ -1,5 +1,6 @@
 import * as dashboard from '../services/dashboard.service.js';
 import * as fitness from '../services/fitness.service.js';
+import { memberStreak } from '../services/streak.service.js';
 import { sendSuccess } from '../utils/response.js';
 
 const uid = (req) => req.user.id;
@@ -13,6 +14,7 @@ const list = (fn) => async (req, res) => {
 };
 
 export const dashboardOverview = async (req, res) => sendSuccess(res, { data: await dashboard.memberDashboard(uid(req)) });
+export const streak = async (req, res) => sendSuccess(res, { data: await memberStreak(uid(req)) });
 export const activity = async (req, res) => sendSuccess(res, { data: await dashboard.activityTimeline(uid(req), q(req)) });
 
 export const listGoals = list(fitness.listGoals);

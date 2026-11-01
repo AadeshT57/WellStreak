@@ -26,6 +26,7 @@ import {
 import { ApiError } from '../utils/ApiError.js';
 import { isValidTimeZone } from '../utils/time.js';
 import { publicUser, revokeAllSessions } from './auth.service.js';
+import { memberStreak } from './streak.service.js';
 
 export async function getMe(userId) {
   const [user, profile, trainer, nutritionist, gyms] = await Promise.all([
@@ -155,7 +156,7 @@ export async function exportData(userId) {
     exportedAt: new Date().toISOString(),
     account: publicUser(user),
     profile,
-    fitness: { goals, workouts, measurements, nutritionLogs: nutrition, assignedWorkoutPlans: workoutPlans, assignedMealPlans: mealPlans },
+    fitness: { goals, workouts, measurements, nutritionLogs: nutrition, streak: await memberStreak(userId, profile?.timezone), assignedWorkoutPlans: workoutPlans, assignedMealPlans: mealPlans },
     memberships,
     attendance,
     connections,

@@ -1,8 +1,23 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
-if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+// Local only. Production, Vercel and the test runner supply their own environment
+// and must not pick up a developer's .env.local. Shell variables and dev:memory
+// win over files. Inside the files, .env.local wins over .env.
+if (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   const dotenv = await import('dotenv');
-  dotenv.config();
+  const backendRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+  const fromFiles = {};
+  for (const name of ['.env', '.env.local']) {
+    const file = path.join(backendRoot, name);
+    if (!existsSync(file)) continue;
+    Object.assign(fromFiles, dotenv.parse(readFileSync(file)));
+  }
+  for (const [key, value] of Object.entries(fromFiles)) {
+    if (process.env[key] === undefined) process.env[key] = value;
+  }
 }
 
 const optional = z

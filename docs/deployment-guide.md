@@ -142,7 +142,7 @@ Each preview gets its own URL, and the API accepts only origins listed exactly i
 
 ## 7. Prepare the database and create the first administrator
 
-Run locally against the production database. With `NODE_ENV=production` the API ignores `.env`, so the scripts read the variables pulled from Vercel:
+Run locally against the production database. With `NODE_ENV=production` the API ignores `.env` and `.env.local`, so the scripts read the variables pulled from Vercel:
 
 ```cmd
 cd /d "C:\path\to\WellStreak\backend"
@@ -173,6 +173,7 @@ Repeat the index and exercise steps with `--environment=preview` for the Preview
 - [ ] `GET /api/v1/health` returns `status: ok` and `database: connected`
 - [ ] Admin → System health shows a database latency of a few milliseconds (around 200 ms means the function is not running in `bom1`)
 - [ ] Register a new account; the verification email arrives and the link verifies the account
+- [ ] Log a workout, then confirm the dashboard streak shows 1 day and today's dot is filled. Log nothing the next day and the streak stays until that day ends in the account timezone
 - [ ] Reload while signed in; the session is restored (refresh cookie works)
 - [ ] Forgot password: the email arrives, the reset works and old sessions are signed out
 - [ ] Upload a profile photo; it appears under `wellstreak/avatars/<userId>` in Cloudinary

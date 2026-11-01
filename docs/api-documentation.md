@@ -87,7 +87,8 @@ Every route is scoped to the caller's own data.
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/dashboard` | Overview: profile targets, latest weight, weekly workouts, today's nutrition, active goals, upcoming bookings, memberships, unread notifications |
+| GET | `/dashboard` | Overview: profile targets, latest weight, weekly workouts, today's nutrition, active goals, upcoming bookings, memberships, unread notifications, and the caller's streak | 
+| GET | `/streak` | Current streak, longest streak and the last 7 days. A day counts once if it has a workout, a meal or a weigh-in, using the profile timezone. Today not logged yet does not break a streak that includes yesterday. Nothing is stored; deleting a log recalculates it |
 | GET | `/activity` | Unified timeline (workouts, measurements, meals, goals, memberships, bookings); cursor-paged with `?before=<ISO date>&limit` (≤ 50) |
 | GET / POST | `/goals` | List (`?status`) / create `{ type, title, description?, unit?, startValue?, currentValue?, targetValue?, targetDate? }` |
 | PATCH / DELETE | `/goals/:id` | Update fields; a new `currentValue` (with optional `progressNote`) appends a progress entry; `status: completed \| abandoned` |
