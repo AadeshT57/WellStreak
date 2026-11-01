@@ -13,12 +13,9 @@ FitSphere is one repository with two independently deployed applications:
 | Email | — | Brevo or Resend through a provider interface | Provider API |
 
 ```
-                 ┌─────────────────────────── Vercel: frontend project ───────────────────────────┐
-Browser ───────► │ dist/ (SPA)        /api/:path* ──rewrite──► https://<api>.vercel.app/api/:path* │
-                 └────────────────────────────────────────────────────────────────────────────────┘
-                                                        │
-                 ┌─────────────────────────── Vercel: backend project ────────────────────────────┐
-                 │ api/index.js  → Express app (helmet, CORS, JSON 200 kB limit, cookies)         │
+                 ┌──────────────────── Vercel: one project, one domain (bom1) ────────────────────┐
+Browser ───────► │ /*        frontend/dist (SPA, fallback to index.html)                          │
+                 │ /api/*    api/index.js → backend Express app (helmet, CORS, 200 kB, cookies)   │
                  │   lazy connectDB() → cached mongoose connection on globalThis                  │
                  │   /api/v1/* routes → controllers → services → models                           │
                  │ Vercel Cron → /api/v1/cron/* (Bearer CRON_SECRET)                              │
@@ -66,7 +63,7 @@ Express 5 forwards rejected promises from async handlers to the error handler, s
 | Shared state across instances | Rate limiting uses a MongoDB-backed store (`RateLimitHit` with TTL) because instances don't share memory. Only the coarse global limiter is per-instance memory |
 | Background work | Vercel Cron calls `/api/v1/cron/daily-maintenance` (02:30 UTC) and `/api/v1/cron/email-retry` (03:00 UTC). Daily schedules fit the Hobby plan |
 | Realtime | No Socket.IO server. Notifications use 30-second polling of `/notifications/unread-count`. `realtime.service.js` is the seam for adding Ably or Pusher later without touching business logic |
-| Execution limit | `maxDuration: 30` in `backend/vercel.json`; cron jobs process bounded batches |
+| Execution limit | `maxDuration: 30` in the root `vercel.json`; cron jobs process bounded batches |
 
 ### Response envelope
 

@@ -1,8 +1,20 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix backend --omit=dev && npm ci --prefix frontend",
+  "buildCommand": "npm run build --prefix frontend",
+  "outputDirectory": "frontend/dist",
+  "regions": ["bom1"],
+  "functions": {
+    "api/index.js": { "maxDuration": 30 }
+  },
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://YOUR-BACKEND-PROJECT.vercel.app/api/:path*" },
+    { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "crons": [
+    { "path": "/api/v1/cron/daily-maintenance", "schedule": "30 2 * * *" },
+    { "path": "/api/v1/cron/email-retry", "schedule": "0 3 * * *" }
   ],
   "headers": [
     {

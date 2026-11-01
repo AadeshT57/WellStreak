@@ -55,15 +55,14 @@ JavaScript (ES modules) everywhere — no TypeScript.
 - **Client:** React 19, Vite 6, Tailwind CSS 4, shadcn-style components on Radix primitives, React Router 7, TanStack Query 5, Axios, React Hook Form + Zod, Recharts, Lucide, Sonner.
 - **Server:** Node.js 20+, Express 5, Mongoose 8 (MongoDB Atlas), JWT access tokens + rotating refresh tokens in httpOnly cookies, bcrypt, Zod validation, Helmet, CORS, express-rate-limit with a MongoDB store, Cloudinary, QRCode.
 - **Testing:** Vitest, React Testing Library, Supertest, mongodb-memory-server, Playwright.
-- **Hosting:** Vercel (two projects from one repository), MongoDB Atlas, Cloudinary, Brevo or Resend.
+- **Hosting:** Vercel (one project serving the client and the API), MongoDB Atlas, Cloudinary, Brevo or Resend.
 
 ## Architecture
 
 ```
-Browser ──► Vercel (frontend project: static Vite build)
-              │  /api/*  rewrite (same-origin → first-party refresh cookie)
-              ▼
-            Vercel (backend project: Express app exported from api/index.js as one function)
+Browser ──► Vercel (one project, one domain)
+              ├─ /*      static Vite build from frontend/dist (SPA fallback to index.html)
+              └─ /api/*  api/index.js → Express app as one function (same origin → first-party refresh cookie)
               │
               ├─► MongoDB Atlas (connection cached across warm invocations)
               ├─► Cloudinary (signed direct uploads from the browser)
@@ -76,17 +75,17 @@ Routes → controllers (HTTP only) → services (business rules, authorisation, 
 
 ```
 fitsphere/
-├── frontend/               React + Vite app (Vercel project #1)
+├── vercel.json             The one Vercel project: install/build, /api rewrite, SPA fallback, crons, headers
+├── api/index.js            Vercel function entry (re-exports backend/src/app.js, no listen)
+├── frontend/               React + Vite app
 │   ├── src/
 │   │   ├── components/     UI kit (ui/), layout, shared widgets
 │   │   ├── context/        AuthContext (session + active role)
 │   │   ├── features/       auth, landing, member, discover, shared, gym, professional, admin
 │   │   ├── lib/            api client, hooks, constants, utils, uploads
 │   │   └── test/           Vitest setup
-│   ├── e2e/                Playwright specs
-│   └── vercel.json         SPA fallback + /api rewrite to the backend
-├── backend/                Express API (Vercel project #2)
-│   ├── api/index.js        Vercel function entry (exports the app, no listen)
+│   └── e2e/                Playwright specs
+├── backend/                Express API
 │   ├── src/
 │   │   ├── app.js          Express app (security middleware, routes, errors)
 │   │   ├── server.js       Local dev entry (app.listen)
@@ -94,8 +93,7 @@ fitsphere/
 │   │   ├── routes/ controllers/ services/ validators/ middleware/ models/
 │   │   ├── emails/         provider abstraction + HTML templates
 │   │   └── scripts/        seed, create-admin, sync-indexes, dev-memory
-│   ├── tests/              Vitest + Supertest suites
-│   └── vercel.json         rewrite to the function + cron schedules
+│   └── tests/              Vitest + Supertest suites
 └── docs/                   architecture, database schema, API, deployment
 ```
 
@@ -203,7 +201,7 @@ The server validates all of these with Zod at startup and refuses to boot with a
 
 | Variable | Notes |
 |---|---|
-| `VITE_API_BASE_URL` | Keep `/api/v1` (recommended). Vite proxies it locally; `frontend/vercel.json` rewrites it to the backend in production |
+| `VITE_API_BASE_URL` | Keep `/api/v1` (the default). Vite proxies it locally; in production the same Vercel project serves it |
 | `VITE_SUPPORT_EMAIL` | Contact and grievance address shown in the footer, Privacy Policy and Terms (defaults to `support@fitsphere.app`) |
 
 Never commit `.env` files. Configure separate values for local, Vercel **Preview** and Vercel **Production** (different databases and secrets).
@@ -265,18 +263,18 @@ gh repo create fitsphere --private --source=. --push   # or create the repo on g
 
 ## Vercel deployment
 
-Two Vercel projects point at the **same repository**:
+**One Vercel project** serves both the client and the API from the same domain. Everything is configured in the root `vercel.json`, so the project settings stay at their defaults:
 
-| Project | Root directory | Framework | Build | Output |
-|---|---|---|---|---|
-| `fitsphere-api` | `backend` | Other | *(none)* | *(none)* |
-| `fitsphere` | `frontend` | Vite | `npm run build` | `dist` |
+| Setting | Value |
+|---|---|
+| Root directory | repository root (leave empty) |
+| Framework preset | Other |
+| Install / build / output | from `vercel.json` (installs both apps, builds `frontend/`, serves `frontend/dist`) |
+| Function | `api/index.js` (the Express app), region `bom1` (Mumbai, next to Atlas `ap-south-1`) |
 
-1. Deploy the **API** first, add every server variable for Preview and Production, then open `https://<api>.vercel.app/api/v1/health`.
-2. Edit `frontend/vercel.json` and replace `YOUR-BACKEND-PROJECT` with the API's production hostname.
-3. Deploy the **client** with `VITE_API_BASE_URL=/api/v1`.
-4. Set the API's `CLIENT_URL` to the client's production URL (add preview URLs if you want previews to work end-to-end) and redeploy the API.
-5. Build indexes (`sync-indexes`), load the system exercise library (`seed-exercises`) and create an admin (`create-admin`) by running the scripts locally with the production variables pulled from Vercel (`node --env-file=.env.production.local …`, described in the deployment guide).
+1. Import the repository once, add every server variable plus `VITE_SUPPORT_EMAIL` for Preview and Production, and deploy.
+2. Set `CLIENT_URL` to the project's production URL (and custom domain), then redeploy. Open `https://<project>.vercel.app/api/v1/health`.
+3. Build indexes (`sync-indexes`), load the system exercise library (`seed-exercises`) and create an admin (`create-admin`) by running the scripts locally with the production variables pulled from Vercel (`node --env-file=.env.production.local …`, described in the deployment guide).
 
 Full step-by-step instructions, cron notes and a verification checklist are in [docs/deployment-guide.md](docs/deployment-guide.md).
 
@@ -293,7 +291,7 @@ Full step-by-step instructions, cron notes and a verification checklist are in [
 | `E11000 duplicate key` after deploying to a new database | Run `npm run sync-indexes` against that database |
 | `Transaction numbers are only allowed on a replica set` | Use Atlas or a local replica set (`npm run dev:memory` provides one) |
 | `429 Too many …` while testing | Rate limits are intentional. Wait for the window to reset, or use `npm run dev:memory` for automated runs |
-| Cron jobs never run on Vercel Hobby | Hobby allows daily crons only; schedules in `backend/vercel.json` are daily |
+| Cron jobs never run on Vercel Hobby | Hobby allows daily crons only; schedules in the root `vercel.json` are daily |
 | Camera scanner missing on attendance page | `BarcodeDetector` is available in Chrome/Edge/Android; other browsers use manual pass-code entry |
 
 ## Further documentation

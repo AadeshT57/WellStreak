@@ -1,4 +1,4 @@
-// Local development entry point only. Production runs through api/index.js on Vercel.
+// Local development entry point only. Production runs through the repository-root api/index.js on Vercel.
 import app from './app.js';
 import { connectDB } from './config/db.js';
 import { env } from './config/env.js';
