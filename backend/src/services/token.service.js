@@ -19,7 +19,7 @@ export function verifyRefreshJwt(token) {
 }
 
 /** Creates a refresh token and persists only its hash. */
-export async function createRefreshSession(user, { family = randomToken(16), userAgent, session } = {}) {
+export async function createRefreshSession(user, { family = randomToken(16), userAgent, session, persistent = false } = {}) {
   const token = jwt.sign({ sub: String(user._id), fam: family, jti: randomToken(24) }, env.JWT_REFRESH_SECRET, {
     algorithm: 'HS256',
     expiresIn: Math.floor(env.refreshTokenTtlMs / 1000),
@@ -35,6 +35,7 @@ export async function createRefreshSession(user, { family = randomToken(16), use
         expiresAt: new Date(Date.now() + env.refreshTokenTtlMs),
         userAgent: userAgent?.slice(0, 300),
         lastUsedAt: new Date(),
+        persistent,
       },
     ],
     session ? { session } : undefined,
@@ -42,7 +43,7 @@ export async function createRefreshSession(user, { family = randomToken(16), use
   return token;
 }
 
-export function refreshCookieOptions() {
+function baseCookieOptions() {
   const sameSite = env.COOKIE_SAMESITE;
   return {
     httpOnly: true,
@@ -50,15 +51,17 @@ export function refreshCookieOptions() {
     sameSite,
     path: '/api/v1/auth',
     domain: env.COOKIE_DOMAIN,
-    maxAge: env.refreshTokenTtlMs,
   };
 }
 
-export function setRefreshCookie(res, token) {
-  res.cookie(REFRESH_COOKIE, token, refreshCookieOptions());
+/**
+ * A kept session survives a browser restart until the refresh token expires. Otherwise no
+ * Max-Age is sent, so the browser drops the cookie when it closes.
+ */
+export function setRefreshCookie(res, token, { persistent = false } = {}) {
+  res.cookie(REFRESH_COOKIE, token, { ...baseCookieOptions(), ...(persistent ? { maxAge: env.refreshTokenTtlMs } : {}) });
 }
 
 export function clearRefreshCookie(res) {
-  const { maxAge: _maxAge, ...opts } = refreshCookieOptions();
-  res.clearCookie(REFRESH_COOKIE, opts);
+  res.clearCookie(REFRESH_COOKIE, baseCookieOptions());
 }

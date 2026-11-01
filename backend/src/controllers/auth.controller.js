@@ -5,11 +5,11 @@ import { REFRESH_COOKIE, clearRefreshCookie, setRefreshCookie } from '../service
 import { logger } from '../utils/logger.js';
 import { sendSuccess } from '../utils/response.js';
 
-const meta = (req) => ({ userAgent: req.headers['user-agent'], ip: req.ip });
+const meta = (req) => ({ userAgent: req.headers['user-agent'], ip: req.ip, refreshToken: req.cookies?.[REFRESH_COOKIE] });
 
 function respondWithSession(res, session, { status = 200, message }) {
-  const { refreshToken, ...data } = session;
-  setRefreshCookie(res, refreshToken);
+  const { refreshToken, persistent, ...data } = session;
+  setRefreshCookie(res, refreshToken, { persistent });
   return sendSuccess(res, { status, message, data });
 }
 
@@ -79,7 +79,7 @@ const loginRedirect = (code) => `${env.appUrl}/login?error=${encodeURIComponent(
 
 export function googleStart(req, res) {
   if (!env.googleEnabled) return res.redirect(302, loginRedirect('google_disabled'));
-  const { url, cookieValue } = beginGoogleAuth({ next: req.query.next });
+  const { url, cookieValue } = beginGoogleAuth({ next: req.query.next, remember: req.query.remember === '1' });
   res.cookie(OAUTH_COOKIE, cookieValue, { ...oauthCookieOptions(), maxAge: OAUTH_TTL_MS });
   return res.redirect(302, url);
 }
@@ -88,12 +88,12 @@ export async function googleCallback(req, res) {
   res.clearCookie(OAUTH_COOKIE, oauthCookieOptions());
   if (!env.googleEnabled) return res.redirect(302, loginRedirect('google_disabled'));
   try {
-    const { user, isNew, next } = await completeGoogleAuth(
+    const { user, isNew, next, remember } = await completeGoogleAuth(
       { code: req.query.code, state: req.query.state, error: req.query.error, cookie: req.cookies?.[OAUTH_COOKIE] },
       req,
     );
-    const { refreshToken } = await authService.buildSession(user, meta(req));
-    setRefreshCookie(res, refreshToken);
+    const { refreshToken, persistent } = await authService.buildSession(user, meta(req), undefined, { persistent: remember === true });
+    setRefreshCookie(res, refreshToken, { persistent });
     const destination = isNew ? '/app/onboarding' : next;
     return res.redirect(302, `${env.appUrl}/auth/google/complete?next=${encodeURIComponent(destination)}`);
   } catch (err) {

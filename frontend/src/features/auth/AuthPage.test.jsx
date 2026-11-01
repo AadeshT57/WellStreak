@@ -94,7 +94,7 @@ describe('Sign in', () => {
     await userEvent.type(screen.getByLabelText('Email'), 'aarav@wellstreak.dev');
     await userEvent.type(screen.getByLabelText('Password'), 'Demo@12345');
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }));
-    await waitFor(() => expect(login).toHaveBeenCalledWith({ email: 'aarav@wellstreak.dev', password: 'Demo@12345' }));
+    await waitFor(() => expect(login).toHaveBeenCalledWith({ email: 'aarav@wellstreak.dev', password: 'Demo@12345', rememberMe: false }));
     expect(await screen.findByText('Dashboard')).toBeInTheDocument();
   });
 

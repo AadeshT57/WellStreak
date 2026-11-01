@@ -33,10 +33,14 @@ function GoogleMark() {
 }
 
 /** Full-page navigation to the backend, which redirects to Google. Hidden when Google sign-in is not configured. */
-export function GoogleButton({ label = 'Continue with Google', next }) {
+export function GoogleButton({ label = 'Continue with Google', next, rememberMe = false }) {
   const { data } = usePlatformConfig();
   if (!data?.googleEnabled) return null;
-  const href = `${API_BASE_URL}/auth/google/start${next ? `?next=${encodeURIComponent(safeNext(next))}` : ''}`;
+  const params = new URLSearchParams();
+  if (next) params.set('next', safeNext(next));
+  if (rememberMe) params.set('remember', '1');
+  const query = params.toString();
+  const href = `${API_BASE_URL}/auth/google/start${query ? `?${query}` : ''}`;
   return (
     <div className="flex flex-col gap-2">
       <a href={href} className={cn(buttonVariants({ variant: 'secondary' }), 'h-9 w-full')}>

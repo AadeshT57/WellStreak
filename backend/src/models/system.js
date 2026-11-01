@@ -30,6 +30,8 @@ const refreshTokenSessionSchema = new Schema(
     // All tokens issued from the same login share a family; reuse of a rotated token revokes the family.
     family: { type: String, required: true, index: true },
     expiresAt: { type: Date, required: true },
+    // Survives a browser restart. Left unset on sessions created before the option existed.
+    persistent: { type: Boolean },
     revokedAt: Date,
     replacedAt: Date,
     userAgent: { type: String, maxlength: 300 },

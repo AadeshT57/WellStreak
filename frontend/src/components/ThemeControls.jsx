@@ -30,12 +30,12 @@ export function ThemeToggle({ className }) {
   );
 }
 
-/** Segmented light / dark / system control for the footer and settings. */
+/** Text choices for light, dark and system. The selected choice is a solid pill. */
 export function ThemePicker({ compact = false, className }) {
   const { choice, setTheme } = useTheme();
   return (
-    <div role="radiogroup" aria-label="Colour theme" className={cn('inline-flex rounded-lg border border-border bg-card p-1', className)}>
-      {OPTIONS.map(({ value, label, icon: Icon }) => {
+    <div role="radiogroup" aria-label="Colour theme" className={cn('inline-flex flex-wrap', compact ? 'gap-1' : 'gap-2', className)}>
+      {OPTIONS.map(({ value, label }) => {
         const active = choice === value;
         return (
           <button
@@ -43,17 +43,14 @@ export function ThemePicker({ compact = false, className }) {
             type="button"
             role="radio"
             aria-checked={active}
-            aria-label={label}
-            title={label}
             onClick={() => setTheme(value)}
             className={cn(
-              'inline-flex cursor-pointer items-center gap-1.5 rounded-md text-sm font-medium transition-colors',
-              compact ? 'size-8 justify-center' : 'px-3 py-1.5',
-              active ? 'bg-primary-soft text-primary' : 'text-muted-foreground hover:bg-elevated hover:text-foreground',
+              'cursor-pointer rounded-md border font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+              compact ? 'px-2 py-1 text-xs' : 'px-3 py-1.5 text-sm',
+              active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-muted-foreground hover:text-foreground',
             )}
           >
-            <Icon className="size-4" aria-hidden />
-            {!compact && label}
+            {label}
           </button>
         );
       })}

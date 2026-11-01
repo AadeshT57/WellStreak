@@ -58,11 +58,12 @@ describe('independent member fitness tracking', () => {
 
   it('exports personal data', async () => {
     const member = await createUser();
-    const res = await api().get('/api/v1/users/me/export').set(bearer(member.token));
+    const res = await api().get('/api/v1/users/me/export').set(bearer(member.token)).responseType('blob');
     expect(res.status).toBe(200);
-    expect(res.body.data.account.email).toBe(member.email);
-    expect(res.body.data.account.passwordHash).toBeUndefined();
-    expect(res.body.data.fitness.streak.current).toBe(0);
+    expect(res.headers['content-type']).toMatch(/spreadsheetml/);
+    expect(res.headers['content-disposition']).toMatch(/\.xlsx/);
+    const bytes = Buffer.isBuffer(res.body) ? res.body : Buffer.from(res.body);
+    expect(bytes.subarray(0, 2).toString()).toBe('PK');
   });
 });
 

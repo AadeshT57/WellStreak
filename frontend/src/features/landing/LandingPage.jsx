@@ -352,7 +352,7 @@ export default function LandingPage() {
             </div>
             <Button asChild size="lg" className="shrink-0">
               <Link to={authed ? '/app' : '/register'}>
-                {authed ? 'Open dashboard' : 'Get started for free'} <ArrowRight />
+                {authed ? 'Open dashboard' : 'Create your free account'} <ArrowRight />
               </Link>
             </Button>
           </div>

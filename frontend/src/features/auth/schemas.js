@@ -8,7 +8,11 @@ export const passwordField = z
   .regex(/[A-Za-z]/, 'Password must contain a letter')
   .regex(/\d/, 'Password must contain a number');
 
-export const loginSchema = z.object({ email: emailField, password: z.string().min(1, 'Password is required') });
+export const loginSchema = z.object({
+  email: emailField,
+  password: z.string().min(1, 'Password is required'),
+  rememberMe: z.boolean().optional(),
+});
 
 export const registerSchema = z
   .object({

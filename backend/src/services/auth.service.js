@@ -35,12 +35,13 @@ export function publicUser(user) {
   };
 }
 
-export async function buildSession(user, meta, family) {
-  const refreshToken = await createRefreshSession(user, { family, userAgent: meta?.userAgent });
+export async function buildSession(user, meta, family, { persistent = false } = {}) {
+  const refreshToken = await createRefreshSession(user, { family, userAgent: meta?.userAgent, persistent });
   return {
     accessToken: signAccessToken(user),
     accessTokenExpiresIn: Math.floor(env.accessTokenTtlMs / 1000),
     refreshToken,
+    persistent,
     user: publicUser(user),
   };
 }
@@ -78,7 +79,7 @@ export async function register({ name, email, password, timezone }, meta) {
   return buildSession(user, meta);
 }
 
-export async function login({ email, password }, meta) {
+export async function login({ email, password, rememberMe }, meta) {
   const user = await User.findOne({ email }).select('+passwordHash +tokenVersion');
   const valid = await bcrypt.compare(password, user?.passwordHash || DUMMY_HASH);
   if (!user || !valid) throw ApiError.unauthorized('Incorrect email or password', 'INVALID_CREDENTIALS');
@@ -94,7 +95,7 @@ export async function login({ email, password }, meta) {
   }
   user.lastLoginAt = new Date();
   await user.save();
-  return buildSession(user, meta);
+  return buildSession(user, meta, undefined, { persistent: rememberMe === true });
 }
 
 export async function refresh(token, meta) {
@@ -132,7 +133,8 @@ export async function refresh(token, meta) {
   );
   if (!claimed) throw ApiError.unauthorized('Session refresh already in progress', 'REFRESH_RACE');
 
-  return buildSession(user, meta, current.family);
+  // Sessions created before this flag existed were persistent cookies.
+  return buildSession(user, meta, current.family, { persistent: current.persistent !== false });
 }
 
 export async function logout(token) {
@@ -203,6 +205,9 @@ export async function changePassword(userId, { currentPassword, newPassword }, m
   user.passwordHash = await hashPassword(newPassword);
   user.passwordChangedAt = new Date();
   await user.save();
+  const currentToken = meta?.refreshToken;
+  const current = currentToken ? await RefreshTokenSession.findOne({ tokenHash: sha256(currentToken) }).select('persistent').lean() : null;
+  const persistent = current ? current.persistent !== false : false;
   await revokeAllSessions(user._id);
   const fresh = await User.findById(userId).select('+tokenVersion');
   await notify({
@@ -213,7 +218,7 @@ export async function changePassword(userId, { currentPassword, newPassword }, m
     body: 'Your password was changed and other sessions were signed out.',
     email: { template: 'passwordChanged' },
   });
-  return buildSession(fresh, meta);
+  return buildSession(fresh, meta, undefined, { persistent });
 }
 
 /** One entry per signed-in device: the live (unrevoked) token of each session family. */

@@ -37,12 +37,12 @@ export function safeNext(next) {
   return next.slice(0, 200);
 }
 
-export function beginGoogleAuth({ next } = {}) {
+export function beginGoogleAuth({ next, remember = false } = {}) {
   const state = randomToken(24);
   const verifier = randomToken(48);
   const nonce = randomToken(24);
   const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
-  const payload = Buffer.from(JSON.stringify({ state, verifier, nonce, next: safeNext(next), exp: Date.now() + OAUTH_TTL_MS })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ state, verifier, nonce, next: safeNext(next), remember: remember === true, exp: Date.now() + OAUTH_TTL_MS })).toString('base64url');
 
   const url = new URL(AUTH_URL);
   url.search = new URLSearchParams({
@@ -198,5 +198,5 @@ export async function completeGoogleAuth({ code, state, error, cookie }, req) {
   const identity = parseIdToken(idToken, saved.nonce);
   const result = await resolveGoogleUser(identity, req);
   const fresh = await User.findById(result.user._id).select('+tokenVersion');
-  return { user: fresh, isNew: result.isNew, next: saved.next };
+  return { user: fresh, isNew: result.isNew, next: saved.next, remember: saved.remember === true };
 }

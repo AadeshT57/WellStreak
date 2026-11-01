@@ -77,7 +77,7 @@ Passwords: 8–128 characters, at least one letter and one number.
 | GET | `/me/roles` | User | Roles plus professional verification status |
 | POST | `/me/roles` | Verified | `{ role: "trainer" \| "nutritionist" }`: adds the role and creates an unverified profile. `gym_owner` is granted by registering a gym; `admin` is never self-assignable |
 | PATCH | `/me/notification-preferences` | User | `{ email?: { <category>: bool }, inApp?: { … } }`; `account` cannot be muted |
-| GET | `/me/export` | User | JSON export of the caller's personal data |
+| GET | `/me/export` | User | Excel workbook of the caller's personal data |
 | POST | `/me/deactivate` | User + CSRF | `{ password }` (Google-only accounts send `{ confirmation: "CONFIRM" }`); signs out everywhere |
 | POST | `/me/deletion-request` | User + CSRF | Same body as deactivate; data is erased after the grace period |
 

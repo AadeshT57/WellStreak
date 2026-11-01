@@ -1,3 +1,4 @@
+import { buildExportWorkbook } from '../services/exportWorkbook.js';
 import * as userService from '../services/user.service.js';
 import { clearRefreshCookie } from '../services/token.service.js';
 import { sendSuccess } from '../utils/response.js';
@@ -39,7 +40,9 @@ export async function requestDeletion(req, res) {
 }
 
 export async function exportData(req, res) {
-  const data = await userService.exportData(req.user.id);
-  res.setHeader('Content-Disposition', 'attachment; filename="wellstreak-data-export.json"');
-  return sendSuccess(res, { message: 'Data export generated', data });
+  const buffer = await buildExportWorkbook(req.user.id);
+  const filename = `wellstreak-export-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  return res.send(Buffer.from(buffer));
 }

@@ -18,7 +18,13 @@ export const registerSchema = z
   })
   .strict();
 
-export const loginSchema = z.object({ email, password: z.string().min(1, 'Password is required').max(128) }).strict();
+export const loginSchema = z
+  .object({
+    email,
+    password: z.string().min(1, 'Password is required').max(128),
+    rememberMe: z.boolean().optional().default(false),
+  })
+  .strict();
 
 export const tokenSchema = z.object({ token: z.string().min(20).max(200) }).strict();
 

@@ -198,5 +198,5 @@ Indexes: `{ professional, startAt }` **unique where `blocksSlot: true`** (databa
 - Lists are paginated (`page`, `limit`, maximum 100) and return `meta { page, limit, total, totalPages }`.
 - Soft states are used where history matters (memberships, connections, grants, bookings change status instead of being deleted). Personal logs are hard-deleted when the user deletes them.
 - Account deletion: `deletion-request` marks the user. After `deletionGraceDays` the daily cron deletes their profile, goals, workouts, measurements, nutrition logs, notifications and assigned plans, revokes grants and connections, cancels open memberships and anonymises the `User` document. Audit logs keep only the user ID.
-- `GET /users/me/export` returns the user's own data as JSON.
+- `GET /users/me/export` returns the user's own data as an Excel workbook.
 - No exact member location is stored; only an optional city/state the member chooses to provide.

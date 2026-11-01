@@ -62,6 +62,11 @@ describe('login and logout', () => {
     const ok = await api().post('/api/v1/auth/login').set(browser).send({ email, password });
     expect(ok.status).toBe(200);
     expect(ok.body.data.accessToken).toBeTruthy();
+    expect(cookieFrom(ok)).not.toMatch(/Max-Age=/i);
+
+    const kept = await api().post('/api/v1/auth/login').set(browser).send({ email, password, rememberMe: true });
+    expect(kept.status).toBe(200);
+    expect(cookieFrom(kept)).toMatch(/Max-Age=/i);
 
     const wrong = await api().post('/api/v1/auth/login').set(browser).send({ email, password: 'WrongPass1' });
     const unknown = await api().post('/api/v1/auth/login').set(browser).send({ email: uniqueEmail(), password: 'WrongPass1' });
