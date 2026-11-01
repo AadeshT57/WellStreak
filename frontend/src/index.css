@@ -135,6 +135,28 @@
   }
 }
 
+/*
+ * The closed select uses theme tokens. The opened list is a native popup, and on Windows
+ * that popup does not pick up a CSS-variable text color, so the choices render black on
+ * the dark list. These rules stay outside @layer so they win over the browser's option colors.
+ */
+select option {
+  background-color: #1e293b;
+  color: #f8fafc;
+}
+select option:checked {
+  background-color: #166534;
+  color: #f8fafc;
+}
+html[data-theme='light'] select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+html[data-theme='light'] select option:checked {
+  background-color: #dcfce7;
+  color: #0f172a;
+}
+
 @utility scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--color-input) transparent;
