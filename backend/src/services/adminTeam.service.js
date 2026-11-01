@@ -34,7 +34,7 @@ export async function listTeam() {
 /** Promotes an existing, verified, password-holding account to administrator. */
 export async function addAdmin(req, { email, permissions }) {
   const user = await User.findOne({ email }).select('+passwordHash');
-  if (!user) throw ApiError.notFound('No WellSphere account uses this email. Ask them to register first.');
+  if (!user) throw ApiError.notFound('No WellStreak account uses this email. Ask them to register first.');
   if (user.roles.includes(ROLES.ADMIN)) throw ApiError.conflict('This account is already an administrator');
   if (user.status !== 'active' || !user.emailVerified) throw ApiError.badRequest('Only active accounts with a verified email can become administrators');
   // Admins cannot use Google sign-in, so they need a password before they can sign in to the admin portal.
@@ -48,7 +48,7 @@ export async function addAdmin(req, { email, permissions }) {
     userId: user._id,
     type: 'account.admin_granted',
     category: 'account',
-    title: 'You are now a WellSphere administrator',
+    title: 'You are now a WellStreak administrator',
     body: 'Switch to the Admin role from the role switcher to open the admin portal.',
     link: '/app/admin',
   });

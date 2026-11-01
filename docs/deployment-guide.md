@@ -1,6 +1,6 @@
 # Deployment guide
 
-WellSphere deploys as **one Vercel project** from one GitHub repository. The root `vercel.json` configures everything:
+WellStreak deploys as **one Vercel project** from one GitHub repository. The root `vercel.json` configures everything:
 
 - The static Vite build (`frontend/dist`) is served for every page, with a fallback to `index.html` so deep links such as `/app/workouts` work.
 - Every `/api/*` request goes to one serverless function, `api/index.js`, which exports the Express app from `backend/src/app.js`.
@@ -16,7 +16,7 @@ Follow the steps in order; later steps use values from earlier ones. Commands ar
 ## 1. GitHub
 
 ```cmd
-cd /d "C:\path\to\WellSphere"
+cd /d "C:\path\to\WellStreak"
 git status --ignored
 git push -u origin main
 ```
@@ -26,17 +26,17 @@ git push -u origin main
 ## 2. MongoDB Atlas (Mumbai, ap-south-1)
 
 ### 2.1 Project and cluster
-1. Sign up at [cloud.mongodb.com](https://cloud.mongodb.com) and create a project named `WellSphere`.
+1. Sign up at [cloud.mongodb.com](https://cloud.mongodb.com) and create a project named `WellStreak`.
 2. **Create** a cluster:
    - Tier: **M0 Free** to start (512 MB, shared, no automated backups), **Flex** for light production, **M10+** for real traffic. You can upgrade later without changing the connection string.
    - Provider **AWS**, region **Mumbai (ap-south-1)**. If M0 is not offered in Mumbai, choose Flex.
-   - Name it `wellsphere-prod` (cannot be renamed). Untick "Preload sample dataset".
+   - Name it `wellstreak-prod` (cannot be renamed). Untick "Preload sample dataset".
 
 ### 2.2 Database users (Security → Database Access)
-1. **Add New Database User**, authentication **Password**, username `wellsphere_prod`.
+1. **Add New Database User**, authentication **Password**, username `wellstreak_prod`.
 2. **Autogenerate Secure Password** and copy it. Letters and digits only are easiest: `@ : / ? # %` must be URL-encoded in the connection string, and `%` is mangled by cmd.
-3. Privileges: **Specific Privileges → `readWrite` on database `wellsphere`**. Not "Atlas admin".
-4. For Preview deployments, create `wellsphere_preview` with `readWrite` on `wellsphere_preview` only.
+3. Privileges: **Specific Privileges → `readWrite` on database `wellstreak`**. Not "Atlas admin".
+4. For Preview deployments, create `wellstreak_preview` with `readWrite` on `wellstreak_preview` only.
 
 ### 2.3 Network access (Security → Network Access)
 Add **`0.0.0.0/0`**. Vercel functions have no fixed outbound IPs, so they cannot be allow-listed. Protection comes from the strong unique password, TLS (always on) and users scoped to one database. Fixed IPs require Atlas Private Endpoints (M10+) or Vercel Secure Compute (Enterprise).
@@ -45,21 +45,21 @@ Add **`0.0.0.0/0`**. Vercel functions have no fixed outbound IPs, so they cannot
 **Database → Connect → Drivers → Node.js**, copy the SRV string, put in the password and add the database name before `?`:
 
 ```
-mongodb+srv://wellsphere_prod:<PASSWORD>@wellsphere-prod.abcde.mongodb.net/wellsphere?retryWrites=true&w=majority&appName=wellsphere
+mongodb+srv://wellstreak_prod:<PASSWORD>@wellstreak-prod.abcde.mongodb.net/wellstreak?retryWrites=true&w=majority&appName=wellstreak
 ```
 
-Without `/wellsphere`, Mongoose writes to a database named `test`. The Preview string uses `wellsphere_preview` and its own user.
+Without `/wellstreak`, Mongoose writes to a database named `test`. The Preview string uses `wellstreak_preview` and its own user.
 
 Test it from `backend/` (no extra tools needed):
 
 ```cmd
-cd /d "C:\path\to\WellSphere\backend"
-set "MONGODB_URI=mongodb+srv://wellsphere_prod:<PASSWORD>@wellsphere-prod.abcde.mongodb.net/wellsphere?retryWrites=true&w=majority"
+cd /d "C:\path\to\WellStreak\backend"
+set "MONGODB_URI=mongodb+srv://wellstreak_prod:<PASSWORD>@wellstreak-prod.abcde.mongodb.net/wellstreak?retryWrites=true&w=majority"
 node -e "import('mongoose').then(async ({ default: m }) => { await m.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 }); console.log('Connected to database:', m.connection.name, await m.connection.db.admin().ping()); await m.disconnect(); }).catch((e) => { console.error('Failed:', e.message); process.exit(1); })"
 set "MONGODB_URI="
 ```
 
-Expected: `Connected to database: wellsphere { ok: 1 }`. `bad auth` means wrong credentials; `ENOTFOUND` a wrong host; a timeout means Network Access is missing `0.0.0.0/0`.
+Expected: `Connected to database: wellstreak { ok: 1 }`. `bad auth` means wrong credentials; `ENOTFOUND` a wrong host; a timeout means Network Access is missing `0.0.0.0/0`.
 
 **Never run `npm run seed` against Preview or Production.** It creates accounts with published demo passwords, and refuses to run unless `NODE_ENV=development`.
 
@@ -77,7 +77,7 @@ Choose one provider and verify your sending domain (DKIM/DMARC records) or at le
 - **Brevo:** **SMTP & API → API keys → Generate**. Set `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`.
 - **Resend:** **Domains → Add domain**, wait for "Verified", then **API Keys → Create**. Set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`.
 
-Also set `EMAIL_FROM="WellSphere <no-reply@yourdomain.com>"`. `EMAIL_PROVIDER=console` is for local development only; the API refuses to start with it in production.
+Also set `EMAIL_FROM="WellStreak <no-reply@yourdomain.com>"`. `EMAIL_PROVIDER=console` is for local development only; the API refuses to start with it in production.
 
 ## 5. Google sign-in (optional)
 
@@ -90,7 +90,7 @@ In Google Cloud Console create an OAuth client (Web application) and add the aut
 
    | Setting | Value |
    |---|---|
-   | Project name | `wellsphere` |
+   | Project name | `wellstreak` |
    | Root directory | leave empty (repository root) |
    | Framework preset | Other |
    | Build / output / install commands | leave as default; `vercel.json` overrides them |
@@ -103,7 +103,7 @@ In Google Cloud Console create an OAuth client (Web application) and add the aut
    | Key | Production value |
    |---|---|
    | `NODE_ENV` | `production` |
-   | `CLIENT_URL` | `https://wellsphere.vercel.app` (your production URL; comma-separate a custom domain) |
+   | `CLIENT_URL` | `https://wellstreak.vercel.app` (your production URL; comma-separate a custom domain) |
    | `MONGODB_URI` | production connection string from 2.4 |
    | `JWT_ACCESS_SECRET` | 96 hex characters (unique) |
    | `JWT_REFRESH_SECRET` | 96 hex characters (unique) |
@@ -123,16 +123,16 @@ In Google Cloud Console create an OAuth client (Web application) and add the aut
    ```
    Use different secrets for Preview and Production. **Never set `RELAX_RATE_LIMITS`.** `VITE_API_BASE_URL` is not needed; it defaults to `/api/v1`.
 
-4. **Deploy**, then open `https://wellsphere.vercel.app/api/v1/health`:
+4. **Deploy**, then open `https://wellstreak.vercel.app/api/v1/health`:
    ```
-   {"success":true,"message":"WellSphere API is healthy","data":{"status":"ok","database":"connected",...}}
+   {"success":true,"message":"WellStreak API is healthy","data":{"status":"ok","database":"connected",...}}
    ```
    `database: "unreachable"` means Atlas network access or credentials are wrong. A crash means environment validation failed: open **Deployments → (latest) → Logs** for the list of invalid keys.
 
 5. If you add a custom domain (**Settings → Domains**), add it to `CLIENT_URL` and redeploy. Environment changes apply only to new deployments.
 
 ### Preview deployments
-Each preview gets its own URL, and the API accepts only origins listed exactly in `CLIENT_URL`. Use the stable branch URL (for example `https://wellsphere-git-develop-<team>.vercel.app`) in the **Preview** `CLIENT_URL`, with the Preview database and secrets.
+Each preview gets its own URL, and the API accepts only origins listed exactly in `CLIENT_URL`. Use the stable branch URL (for example `https://wellstreak-git-develop-<team>.vercel.app`) in the **Preview** `CLIENT_URL`, with the Preview database and secrets.
 
 ### How the function works
 - `api/index.js` re-exports the Express app; there is no `app.listen()` (that is only in `backend/src/server.js` for local development).
@@ -145,7 +145,7 @@ Each preview gets its own URL, and the API accepts only origins listed exactly i
 Run locally against the production database. With `NODE_ENV=production` the API ignores `.env`, so the scripts read the variables pulled from Vercel:
 
 ```cmd
-cd /d "C:\path\to\WellSphere\backend"
+cd /d "C:\path\to\WellStreak\backend"
 npx vercel link
 npx vercel env pull .env.production.local --environment=production
 
@@ -162,7 +162,7 @@ set "ADMIN_PASSWORD="
 del .env.production.local
 ```
 
-- `vercel link`: select the `wellsphere` project.
+- `vercel link`: select the `wellstreak` project.
 - Indexes enforce double-booking prevention, one open membership per gym, one check-in per day and token lookups.
 - `create-admin` makes a super administrator (all permissions, including managing other admins). If the email already has an account, the admin role is added to it; otherwise a verified account is created (password of at least 12 characters). The action is written to the audit log. Further admins are added in the app under **Admin → Team**.
 
@@ -175,7 +175,7 @@ Repeat the index and exercise steps with `--environment=preview` for the Preview
 - [ ] Register a new account; the verification email arrives and the link verifies the account
 - [ ] Reload while signed in; the session is restored (refresh cookie works)
 - [ ] Forgot password: the email arrives, the reset works and old sessions are signed out
-- [ ] Upload a profile photo; it appears under `wellsphere/avatars/<userId>` in Cloudinary
+- [ ] Upload a profile photo; it appears under `wellstreak/avatars/<userId>` in Cloudinary
 - [ ] Register a gym; it is pending and not in Discover. Approve it as admin; the owner is notified and it appears in Discover
 - [ ] Create a plan, request membership from another account, approve it as the owner
 - [ ] Check in a member's digital pass; a second check-in returns "already checked in"
@@ -186,7 +186,7 @@ Repeat the index and exercise steps with `--environment=preview` for the Preview
 The Playwright suite can run against a deployment, but only against a Preview environment seeded with demo data (never production):
 
 ```cmd
-cd /d "C:\path\to\WellSphere\frontend"
+cd /d "C:\path\to\WellStreak\frontend"
 set "E2E_BASE_URL=https://<preview-url>"
 npm run test:e2e
 set "E2E_BASE_URL="

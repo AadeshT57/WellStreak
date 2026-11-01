@@ -133,7 +133,7 @@ export async function resolveGoogleUser(identity, req) {
       await audit(req, 'auth.google_rejected', { targetType: 'user', targetId: user._id, metadata: { reason } });
       throw new GoogleAuthError(code);
     };
-    // Administrators must use their password so their access stays tied to a credential WellSphere controls.
+    // Administrators must use their password so their access stays tied to a credential WellStreak controls.
     if (user.roles.includes(ROLES.ADMIN)) await reject('google_not_allowed', 'admin_account');
     if (user.status === 'suspended') await reject('account_inactive', 'suspended');
     if (user.googleSub && user.googleSub !== identity.sub) await reject('google_mismatch', 'different_google_account');
@@ -181,7 +181,7 @@ export async function resolveGoogleUser(identity, req) {
     userId: created._id,
     type: 'account.welcome',
     category: 'account',
-    title: 'Welcome to WellSphere',
+    title: 'Welcome to WellStreak',
     body: 'Complete your profile to personalise your dashboard.',
     link: '/app/onboarding',
     email: { template: 'welcome' },

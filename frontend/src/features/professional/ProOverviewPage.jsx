@@ -15,7 +15,7 @@ function VerificationNotice({ status, type }) {
   const copy = {
     unverified: 'Complete your profile and submit it for verification to appear in discovery.',
     pending: 'Your profile is under review. You can still work with existing clients.',
-    more_info_requested: 'The WellSphere team requested more information about your profile.',
+    more_info_requested: 'The WellStreak team requested more information about your profile.',
     rejected: 'Your verification was not approved. Update your profile and resubmit.',
     suspended: 'Your professional profile is suspended. Contact support for help.',
   };

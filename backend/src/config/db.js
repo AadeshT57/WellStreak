@@ -5,7 +5,7 @@ import { logger } from '../utils/logger.js';
 mongoose.set('strictQuery', true);
 
 // Cached on globalThis so warm serverless invocations reuse the same connection pool.
-const cache = globalThis.__wellsphereMongo || (globalThis.__wellsphereMongo = { conn: null, promise: null });
+const cache = globalThis.__wellstreakMongo || (globalThis.__wellstreakMongo = { conn: null, promise: null });
 
 export async function connectDB(uri = env.MONGODB_URI) {
   if (cache.conn && mongoose.connection.readyState === 1) return cache.conn;

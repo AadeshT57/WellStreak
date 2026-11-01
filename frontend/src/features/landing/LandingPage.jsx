@@ -72,12 +72,12 @@ const PRIVACY_POINTS = [
 ];
 
 const FAQS = [
-  { q: 'Is WellSphere free?', a: 'Yes for individuals. Tracking workouts, nutrition, goals and progress costs nothing. Gyms and professionals set their own prices for memberships and sessions.' },
-  { q: 'Do I need a gym or a trainer to use it?', a: 'No. WellSphere works fully on its own. Connecting to a gym, trainer or nutritionist is optional and can be added later.' },
+  { q: 'Is WellStreak free?', a: 'Yes for individuals. Tracking workouts, nutrition, goals and progress costs nothing. Gyms and professionals set their own prices for memberships and sessions.' },
+  { q: 'Do I need a gym or a trainer to use it?', a: 'No. WellStreak works fully on its own. Connecting to a gym, trainer or nutritionist is optional and can be added later.' },
   { q: 'Who can see my health data?', a: 'Only you, by default. When you connect with a professional you choose specific scopes such as workouts or weight, and you can revoke them at any time.' },
   { q: 'Can I be a member and a trainer with one account?', a: 'Yes. Add professional roles from your profile and switch between them from the sidebar. Professional profiles go public only after verification.' },
   { q: 'How are professionals verified?', a: 'Trainers, nutritionists and gyms submit details that our administrators review before their listing becomes visible in Discover.' },
-  { q: 'Is this medical advice?', a: 'No. WellSphere supports general wellness. Always consult a qualified medical professional about health conditions.' },
+  { q: 'Is this medical advice?', a: 'No. WellStreak supports general wellness. Always consult a qualified medical professional about health conditions.' },
 ];
 
 function AppMockup() {
@@ -166,7 +166,7 @@ export default function LandingPage() {
 
   return (
     <>
-      <title>WellSphere — Every fitness journey, connected</title>
+      <title>WellStreak — Every fitness journey, connected</title>
 
       {/* Hero */}
       <section className="relative overflow-hidden">
@@ -206,7 +206,7 @@ export default function LandingPage() {
       </section>
 
       {/* Stats strip */}
-      <section className="border-y border-border bg-card/50" aria-label="WellSphere at a glance">
+      <section className="border-y border-border bg-card/50" aria-label="WellStreak at a glance">
         <dl className="mx-auto grid max-w-[76rem] grid-cols-2 gap-6 px-4 py-8 lg:grid-cols-4">
           {STATS.map((s) => (
             <div key={s.value} className="text-center">

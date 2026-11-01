@@ -11,5 +11,5 @@ try {
 }
 
 app.listen(env.PORT, () => {
-  logger.info(`WellSphere API listening on http://localhost:${env.PORT}`);
+  logger.info(`WellStreak API listening on http://localhost:${env.PORT}`);
 });

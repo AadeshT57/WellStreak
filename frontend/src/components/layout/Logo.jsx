@@ -13,7 +13,7 @@ export function Logo({ className, withMark = true }) {
   return (
     <span className={cn('inline-flex items-center gap-2 text-xl font-bold tracking-tight text-foreground', className)}>
       {withMark && <LogoMark />}
-      <span>WellSphere</span>
+      <span>WellStreak</span>
     </span>
   );
 }

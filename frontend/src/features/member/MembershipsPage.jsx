@@ -133,7 +133,7 @@ export default function MembershipsPage() {
         }
       />
       <div className="space-y-6">
-        <QueryState query={query} empty={<EmptyState icon={Building2} title="No gym memberships" description="You can use WellSphere without a gym. When you're ready, browse verified gyms and request a membership." action={<Button asChild><Link to="/app/discover"><Search /> Explore gyms</Link></Button>} />}>
+        <QueryState query={query} empty={<EmptyState icon={Building2} title="No gym memberships" description="You can use WellStreak without a gym. When you're ready, browse verified gyms and request a membership." action={<Button asChild><Link to="/app/discover"><Search /> Explore gyms</Link></Button>} />}>
           {(items) => (
             <div className="grid gap-4 md:grid-cols-2">
               {items.map((m) => (

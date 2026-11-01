@@ -104,14 +104,14 @@ export function AppShell() {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
-      <title>{current ? `${current.label} · WellSphere` : 'WellSphere'}</title>
+      <title>{current ? `${current.label} · WellStreak` : 'WellStreak'}</title>
       <a href="#main-content" className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border bg-card/40 lg:flex">
         <div className="flex h-15 shrink-0 items-center border-b border-border px-5">
-          <Link to="/app" aria-label="WellSphere home">
+          <Link to="/app" aria-label="WellStreak home">
             <Logo />
           </Link>
         </div>
@@ -127,7 +127,7 @@ export function AppShell() {
 
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex h-15 items-center gap-3 border-b border-border bg-background/85 px-3 backdrop-blur lg:pl-4 lg:pr-6">
-          <Link to="/app" className="lg:hidden" aria-label="WellSphere home">
+          <Link to="/app" className="lg:hidden" aria-label="WellStreak home">
             <Logo />
           </Link>
           <div className="flex-1" />

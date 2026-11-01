@@ -49,7 +49,7 @@ describe('registration', () => {
   });
 
   it('requires a trusted origin and client header (CSRF defence)', async () => {
-    const res = await api().post('/api/v1/auth/register').set({ Origin: 'https://evil.example', 'X-WellSphere-Client': 'web' }).send({ name: 'X', email: uniqueEmail(), password: 'Password123' });
+    const res = await api().post('/api/v1/auth/register').set({ Origin: 'https://evil.example', 'X-WellStreak-Client': 'web' }).send({ name: 'X', email: uniqueEmail(), password: 'Password123' });
     expect(res.status).toBe(403);
     const noHeader = await api().post('/api/v1/auth/register').set({ Origin: 'http://localhost:5173' }).send({ name: 'X', email: uniqueEmail(), password: 'Password123' });
     expect(noHeader.status).toBe(403);
@@ -113,7 +113,7 @@ describe('refresh token rotation', () => {
   it('rejects refresh without a cookie or from an untrusted origin', async () => {
     expect((await api().post('/api/v1/auth/refresh').set(browser)).status).toBe(401);
     const { res } = await register();
-    const evil = await api().post('/api/v1/auth/refresh').set({ Origin: 'https://evil.example', 'X-WellSphere-Client': 'web' }).set('Cookie', cookiePair(res));
+    const evil = await api().post('/api/v1/auth/refresh').set({ Origin: 'https://evil.example', 'X-WellStreak-Client': 'web' }).set('Cookie', cookiePair(res));
     expect(evil.status).toBe(403);
   });
 });

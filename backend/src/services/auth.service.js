@@ -18,7 +18,7 @@ const RESET_TOKEN_TTL = 30 * 60_000;
 // instead of treating it as token theft.
 const ROTATION_GRACE_MS = 15_000;
 // Pre-computed hash used to equalise timing when an email is not registered.
-const DUMMY_HASH = bcrypt.hashSync('wellsphere-timing-equaliser', BCRYPT_COST);
+const DUMMY_HASH = bcrypt.hashSync('wellstreak-timing-equaliser', BCRYPT_COST);
 
 export const hashPassword = (password) => bcrypt.hash(password, BCRYPT_COST);
 
@@ -69,7 +69,7 @@ export async function register({ name, email, password, timezone }, meta) {
     userId: user._id,
     type: 'account.welcome',
     category: 'account',
-    title: 'Welcome to WellSphere',
+    title: 'Welcome to WellStreak',
     body: 'Verify your email, then complete your profile to personalise your dashboard.',
     link: '/app/onboarding',
     email: { template: 'welcome' },

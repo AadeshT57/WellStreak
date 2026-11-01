@@ -200,7 +200,7 @@ export default function NutritionPage() {
 
   return (
     <>
-      <PageHeader title="Nutrition" description="Log what you eat. WellSphere shows totals only — it doesn't give medical or dietary prescriptions." actions={newButton} />
+      <PageHeader title="Nutrition" description="Log what you eat. WellStreak shows totals only — it doesn't give medical or dietary prescriptions." actions={newButton} />
 
       <div className="mb-4 flex items-center gap-2">
         <Button variant="secondary" size="icon" onClick={() => setDay((d) => shiftDay(d, -1))} aria-label="Previous day">

@@ -177,7 +177,7 @@ function VerificationCard({ type, profile, verification, onDocument }) {
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-muted-foreground">No documents uploaded. Documents are only visible to WellSphere administrators.</p>
+            <p className="text-xs text-muted-foreground">No documents uploaded. Documents are only visible to WellStreak administrators.</p>
           )}
           {status !== 'approved' && status !== 'suspended' && (
             <ImageUpload purpose="verification_document" target={type} label="Certificate" accept="image/jpeg,image/png,image/webp,application/pdf" onUploaded={onDocument}>
@@ -330,7 +330,7 @@ export default function ProProfilePage({ type }) {
 
   return (
     <>
-      <PageHeader eyebrow={`${typeLabel(type)} profile`} title={user?.name} description="Your professional identity on WellSphere." />
+      <PageHeader eyebrow={`${typeLabel(type)} profile`} title={user?.name} description="Your professional identity on WellStreak." />
       <QueryState query={query} loading={<LoadingCards count={2} />} isEmpty={(d) => !d?.profile} empty={<EmptyState icon={UserRound} title="Profile unavailable" />}>
         {({ profile, verification }) => (
           <div className="grid gap-6 xl:grid-cols-[1fr_360px]">

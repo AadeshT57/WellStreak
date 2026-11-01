@@ -37,7 +37,7 @@ function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[76rem] items-center gap-4 px-4">
-        <Link to="/" aria-label="WellSphere home" className="shrink-0">
+        <Link to="/" aria-label="WellStreak home" className="shrink-0">
           <Logo />
         </Link>
 
@@ -140,7 +140,7 @@ function SiteFooter() {
         <div className="max-w-sm">
           <Logo />
           <p className="mt-3 text-sm text-muted-foreground">One account for your own training and every gym, trainer and nutritionist you choose to work with.</p>
-          <p className="mt-4 text-xs text-subtle">WellSphere supports general wellness. It is not a medical service and does not diagnose or treat any condition.</p>
+          <p className="mt-4 text-xs text-subtle">WellStreak supports general wellness. It is not a medical service and does not diagnose or treat any condition.</p>
           <div className="mt-5">
             <p className="mb-2 text-xs font-medium text-subtle">Theme</p>
             <ThemePicker compact />
@@ -163,7 +163,7 @@ function SiteFooter() {
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-[76rem] flex-col items-center justify-between gap-2 p-4 text-xs text-subtle sm:flex-row">
-          <p>© {new Date().getFullYear()} WellSphere. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} WellStreak. All rights reserved.</p>
           <p>Made in India</p>
         </div>
       </div>

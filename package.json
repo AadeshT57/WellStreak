@@ -1,8 +1,8 @@
 {
-  "name": "wellsphere",
+  "name": "wellstreak",
   "version": "1.0.0",
   "private": true,
-  "description": "WellSphere: React client (frontend/) and Express API (backend/), deployed as one Vercel project",
+  "description": "WellStreak: React client (frontend/) and Express API (backend/), deployed as one Vercel project",
   "type": "module",
   "engines": {
     "node": ">=20"

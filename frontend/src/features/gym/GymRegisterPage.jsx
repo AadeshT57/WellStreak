@@ -22,7 +22,7 @@ export default function GymRegisterPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Register your gym" description="Your gym appears in discovery after a WellSphere administrator verifies it. You'll be notified by email." />
+      <PageHeader title="Register your gym" description="Your gym appears in discovery after a WellStreak administrator verifies it. You'll be notified by email." />
       {!user?.emailVerified ? (
         <Card className="flex items-start gap-3 border-warning/30 bg-warning/5 p-5 text-sm">
           <MailWarning className="size-5 shrink-0 text-warning" aria-hidden />

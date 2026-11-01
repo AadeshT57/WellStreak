@@ -2,7 +2,7 @@ import { titleCase } from './utils';
 
 const options = (values, labels = {}) => values.map((value) => ({ value, label: labels[value] || titleCase(value) }));
 
-export const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL || 'support@wellsphere.app';
+export const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL || 'support@wellstreak.app';
 export const LEGAL_OPERATOR = 'Aadesh Tawte';
 export const LEGAL_LAST_UPDATED = '31 October 2026';
 

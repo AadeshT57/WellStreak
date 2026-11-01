@@ -3,12 +3,12 @@ import { login } from './helpers';
 
 /** Every role's pages must render real data without runtime errors or failed API calls. */
 const ACCOUNTS = [
-  { email: 'aarav@wellsphere.dev', paths: ['/app', '/app/fitness', '/app/workouts', '/app/nutrition', '/app/progress', '/app/memberships', '/app/discover', '/app/connections', '/app/appointments', '/app/notifications', '/app/profile'] },
-  { email: 'vikram@wellsphere.dev', paths: ['/app/gym', '/app/gym/profile', '/app/gym/plans', '/app/gym/members', '/app/gym/trainers', '/app/gym/attendance', '/app/gym/requests'] },
-  { email: 'arjun@wellsphere.dev', paths: ['/app/trainer', '/app/trainer/clients', '/app/trainer/plans', '/app/trainer/schedule', '/app/trainer/profile'] },
-  { email: 'ananya@wellsphere.dev', paths: ['/app/nutritionist', '/app/nutritionist/clients', '/app/nutritionist/plans', '/app/nutritionist/schedule', '/app/nutritionist/profile'] },
+  { email: 'aarav@wellstreak.dev', paths: ['/app', '/app/fitness', '/app/workouts', '/app/nutrition', '/app/progress', '/app/memberships', '/app/discover', '/app/connections', '/app/appointments', '/app/notifications', '/app/profile'] },
+  { email: 'vikram@wellstreak.dev', paths: ['/app/gym', '/app/gym/profile', '/app/gym/plans', '/app/gym/members', '/app/gym/trainers', '/app/gym/attendance', '/app/gym/requests'] },
+  { email: 'arjun@wellstreak.dev', paths: ['/app/trainer', '/app/trainer/clients', '/app/trainer/plans', '/app/trainer/schedule', '/app/trainer/profile'] },
+  { email: 'ananya@wellstreak.dev', paths: ['/app/nutritionist', '/app/nutritionist/clients', '/app/nutritionist/plans', '/app/nutritionist/schedule', '/app/nutritionist/profile'] },
   {
-    email: 'admin@wellsphere.dev',
+    email: 'admin@wellstreak.dev',
     password: 'Admin@123456',
     paths: ['/app/admin', '/app/admin/users', '/app/admin/gyms', '/app/admin/trainers', '/app/admin/nutritionists', '/app/admin/verifications', '/app/admin/reports', '/app/admin/audit-logs', '/app/admin/settings'],
   },
@@ -37,7 +37,7 @@ test.describe('page smoke test', () => {
   }
 
   test('trainer client detail shows shared data and hides unshared scopes', async ({ page }) => {
-    await login(page, 'arjun@wellsphere.dev');
+    await login(page, 'arjun@wellstreak.dev');
     await page.goto('/app/trainer/clients');
     await page.getByRole('link', { name: /aarav/i }).first().click();
     await expect(page.getByRole('tab', { name: 'Workouts' })).toBeVisible();

@@ -145,7 +145,7 @@ export default function GymAttendancePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {!approved ? (
-              <p className="text-sm text-muted-foreground">Check-ins are available once your gym has been approved by WellSphere.</p>
+              <p className="text-sm text-muted-foreground">Check-ins are available once your gym has been approved by WellStreak.</p>
             ) : (
               <>
                 {scannerSupported ? (

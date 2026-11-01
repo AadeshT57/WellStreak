@@ -458,7 +458,7 @@ function PrivacyTab() {
     try {
       const data = unwrap(await api.get('/users/me/export'));
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-      const a = Object.assign(document.createElement('a'), { href: url, download: `wellsphere-export-${new Date().toISOString().slice(0, 10)}.json` });
+      const a = Object.assign(document.createElement('a'), { href: url, download: `wellstreak-export-${new Date().toISOString().slice(0, 10)}.json` });
       a.click();
       URL.revokeObjectURL(url);
       toast.success('Your data export has been downloaded');
@@ -486,7 +486,7 @@ function PrivacyTab() {
       <Card>
         <CardHeader>
           <CardTitle icon={ShieldCheck}>Export your data</CardTitle>
-          <CardDescription>Download everything WellSphere stores about you as a JSON file.</CardDescription>
+          <CardDescription>Download everything WellStreak stores about you as a JSON file.</CardDescription>
         </CardHeader>
         <CardContent>
           <Button variant="secondary" onClick={exportData} loading={exporting}>

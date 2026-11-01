@@ -47,7 +47,7 @@ function AdminDialog({ catalogue, admin, onClose }) {
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         title={editing ? `Privileges for ${admin.name}` : 'Add an administrator'}
-        description={editing ? 'Changes apply on their next request.' : 'The person must already have a verified WellSphere account with a password.'}
+        description={editing ? 'Changes apply on their next request.' : 'The person must already have a verified WellStreak account with a password.'}
       >
         <form
           className="space-y-5"
@@ -157,7 +157,7 @@ export default function AdminTeamPage() {
         open={Boolean(removing)}
         onOpenChange={(o) => !o && setRemoving(null)}
         title={`Remove ${removing?.name} as administrator?`}
-        description="They keep their WellSphere account but lose access to the admin portal immediately."
+        description="They keep their WellStreak account but lose access to the admin portal immediately."
         confirmLabel="Remove access"
         confirmIcon={ShieldOff}
         destructive

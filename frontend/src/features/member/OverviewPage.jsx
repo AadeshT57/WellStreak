@@ -27,7 +27,7 @@ function GettingStarted({ onboardingCompleted }) {
         <CardTitle className="flex items-center gap-2">
           <Sparkles className="size-4 text-primary" aria-hidden /> Let's get you started
         </CardTitle>
-        <p className="text-sm text-muted-foreground">WellSphere works on its own — no gym or coach needed. Pick any step below.</p>
+        <p className="text-sm text-muted-foreground">WellStreak works on its own — no gym or coach needed. Pick any step below.</p>
       </CardHeader>
       <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {steps.map(({ to, icon: Icon, title, text }) => (

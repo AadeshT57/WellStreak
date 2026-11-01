@@ -1,8 +1,8 @@
-# WellSphere
+# WellStreak
 
 **One platform. Every fitness journey. All your wellness connections.**
 
-WellSphere is a full-stack fitness and wellness ecosystem connecting individuals, gyms, personal trainers, nutritionists and platform administrators. Anyone can sign up and track their own fitness without joining a gym; later they can connect gyms and professionals to the same account and decide exactly what each one is allowed to see.
+WellStreak is a full-stack fitness and wellness ecosystem connecting individuals, gyms, personal trainers, nutritionists and platform administrators. Anyone can sign up and track their own fitness without joining a gym; later they can connect gyms and professionals to the same account and decide exactly what each one is allowed to see.
 
 ---
 
@@ -46,7 +46,7 @@ WellSphere is a full-stack fitness and wellness ecosystem connecting individuals
 | Accounts | Email + password or **Sign in with Google** (OpenID Connect with PKCE; links to an existing account with the same verified email), active-session list with per-device sign-out, Terms/Privacy acceptance recorded at sign-up |
 | Experience | Light, dark and system themes (no flash on load), role colour coding, public landing page, Privacy Policy and Terms of Use pages, page titles, skip links |
 
-WellSphere does not provide medical advice. Meal plans and progress data are general wellness information.
+WellStreak does not provide medical advice. Meal plans and progress data are general wellness information.
 
 ## Technology stack
 
@@ -74,7 +74,7 @@ Routes → controllers (HTTP only) → services (business rules, authorisation, 
 ## Folder structure
 
 ```
-wellsphere/
+wellstreak/
 ├── vercel.json             The one Vercel project: install/build, /api rewrite, SPA fallback, crons, headers
 ├── api/index.js            Vercel function entry (re-exports backend/src/app.js, no listen)
 ├── frontend/               React + Vite app
@@ -107,8 +107,8 @@ wellsphere/
 ## Local setup
 
 ```bash
-git clone https://github.com/<you>/wellsphere.git
-cd wellsphere
+git clone https://github.com/<you>/wellstreak.git
+cd wellstreak
 
 # Backend (terminal 1)
 cd backend
@@ -137,9 +137,9 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ## MongoDB Atlas setup
 
 1. Create a project and a cluster (M0 is fine for development).
-2. **Database Access:** add a database user with *Read and write to any database* (or scoped to `wellsphere`).
+2. **Database Access:** add a database user with *Read and write to any database* (or scoped to `wellstreak`).
 3. **Network Access:** allow your development IP. For Vercel, Atlas needs `0.0.0.0/0` because Vercel functions do not have fixed egress IPs on Hobby/Pro plans; compensate with a strong generated password and a dedicated user. (Vercel Secure Compute or Atlas private endpoints remove this need on paid plans.)
-4. **Connect → Drivers:** copy the `mongodb+srv://` URI, add the database name (`/wellsphere`) and set it as `MONGODB_URI`.
+4. **Connect → Drivers:** copy the `mongodb+srv://` URI, add the database name (`/wellstreak`) and set it as `MONGODB_URI`.
 5. Run `npm run sync-indexes` once against each new database (Preview/Production) so unique and partial indexes exist before traffic arrives. Several business rules — one open membership per gym, no double booking, one check-in per day — rely on them.
 6. Transactions are used for multi-document writes; Atlas clusters are replica sets, so this works out of the box.
 
@@ -155,7 +155,7 @@ If these variables are missing the app still works; upload endpoints return a cl
 
 Set `EMAIL_PROVIDER` to `brevo` or `resend` and provide only that provider's key.
 
-- **Brevo:** create an API key (SMTP & API → API keys), verify a sender, set `BREVO_API_KEY` and `EMAIL_FROM="WellSphere <no-reply@yourdomain>"`.
+- **Brevo:** create an API key (SMTP & API → API keys), verify a sender, set `BREVO_API_KEY` and `EMAIL_FROM="WellStreak <no-reply@yourdomain>"`.
 - **Resend:** add and verify a domain, create an API key, set `RESEND_API_KEY` and `EMAIL_FROM`.
 - **Development:** `EMAIL_PROVIDER=console` logs emails (with links) to the server console. It is rejected when `NODE_ENV=production`.
 
@@ -190,7 +190,7 @@ Behaviour: an existing account with the same verified email is linked on first G
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for uploads | Server-side only |
 | `EMAIL_PROVIDER` | yes | `brevo`, `resend` or `console` (not in production) |
 | `BREVO_API_KEY` / `RESEND_API_KEY` | for chosen provider | Only the selected provider's key |
-| `EMAIL_FROM` | yes | e.g. `WellSphere <no-reply@yourdomain.com>` |
+| `EMAIL_FROM` | yes | e.g. `WellStreak <no-reply@yourdomain.com>` |
 | `CRON_SECRET` | production | Vercel sends it as `Authorization: Bearer …` to cron routes |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for Google sign-in | Set both or neither. When unset, the Google button is hidden |
 | `GOOGLE_REDIRECT_URI` | no | Defaults to `<first CLIENT_URL>/api/v1/auth/google/callback` |
@@ -202,7 +202,7 @@ The server validates all of these with Zod at startup and refuses to boot with a
 | Variable | Notes |
 |---|---|
 | `VITE_API_BASE_URL` | Keep `/api/v1` (the default). Vite proxies it locally; in production the same Vercel project serves it |
-| `VITE_SUPPORT_EMAIL` | Contact and grievance address shown in the footer, Privacy Policy and Terms (defaults to `support@wellsphere.app`) |
+| `VITE_SUPPORT_EMAIL` | Contact and grievance address shown in the footer, Privacy Policy and Terms (defaults to `support@wellstreak.app`) |
 
 Never commit `.env` files. Configure separate values for local, Vercel **Preview** and Vercel **Production** (different databases and secrets).
 
@@ -228,14 +228,14 @@ Created by `npm run seed` (or `npm run dev:memory`) in **development only**:
 
 | Role | Email | Password |
 |---|---|---|
-| Super administrator (+ member) | `admin@wellsphere.dev` | `Admin@123456` |
-| Limited administrator (users, gyms, professionals, reports) | `moderator@wellsphere.dev` | `Demo@12345` |
+| Super administrator (+ member) | `admin@wellstreak.dev` | `Admin@123456` |
+| Limited administrator (users, gyms, professionals, reports) | `moderator@wellstreak.dev` | `Demo@12345` |
 | Members | `aarav@` (rich history), `priya@`, `rohan@`, `sneha@` (brand new) | `Demo@12345` |
 | Gym owners | `vikram@` (two approved gyms), `meera@` (pending gym) | `Demo@12345` |
 | Trainers | `arjun@`, `kavya@` (verified), `dev@` (pending) | `Demo@12345` |
 | Nutritionists | `ananya@`, `rahul@` (verified) | `Demo@12345` |
 
-All emails end in `@wellsphere.dev`. The seed script exits immediately unless `NODE_ENV=development`, so these credentials cannot reach production. Create real administrators with `npm run create-admin`; the API never lets users grant themselves the admin role.
+All emails end in `@wellstreak.dev`. The seed script exits immediately unless `NODE_ENV=development`, so these credentials cannot reach production. Create real administrators with `npm run create-admin`; the API never lets users grant themselves the admin role.
 
 ## Testing
 
@@ -255,8 +255,8 @@ The Playwright suite runs on desktop and mobile viewports. It covers sign-in and
 ```bash
 git init
 git add .
-git commit -m "feat: WellSphere initial release"
-gh repo create wellsphere --private --source=. --push   # or create the repo on github.com and push
+git commit -m "feat: WellStreak initial release"
+gh repo create wellstreak --private --source=. --push   # or create the repo on github.com and push
 ```
 
 `.gitignore` excludes `node_modules`, every `.env*` except `.env.example`, build output, test artefacts and logs.

@@ -23,13 +23,13 @@ function layout({ heading, paragraphs = [], cta, footnote }) {
 <body style="margin:0;padding:0;background:#0b0f19;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#0b0f19;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#1e293b;border:1px solid #334155;border-radius:16px">
-<tr><td style="padding:28px 28px 8px"><span style="font-size:20px;font-weight:800;color:#f8fafc;letter-spacing:-0.02em">Fit<span style="color:#4ade80">Sphere</span></span></td></tr>
+<tr><td style="padding:28px 28px 8px"><span style="font-size:20px;font-weight:800;color:#f8fafc;letter-spacing:-0.02em">Well<span style="color:#4ade80">Streak</span></span></td></tr>
 <tr><td style="padding:12px 28px 28px">
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#f8fafc">${escape(heading)}</h1>
 ${body}${button}
 ${footnote ? `<p style="margin:16px 0 0;font-size:12px;color:#94a3b8">${footnote}</p>` : ''}
 </td></tr></table>
-<p style="margin:16px 0 0;font-size:11px;color:#64748b">WellSphere — one platform, every fitness journey. This is a transactional email about your account.</p>
+<p style="margin:16px 0 0;font-size:11px;color:#64748b">WellStreak — one platform, every fitness journey. This is a transactional email about your account.</p>
 </td></tr></table></body></html>`;
 }
 
@@ -44,24 +44,24 @@ function build(subject, content) {
 
 export const templates = {
   welcome: ({ name }) =>
-    build('Welcome to WellSphere', {
+    build('Welcome to WellStreak', {
       heading: `Welcome, ${escape(name)}!`,
       paragraphs: [
-        'Your WellSphere account is ready. Track workouts, nutrition and progress on your own — and connect with gyms, trainers and nutritionists whenever you are ready.',
+        'Your WellStreak account is ready. Track workouts, nutrition and progress on your own — and connect with gyms, trainers and nutritionists whenever you are ready.',
       ],
-      cta: { label: 'Open WellSphere', url: link('/app') },
+      cta: { label: 'Open WellStreak', url: link('/app') },
     }),
 
   emailVerification: ({ name, token }) =>
-    build('Verify your WellSphere email', {
+    build('Verify your WellStreak email', {
       heading: 'Confirm your email address',
-      paragraphs: [`Hi ${escape(name)}, please confirm this email address to activate all WellSphere features.`],
+      paragraphs: [`Hi ${escape(name)}, please confirm this email address to activate all WellStreak features.`],
       cta: { label: 'Verify email', url: link(`/verify-email?token=${encodeURIComponent(token)}`) },
-      footnote: 'This link expires in 24 hours. If you did not create a WellSphere account, you can ignore this email.',
+      footnote: 'This link expires in 24 hours. If you did not create a WellStreak account, you can ignore this email.',
     }),
 
   passwordReset: ({ name, token }) =>
-    build('Reset your WellSphere password', {
+    build('Reset your WellStreak password', {
       heading: 'Reset your password',
       paragraphs: [`Hi ${escape(name)}, we received a request to reset your password.`],
       cta: { label: 'Choose a new password', url: link(`/reset-password?token=${encodeURIComponent(token)}`) },
@@ -69,7 +69,7 @@ export const templates = {
     }),
 
   passwordChanged: ({ name }) =>
-    build('Your WellSphere password was changed', {
+    build('Your WellStreak password was changed', {
       heading: 'Password changed',
       paragraphs: [
         `Hi ${escape(name)}, your password was just changed and all other sessions were signed out.`,

@@ -16,7 +16,7 @@ export const ORIGIN = 'http://localhost:5173';
 export const api = () => request(app);
 
 /** Headers a real browser client sends to cookie-authenticated endpoints. */
-export const browser = { Origin: ORIGIN, 'X-WellSphere-Client': 'web' };
+export const browser = { Origin: ORIGIN, 'X-WellStreak-Client': 'web' };
 export const bearer = (token) => ({ Authorization: `Bearer ${token}` });
 
 let counter = 0;
