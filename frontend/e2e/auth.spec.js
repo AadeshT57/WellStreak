@@ -4,8 +4,8 @@ import { login, switchRole } from './helpers';
 test.describe('authentication', () => {
   test('rejects wrong credentials without revealing which field was wrong', async ({ page }) => {
     await page.goto('/login');
-    await page.getByLabel('Email').fill('aarav@fitsphere.dev');
-    await page.getByLabel('Password').fill('Wrong-pass1');
+    await page.getByLabel('Email', { exact: true }).fill('aarav@fitsphere.dev');
+    await page.getByLabel('Password', { exact: true }).fill('Wrong-pass1');
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page.getByText(/incorrect email or password/i)).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
