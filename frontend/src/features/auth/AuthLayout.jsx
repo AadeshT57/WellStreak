@@ -150,7 +150,7 @@ function LiveActivity({ rings: start, label, feed, stats }) {
   const items = Array.from({ length: FEED_SIZE + 1 }, (_, k) => ({ n: tick + FEED_SIZE - 1 - k, k })).filter(({ n }) => n >= 0);
 
   return (
-    <div aria-hidden className="mt-8">
+    <div aria-hidden className="mt-6">
     <div className="flex items-center gap-8">
       <div className="relative size-44 shrink-0">
         <svg viewBox="0 0 160 160" className="size-full -rotate-90" fill="none">
@@ -227,7 +227,7 @@ function LiveActivity({ rings: start, label, feed, stats }) {
       </div>
     </div>
 
-    <dl className="mt-6 grid grid-cols-3 gap-3">
+    <dl className="mt-4 grid grid-cols-3 gap-3">
       {stats.map(({ icon: Icon, label: name, unit, decimals, tone }, i) => (
         <div key={name} className="auth-feed-in rounded-lg border border-border bg-background/60 px-3 py-2.5 backdrop-blur" style={tick === 0 ? { animationDelay: `${900 + i * 120}ms` } : undefined}>
           <dt className="flex items-center gap-1.5 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -250,7 +250,9 @@ function LiveActivity({ rings: start, label, feed, stats }) {
 function Aside({ mode }) {
   const copy = ASIDE[mode] || ASIDE.default;
   return (
-    <div className="relative hidden overflow-hidden border-r border-border bg-card lg:flex lg:flex-col lg:justify-between lg:p-10">
+    <div className={cn('relative hidden overflow-hidden border-r border-border bg-card lg:flex lg:flex-col lg:justify-between lg:p-8', mode === 'register' && 'auth-aside-shifted')}>
+      <div aria-hidden className="auth-orb auth-orb-a"><span /></div>
+      <div aria-hidden className="auth-orb auth-orb-b"><span /></div>
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 [background-image:radial-gradient(color-mix(in_srgb,var(--color-foreground)_9%,transparent)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
@@ -287,26 +289,26 @@ function Aside({ mode }) {
 
 export function AuthLayout({ title, description, children, footer, top, mode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-2">
+    <div className="grid h-dvh overflow-hidden lg:grid-cols-2">
       <Aside mode={mode} />
 
-      <div className="relative flex flex-col px-5 pb-6 pt-[max(3.5rem,calc(50dvh-20rem))] sm:px-10 lg:pt-[max(2rem,calc(50dvh-20rem))]">
+      <div className="relative flex min-h-0 flex-col overflow-hidden px-5 pb-3 pt-12 sm:px-10 lg:pt-8">
         <title>{`${title} · WellStreak`}</title>
         <ThemeToggle className="absolute right-4 top-4" />
         <div className="mx-auto w-full max-w-md">
-          <Link to="/" className="mb-6 inline-block lg:hidden">
+          <Link to="/" className="mb-4 inline-block lg:hidden">
             <Logo className="text-xl" />
           </Link>
           {top}
           <div key={title}>
-            <h1 className="text-3xl font-semibold tracking-tight">
+            <h1 className="text-2xl font-semibold tracking-tight">
               <RevealText parts={[{ text: title }]} />
             </h1>
-            {description && <p className="mt-2 animate-fade-in text-sm text-muted-foreground">{description}</p>}
+            {description && <p className="mt-1.5 min-h-10 animate-fade-in text-sm text-muted-foreground">{description}</p>}
           </div>
-          <div className="mt-6">{children}</div>
-          {footer && <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>}
-          <p className="mt-6 text-center text-xs text-subtle">
+          <div className="mt-4">{children}</div>
+          {footer && <div className="mt-4 text-center text-sm text-muted-foreground">{footer}</div>}
+          <p className="mt-4 text-center text-xs text-subtle">
             <Link to="/privacy" className="hover:text-foreground">
               Privacy Policy
             </Link>

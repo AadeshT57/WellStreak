@@ -38,7 +38,7 @@ export function GoogleButton({ label = 'Continue with Google', next }) {
   if (!data?.googleEnabled) return null;
   const href = `${API_BASE_URL}/auth/google/start${next ? `?next=${encodeURIComponent(safeNext(next))}` : ''}`;
   return (
-    <>
+    <div className="flex flex-col gap-2">
       <a href={href} className={cn(buttonVariants({ variant: 'secondary' }), 'h-9 w-full')}>
         <GoogleMark /> {label}
       </a>
@@ -47,7 +47,7 @@ export function GoogleButton({ label = 'Continue with Google', next }) {
         or use your email
         <span className="h-px flex-1 bg-border" />
       </div>
-    </>
+    </div>
   );
 }
 

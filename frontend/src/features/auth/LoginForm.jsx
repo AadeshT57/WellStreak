@@ -34,7 +34,7 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="auth-enter flex flex-col gap-3.5 [&_label]:font-semibold" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="auth-enter flex flex-col gap-2.5 [&_label]:font-semibold" noValidate>
       <AuthErrorAlert code={params.get('error')} />
       <GoogleButton next={location.state?.from} />
       <Field label="Email" error={errors.email}>

@@ -35,7 +35,7 @@ export function RegisterForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="auth-enter flex flex-col gap-3.5 [&_label]:font-semibold" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="auth-enter flex flex-col gap-2.5 [&_label]:font-semibold" noValidate>
       <GoogleButton label="Sign up with Google" />
       <Field label="Full name" error={errors.name}>
         {(p) => <AuthInput icon={User} autoComplete="name" placeholder="Aarav Sharma" {...p} {...register('name')} />}

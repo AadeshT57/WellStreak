@@ -87,7 +87,7 @@ export default function AuthPage() {
   };
 
   const tabs = (
-    <div role="tablist" aria-label="Account access" onKeyDown={onKeyDown} className="relative mb-6 grid grid-cols-2 rounded-full border border-border bg-muted p-1">
+    <div role="tablist" aria-label="Account access" onKeyDown={onKeyDown} className="relative mb-4 grid grid-cols-2 rounded-full border border-border bg-muted p-1">
       <span
         aria-hidden
         style={indicatorStyle}
