@@ -17,13 +17,15 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
+        // Only pull charting libraries out. Splitting React away from the other libraries created a
+        // load-order cycle (the page stayed blank: "Cannot access 'M' before initialization").
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
-          if (/[\\/](recharts|d3-[^\\/]+|victory-vendor|recharts-scale)[\\/]/.test(id)) return 'charts';
-          if (/[\\/](react|react-dom|scheduler|react-router)[\\/]/.test(id)) return 'react';
-          if (id.includes('@radix-ui')) return 'radix';
-          if (/[\\/](@tanstack|axios|zod|react-hook-form|@hookform)[\\/]/.test(id)) return 'data';
-          return 'vendor';
+          const nested = id.split(/[/\\]node_modules[/\\]/).pop();
+          const parts = nested.split(/[/\\]/);
+          const pkg = parts[0].startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0];
+          if (pkg === 'recharts' || pkg === 'victory-vendor' || pkg === 'recharts-scale' || pkg.startsWith('d3-')) return 'charts';
+          return undefined;
         },
       },
     },
