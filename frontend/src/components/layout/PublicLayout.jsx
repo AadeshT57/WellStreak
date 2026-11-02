@@ -66,10 +66,14 @@ function SiteHeader() {
                   <LogIn /> Log in
                 </Link>
               </Button>
-              <Button asChild>
+              <Button asChild className="sm:hidden">
+                <Link to="/login">
+                  <LogIn /> Log in
+                </Link>
+              </Button>
+              <Button asChild className="hidden sm:inline-flex">
                 <Link to="/register">
-                  <UserPlus className="hidden sm:block" /> <span className="sm:hidden">Sign up</span>
-                  <span className="hidden sm:inline">Create account</span>
+                  <UserPlus /> Create account
                 </Link>
               </Button>
             </>
@@ -89,11 +93,6 @@ function SiteHeader() {
                 {s.label}
               </a>
             ))}
-            {!authed && (
-              <Link to="/login" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-elevated hover:text-foreground sm:hidden">
-                <LogIn className="size-4" aria-hidden /> Log in
-              </Link>
-            )}
             <div className="mt-2 flex items-center justify-between gap-3 border-t border-border px-3 pt-3 sm:hidden">
               <span className="text-sm font-medium text-muted-foreground">Theme</span>
               <ThemePicker compact />

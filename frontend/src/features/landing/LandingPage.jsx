@@ -190,9 +190,13 @@ export default function LandingPage() {
                   {authed ? 'Open dashboard' : 'Get started for free'} <ArrowRight />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="secondary">
-                <a href="#how-it-works">See how it works</a>
-              </Button>
+              {!authed && (
+                <Button asChild size="lg" variant="secondary">
+                  <Link to="/login">
+                    Log in
+                  </Link>
+                </Button>
+              )}
             </div>
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
               {['Free for individuals', 'Consent-first sharing', 'Light and dark mode'].map((t) => (
