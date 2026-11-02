@@ -91,10 +91,10 @@ describe('HomeGate', () => {
     expect(screen.getByText('Landing page')).toBeInTheDocument();
   });
 
-  it('waits for the session before showing the landing page', () => {
+  it('shows the landing page while the session is still being checked', () => {
     mockAuth({ status: 'loading', roles: [] });
     renderHome();
-    expect(screen.queryByText('Landing page')).not.toBeInTheDocument();
+    expect(screen.getByText('Landing page')).toBeInTheDocument();
     expect(screen.queryByText('Dashboard')).not.toBeInTheDocument();
   });
 });

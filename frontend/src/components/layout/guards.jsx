@@ -29,10 +29,9 @@ export function GuestOnly() {
   return <Outlet />;
 }
 
-/** Home is the marketing page for visitors and the dashboard for an existing session. */
+/** Shows the landing page immediately. A restored session then goes to the dashboard. */
 export function HomeGate() {
   const { status } = useAuth();
-  if (status === 'loading') return <FullPageLoader />;
   if (status === 'authenticated') return <Navigate to="/app" replace />;
   return <Outlet />;
 }
