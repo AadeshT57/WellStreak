@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { AppShell } from './components/layout/AppShell';
-import { FullPageLoader, GuestOnly, RequireAuth, RequirePermission, RequireRole } from './components/layout/guards';
+import { FullPageLoader, GuestOnly, HomeGate, RequireAuth, RequirePermission, RequireRole } from './components/layout/guards';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { LoadingCards } from './components/ui/states';
 import LandingPage from './features/landing/LandingPage';
@@ -87,9 +87,13 @@ export default function App() {
     <Suspense fallback={<FullPageLoader />}>
       <ScrollManager />
       <Routes>
+        <Route path="/" element={<HomeGate />}>
+          <Route element={<PublicLayout />}>
+            <Route index element={<LandingPage />} />
+          </Route>
+        </Route>
         <Route element={<PublicLayout />}>
           <Route element={<SuspenseOutlet fallback={<div className="min-h-[60vh]" />} />}>
-            <Route path="/" element={<LandingPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/contact" element={<ContactPage />} />

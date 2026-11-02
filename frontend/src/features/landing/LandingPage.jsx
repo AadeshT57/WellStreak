@@ -199,7 +199,7 @@ export default function LandingPage() {
               )}
             </div>
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              {['Free for individuals', 'Consent-first sharing', 'Light and dark mode'].map((t) => (
+              {['Workout, meal and weigh-in streaks', 'Signed QR gym passes', 'Trainer and nutritionist bookings'].map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <Check className="size-4 text-primary" /> {t}
                 </li>

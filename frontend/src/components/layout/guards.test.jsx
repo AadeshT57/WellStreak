@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { RequireAuth, RequireRole } from './guards';
+import { HomeGate, RequireAuth, RequireRole } from './guards';
 import { RoleSwitcher } from './RoleSwitcher';
 
 const auth = vi.hoisted(() => ({ current: {} }));
@@ -61,6 +61,41 @@ describe('route guards', () => {
     renderAt('/app/trainer');
     expect(screen.getByText('Trainer home')).toBeInTheDocument();
     await waitFor(() => expect(setActiveRole).toHaveBeenCalledWith('trainer'));
+  });
+});
+
+describe('HomeGate', () => {
+  function renderHome() {
+    return render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route element={<HomeGate />}>
+            <Route path="/" element={<p>Landing page</p>} />
+          </Route>
+          <Route path="/app" element={<p>Dashboard</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  it('sends a signed-in member to the dashboard', () => {
+    mockAuth({ status: 'authenticated' });
+    renderHome();
+    expect(screen.getByText('Dashboard')).toBeInTheDocument();
+    expect(screen.queryByText('Landing page')).not.toBeInTheDocument();
+  });
+
+  it('keeps the landing page for visitors', () => {
+    mockAuth({ status: 'anonymous', roles: [] });
+    renderHome();
+    expect(screen.getByText('Landing page')).toBeInTheDocument();
+  });
+
+  it('waits for the session before showing the landing page', () => {
+    mockAuth({ status: 'loading', roles: [] });
+    renderHome();
+    expect(screen.queryByText('Landing page')).not.toBeInTheDocument();
+    expect(screen.queryByText('Dashboard')).not.toBeInTheDocument();
   });
 });
 

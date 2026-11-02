@@ -29,6 +29,14 @@ export function GuestOnly() {
   return <Outlet />;
 }
 
+/** Home is the marketing page for visitors and the dashboard for an existing session. */
+export function HomeGate() {
+  const { status } = useAuth();
+  if (status === 'loading') return <FullPageLoader />;
+  if (status === 'authenticated') return <Navigate to="/app" replace />;
+  return <Outlet />;
+}
+
 /** Client-side role gate for UX only; the API enforces authorisation on every request. */
 export function RequireRole({ role }) {
   const { hasRole, setActiveRole, activeRole } = useAuth();
