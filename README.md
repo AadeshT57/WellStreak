@@ -221,10 +221,15 @@ Never commit `.env` files. Configure separate values for local, Vercel **Preview
 | backend | `npm run create-admin` | Create an administrator, or add the admin role to an existing account (`ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` env vars) |
 | backend | `npm run sync-indexes` | Build indexes on a new database |
 | backend | `npm test` | API test suite |
+| repository root | `npm run dev:frontend` | Vite dev server on :5173 |
+| repository root | `npm run dev:backend` | API with file watching on :5000 |
+| repository root | `npm run dev:backend:memory` | In-memory MongoDB + seed + API (no setup) |
+| repository root | `npm test` | API tests, then client tests |
+| repository root | `npm run build` | Production client build |
+| repository root | `npm run test:e2e` | Playwright. Starts an in-memory API and the client |
 | frontend | `npm run dev` | Vite dev server on :5173 |
 | frontend | `npm run build` / `npm run preview` | Production build / serve it locally |
 | frontend | `npm test` | Component and context tests |
-| frontend | `npm run test:e2e` | Playwright end-to-end tests (needs the API running) |
 
 ## Demo accounts
 
@@ -244,15 +249,14 @@ All emails end in `@wellstreak.dev`. The seed script exits immediately unless `N
 ## Testing
 
 ```bash
-cd backend && npm test            # 75 API tests: auth, RBAC, permissions, gyms, memberships, QR, bookings, plans, streaks
-cd frontend && npm test            # login validation, auth context role switching, route guards, role switcher
-
-# End-to-end (real stack)
-cd backend && npm run dev:memory  # or: npm run seed && npm run dev
-cd frontend && npx playwright install chromium && npm run test:e2e
+npm test                           # API tests, then client tests
+npx playwright install chromium
+npm run test:e2e                   # boots an in-memory API and the client
 ```
 
-The Playwright suite runs on desktop and mobile viewports. It covers sign-in and sign-out, session restore, role gating, multi-role switching, direct API access by a non-admin (403), workout logging and verified-only discovery, plus a smoke pass that opens every page for each role and fails on console errors or failed API calls. Set `E2E_BASE_URL` to run it against a deployed preview.
+GitHub Actions runs the same commands on every push and pull request. A failed end-to-end run uploads `playwright-report/` and `test-results/` as a workflow artifact.
+
+The Playwright suite runs on desktop and mobile viewports. It covers sign-in and sign-out, session restore, role gating, multi-role switching, direct API access by a non-admin (403), workout logging and verified-only discovery, plus a smoke pass that opens every page for each role and fails on console errors or failed API calls. Set `E2E_BASE_URL` to run it against a deployed preview instead of the local servers.
 
 ## GitHub setup
 

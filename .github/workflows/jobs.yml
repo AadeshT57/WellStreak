@@ -1,0 +1,34 @@
+# Wakes the API and runs scheduled maintenance on hosts that sleep when idle.
+# Vercel Cron already calls these routes when the project is deployed there.
+# Configure this workflow only if something else must trigger them:
+#   Variables: CRON_BASE_URL = https://<your-app-host>
+#   Secrets:   CRON_SECRET = the same value as the API's CRON_SECRET
+# The workflow does nothing until CRON_BASE_URL is set.
+name: Background jobs
+
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  trigger:
+    if: ${{ vars.CRON_BASE_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run WellStreak maintenance
+        env:
+          URL: ${{ vars.CRON_BASE_URL }}
+          TOKEN: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            --retry 4 --retry-delay 20 --retry-all-errors \
+            -H "Authorization: Bearer $TOKEN" \
+            "$URL/api/v1/cron/daily-maintenance"
+          curl --fail-with-body --silent --show-error --max-time 120 \
+            --retry 4 --retry-delay 20 --retry-all-errors \
+            -H "Authorization: Bearer $TOKEN" \
+            "$URL/api/v1/cron/email-retry"

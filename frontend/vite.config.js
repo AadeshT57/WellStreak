@@ -11,7 +11,7 @@ export default defineConfig({
   server: {
     port: 5173,
     // Same-origin API in development so the refresh cookie is first-party (mirrors the Vercel rewrite).
-    proxy: { '/api': { target: 'http://localhost:5000', changeOrigin: false } },
+    proxy: { '/api': { target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:5000', changeOrigin: false } },
   },
   build: {
     sourcemap: false,

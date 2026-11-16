@@ -187,7 +187,7 @@ Repeat the index and exercise steps with `--environment=preview` for the Preview
 The Playwright suite can run against a deployment, but only against a Preview environment seeded with demo data (never production):
 
 ```cmd
-cd /d "C:\path\to\WellStreak\frontend"
+cd /d "C:\path\to\WellStreak"
 set "E2E_BASE_URL=https://<preview-url>"
 npm run test:e2e
 set "E2E_BASE_URL="
