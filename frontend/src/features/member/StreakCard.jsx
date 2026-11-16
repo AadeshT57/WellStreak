@@ -11,10 +11,10 @@ function weekdayLetter(dateKey) {
 function message(streak) {
   if (streak.current === 0) {
     return streak.longest > 0
-      ? `Your longest streak is ${streak.longest} day${streak.longest === 1 ? '' : 's'}. Log a workout, meal or weigh-in to start again.`
-      : 'Log a workout, a meal or a weigh-in to start your streak.';
+      ? `Your longest streak is ${streak.longest} day${streak.longest === 1 ? '' : 's'}. Log a workout, meal, glass of water or weigh-in to start again.`
+      : 'Log a workout, a meal, a glass of water or a weigh-in to start your streak.';
   }
-  if (streak.atRisk) return 'Log a workout, a meal or a weigh-in today to keep this streak.';
+  if (streak.atRisk) return 'Log a workout, a meal, water or a weigh-in today to keep this streak.';
   if (streak.daysToMilestone) return `${streak.daysToMilestone} day${streak.daysToMilestone === 1 ? '' : 's'} to a ${streak.nextMilestone}-day streak.`;
   return 'Today counts.';
 }

@@ -16,6 +16,7 @@ import { randomToken } from '../utils/crypto.js';
 import { escapeRegex, paginate } from '../utils/pagination.js';
 import { addDays, isValidTimeZone } from '../utils/time.js';
 import { getOwnedGym, sameId } from './access.service.js';
+import { autoCloseVisits, expireMemberships } from './membership.service.js';
 import { notify, notifyAdmins } from './notification.service.js';
 import { getSetting } from './settings.service.js';
 
@@ -197,6 +198,7 @@ export async function updatePlan(userId, gymId, planId, body) {
 /* ============================ Dashboard / members / attendance ============================ */
 export async function gymDashboard(userId, gymId) {
   const gym = await getOwnedGym(userId, gymId);
+  await expireMemberships({ gym: gymId });
   const now = new Date();
   const in14 = addDays(now, 14);
   const since30 = addDays(now, -30);
@@ -247,6 +249,7 @@ export async function gymDashboard(userId, gymId) {
 /** Membership roster. Deliberately excludes any health or fitness data. */
 export async function gymMembers(userId, gymId, query) {
   await getOwnedGym(userId, gymId);
+  await expireMemberships({ gym: gymId });
   const filter = { gym: gymId };
   if (query.status) filter.status = query.status;
   if (query.expiringInDays) {
@@ -270,7 +273,9 @@ export async function gymMembers(userId, gymId, query) {
 
 export async function gymAttendance(userId, gymId, query) {
   await getOwnedGym(userId, gymId);
+  await autoCloseVisits({ gym: gymId });
   const filter = { gym: gymId };
+  if (query.open) filter.checkedOutAt = null;
   if (query.from || query.to) filter.checkedInAt = { ...(query.from && { $gte: query.from }), ...(query.to && { $lte: query.to }) };
   return paginate(Attendance, filter, { page: query.page, limit: query.limit, sort: { checkedInAt: -1 }, populate: [{ path: 'member', select: 'name' }] });
 }

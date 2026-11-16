@@ -179,11 +179,22 @@ function AssignDialog({ open, onOpenChange, type, memberId }) {
   const list = (templates.data || []).filter((t) => t.status === 'active');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={`Assign a ${planNoun(type)}`} description="A copy of the template is assigned, so later edits to the template won't change this client's plan.">
+      <DialogContent
+        title={`Assign a ${planNoun(type)}`}
+        description="A copy of the template is assigned, so later edits to the template won't change this client's plan."
+        footer={
+          list.length ? (
+            <Button type="submit" form="assign-plan-form" disabled={!templateId} loading={assign.isPending}>
+              {!assign.isPending && <Send />} Assign plan
+            </Button>
+          ) : null
+        }
+      >
         {templates.isPending ? (
           <LoadingList rows={2} />
         ) : list.length ? (
           <form
+            id="assign-plan-form"
             className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
@@ -198,11 +209,6 @@ function AssignDialog({ open, onOpenChange, type, memberId }) {
               <span className="font-medium">Start date</span>
               <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
             </label>
-            <div className="flex justify-end">
-              <Button type="submit" disabled={!templateId} loading={assign.isPending}>
-                {!assign.isPending && <Send />} Assign plan
-              </Button>
-            </div>
           </form>
         ) : (
           <EmptyState
@@ -396,6 +402,27 @@ export default function ProClientDetailPage({ type }) {
                 </TabsList>
               </div>
               <TabsContent value="overview">
+                {c.adherence && (
+                  <Card className="mb-6">
+                    <CardHeader>
+                      <CardTitle icon={CheckCircle2}>This week</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="mb-3 text-sm text-muted-foreground">
+                        {c.adherence.logged} {c.adherence.label}
+                        {c.adherence.planned ? ` · plan asks for ${c.adherence.planned}` : ''}
+                      </p>
+                      <ol className="grid grid-cols-7 gap-1.5">
+                        {c.adherence.days.map((day) => (
+                          <li key={day.date} className="text-center">
+                            <span className={`mx-auto block size-3 rounded-full ${day.logged ? 'bg-primary' : 'bg-elevated'}`} />
+                            <span className="text-[10px] uppercase text-subtle">{formatDate(`${day.date}T12:00:00Z`, 'UTC', { weekday: 'narrow' })}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </CardContent>
+                  </Card>
+                )}
                 <div className="grid gap-6 lg:grid-cols-2">
                   <Card>
                     <CardHeader>

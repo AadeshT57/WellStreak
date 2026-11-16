@@ -1,4 +1,4 @@
-import { Ban, Building2, Calendar, CalendarCheck, CreditCard, History, MapPin, QrCode, RefreshCw, Search, Timer, Wallet, X } from 'lucide-react';
+import { Ban, Building2, Calendar, CalendarCheck, CreditCard, History, LogOut, MapPin, QrCode, RefreshCw, Search, Timer, Wallet, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { ConfirmButton } from '@/components/ConfirmButton';
@@ -9,7 +9,8 @@ import { EmptyState, ErrorState, PageHeader, Pagination, QueryState, StatusBadge
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { useAction, useApi } from '@/lib/hooks';
-import { formatCurrency, formatDate, formatDateTime } from '@/lib/utils';
+import { formatCurrency, formatDate, formatMinutes, formatStay, formatTime } from '@/lib/utils';
+import { AutoCheckoutPicker } from './GymVisit';
 
 function useCountdown(target) {
   const [now, setNow] = useState(Date.now());
@@ -80,29 +81,64 @@ function PassDialog({ membershipId, onOpenChange }) {
   );
 }
 
+function visitNote(visit) {
+  if (!visit.checkedOutAt) return 'Still inside';
+  if (visit.checkOutMethod !== 'auto') return null;
+  const minutes = Math.round((new Date(visit.checkedOutAt) - new Date(visit.checkedInAt)) / 60000);
+  return [6, 12, 24].includes(minutes / 60) ? `Closed automatically after ${minutes / 60}h` : 'Closed automatically';
+}
+
 function AttendanceHistory() {
   const { timezone } = useAuth();
   const [page, setPage] = useState(1);
   const query = useApi(['attendance', 'mine'], '/attendance/history', { params: { page, limit: 10 }, paged: true, placeholderData: (p) => p });
+  const summary = query.data?.meta?.summary;
+  const checkout = useAction((membershipId) => api.post('/attendance/check-out/me', { membershipId }), {
+    invalidate: [['attendance'], ['memberships'], ['fitness']],
+    success: 'Checked out',
+  });
   return (
     <Card>
-      <CardHeader>
-        <CardTitle icon={History}>Check-in history</CardTitle>
+      <CardHeader className="gap-3">
+        <CardTitle icon={History}>Time at the gym</CardTitle>
+        {summary?.visits > 0 && (
+          <p className="text-sm text-muted-foreground">
+            Last {summary.days} days · {summary.visits} visit{summary.visits === 1 ? '' : 's'} · {formatMinutes(summary.minutes)}
+          </p>
+        )}
+        <AutoCheckoutPicker hours={summary?.autoCheckoutHours ?? 6} />
       </CardHeader>
       <CardContent>
-        <QueryState query={query} empty={<p className="text-sm text-muted-foreground">Your gym check-ins will appear here.</p>}>
+        <QueryState query={query} empty={<p className="text-sm text-muted-foreground">Your gym visits will appear here, with how long you stayed.</p>}>
           {({ items, meta }) => (
             <>
               <ul className="divide-y divide-border">
-                {items.map((a) => (
-                  <li key={a._id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <span className="flex items-center gap-2">
-                      <CalendarCheck className="size-4 text-primary" aria-hidden />
-                      {a.gym?.name}
-                    </span>
-                    <span className="text-muted-foreground">{formatDateTime(a.checkedInAt, timezone)}</span>
-                  </li>
-                ))}
+                {items.map((a) => {
+                  const note = visitNote(a);
+                  return (
+                    <li key={a._id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <CalendarCheck className="size-4 shrink-0 text-primary" aria-hidden />
+                        <span className="min-w-0">
+                          <span className="block truncate">{a.gym?.name}</span>
+                          {note && <span className="block text-xs text-muted-foreground">{note}</span>}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right text-muted-foreground">
+                        <span className="block">
+                          {formatTime(a.checkedInAt, timezone)}
+                          {a.checkedOutAt ? ` – ${formatTime(a.checkedOutAt, timezone)}` : ''}
+                        </span>
+                        <span className="block text-xs">{a.checkedOutAt ? formatStay(a.checkedInAt, a.checkedOutAt) : 'In progress'}</span>
+                      </span>
+                      {!a.checkedOutAt && (
+                        <Button size="sm" variant="secondary" loading={checkout.isPending} onClick={() => checkout.mutate(a.membership)}>
+                          {!checkout.isPending && <LogOut />} Check out
+                        </Button>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
               <Pagination meta={meta} onPage={setPage} />
             </>
@@ -118,12 +154,16 @@ export default function MembershipsPage() {
   const [passFor, setPassFor] = useState(null);
   const query = useApi(['memberships', 'mine'], '/memberships/me');
   const cancel = useAction(({ id, note }) => api.patch(`/memberships/${id}/status`, { action: 'cancel', ...(note ? { note } : {}) }), { invalidate: [['memberships'], ['fitness']] });
+  const checkout = useAction((membershipId) => api.post('/attendance/check-out/me', { membershipId }), {
+    invalidate: [['attendance'], ['memberships'], ['fitness']],
+    success: 'Checked out',
+  });
 
   return (
     <>
       <PageHeader
         title="Gym memberships"
-        description="Your memberships, digital passes and check-in history."
+        description="Your memberships, digital passes, check-in and checkout."
         actions={
           <Button asChild variant="secondary">
             <Link to="/app/discover">
@@ -183,10 +223,16 @@ export default function MembershipsPage() {
                     )}
                   </dl>
                   {m.status === 'pending' && <p className="mt-3 rounded-md bg-warning/10 px-3 py-2 text-xs text-warning">Waiting for the gym to review your request. Payments are arranged directly with the gym.</p>}
+                  {m.openVisit && <p className="mt-3 text-sm text-primary">Checked in · {formatStay(m.openVisit.checkedInAt)}</p>}
                   <div className="mt-4 flex flex-wrap gap-2">
                     {m.status === 'active' && (
                       <Button onClick={() => setPassFor(m._id)}>
                         <QrCode /> Show pass
+                      </Button>
+                    )}
+                    {m.openVisit && (
+                      <Button variant="secondary" loading={checkout.isPending} onClick={() => checkout.mutate(m._id)}>
+                        {!checkout.isPending && <LogOut />} Check out
                       </Button>
                     )}
                     {['pending', 'active'].includes(m.status) && (

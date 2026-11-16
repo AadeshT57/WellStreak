@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmButton';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/overlays';
-import { Avatar, Badge, Card, Input, Select } from '@/components/ui/primitives';
+import { Avatar, Badge, Card, Input, SearchClear, Select } from '@/components/ui/primitives';
 import { EmptyState, PageHeader, Pagination, QueryState, StatusBadge } from '@/components/ui/states';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
@@ -33,7 +33,20 @@ function GymDetail({ gym, onOpenChange, onAction }) {
   const v = gym.verification || {};
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent wide title={gym.name} description={`Owner: ${gym.owner?.name} (${gym.owner?.email})`}>
+      <DialogContent
+        wide
+        title={gym.name}
+        description={`Owner: ${gym.owner?.name} (${gym.owner?.email})`}
+        footer={(() => {
+          const actions = Object.entries(ACTIONS).filter(([, a]) => a.from.includes(gym.status));
+          if (!actions.length) return null;
+          return actions.map(([key, a]) => (
+            <Button key={key} variant={key === 'approve' || key === 'reinstate' ? 'default' : a.destructive ? 'destructive' : 'secondary'} onClick={() => onAction(gym, key)}>
+              <a.icon /> {a.label}
+            </Button>
+          ));
+        })()}
+      >
         <div className="space-y-4 text-sm">
           {gym.coverImage?.url && <img src={gym.coverImage.url} alt="" className="h-36 w-full rounded-lg object-cover" />}
           <div className="flex flex-wrap items-center gap-2">
@@ -117,15 +130,6 @@ function GymDetail({ gym, onOpenChange, onAction }) {
               </ul>
             </details>
           )}
-          <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-            {Object.entries(ACTIONS)
-              .filter(([, a]) => a.from.includes(gym.status))
-              .map(([key, a]) => (
-                <Button key={key} variant={key === 'approve' || key === 'reinstate' ? 'default' : a.destructive ? 'destructive' : 'secondary'} onClick={() => onAction(gym, key)}>
-                  <a.icon /> {a.label}
-                </Button>
-              ))}
-          </div>
         </div>
       </DialogContent>
     </Dialog>
@@ -159,7 +163,8 @@ export default function AdminGymsPage() {
           }}
         >
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
-          <Input className="pl-9" placeholder="Search gym name" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search gyms" />
+          <Input className={search ? 'pl-9 pr-9' : 'pl-9'} placeholder="Search gym name" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search gyms" />
+          <SearchClear show={Boolean(search)} onClear={() => { setSearch(''); set({ q: '' }); }} />
         </form>
         <Select className="md:w-44" value={filters.status} onChange={(e) => set({ status: e.target.value })} options={STATUS_FILTER} aria-label="Filter by status" />
       </Card>

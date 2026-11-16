@@ -62,17 +62,37 @@ export function goalProgress(goal) {
   return Math.max(0, Math.min(100, ((currentValue - startValue) / (targetValue - startValue)) * 100));
 }
 
+/** Week index and weekly change implied by the goal's start, target and date. */
+export function goalPace(goal, now = new Date()) {
+  if (goal.startValue == null || goal.targetValue == null || !goal.targetDate || !goal.createdAt) return null;
+  const start = new Date(goal.createdAt);
+  const end = new Date(goal.targetDate);
+  const span = end - start;
+  if (span < 7 * 86_400_000) return null;
+  const totalWeeks = Math.min(16, Math.max(1, Math.round(span / (7 * 86_400_000))));
+  const elapsed = Math.max(0, (now - start) / (7 * 86_400_000));
+  const week = Math.min(totalWeeks, Math.max(1, Math.ceil(elapsed)));
+  const perWeek = Math.abs(goal.targetValue - goal.startValue) / totalWeeks;
+  return { week, totalWeeks, perWeek };
+}
+
 export function GoalProgressRow({ goal, timeZone }) {
   const pct = goalProgress(goal);
+  const pace = goalPace(goal);
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2">
         <p className="truncate text-sm font-medium">{goal.title}</p>
         <span className="shrink-0 text-xs text-muted-foreground">
-          {goal.currentValue != null && goal.targetValue != null ? `${goal.currentValue} / ${goal.targetValue} ${goal.unit || ''}` : titleCase(goal.type)}
+          {goal.startValue != null && goal.targetValue != null ? `${goal.startValue} → ${goal.targetValue} ${goal.unit || ''}` : goal.currentValue != null && goal.targetValue != null ? `${goal.currentValue} / ${goal.targetValue} ${goal.unit || ''}` : titleCase(goal.type)}
         </span>
       </div>
       {pct != null && <Progress value={pct} />}
+      {pace && (
+        <p className="text-xs text-subtle">
+          Week {pace.week} of {pace.totalWeeks} · about {pace.perWeek.toFixed(1)} {goal.unit || ''} a week
+        </p>
+      )}
       {goal.targetDate && (
         <p className="flex items-center gap-1 text-xs text-subtle">
           <Calendar className="size-3.5" aria-hidden />

@@ -1,23 +1,26 @@
 import { Link } from 'react-router';
-import { CopyEmail } from '@/components/CopyEmail';
 import { LEGAL_LAST_UPDATED, LEGAL_OPERATOR, SUPPORT_EMAIL } from '@/lib/constants';
 
 function LegalPage({ title, children }) {
   return (
-    <article className="mx-auto max-w-[46rem] px-4 pb-16 pt-10">
+    <article className="mx-auto w-full min-w-0 max-w-[46rem] px-4 pb-16 pt-10">
       <title>{`${title} · WellStreak`}</title>
-      <header className="mb-10 border-b border-border pb-6">
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
+      <header className="mb-8 border-b border-border pb-6">
+        <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{title}</h1>
         <p className="mt-2 text-sm text-subtle">Last updated {LEGAL_LAST_UPDATED}</p>
       </header>
-      <div className="space-y-4 text-[15px] leading-7 text-muted-foreground [&_a]:font-medium [&_a]:text-primary [&_a]:underline-offset-4 hover:[&_a]:underline [&_h2]:pt-6 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-foreground [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+      <div className="min-w-0 space-y-4 text-[15px] leading-7 text-pretty text-muted-foreground [&_a]:font-medium [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4 [&_h2]:mt-8 [&_h2:first-child]:mt-0 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-foreground [&_li]:min-w-0 [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
         {children}
       </div>
     </article>
   );
 }
 
-const Contact = () => <CopyEmail email={SUPPORT_EMAIL} className="inline" />;
+const Contact = () => (
+  <>
+    <strong>{SUPPORT_EMAIL}</strong> (see <Link to="/contact">Contact</Link>)
+  </>
+);
 
 export function PrivacyPage() {
   return (
@@ -224,9 +227,7 @@ export function TermsPage() {
       <p>These terms are governed by the laws of India, and courts in India have jurisdiction over disputes.</p>
 
       <h2>Contact</h2>
-      <p>
-        Questions about these terms: <Contact />.
-      </p>
+      <p>Questions about these terms: <Contact />.</p>
     </LegalPage>
   );
 }

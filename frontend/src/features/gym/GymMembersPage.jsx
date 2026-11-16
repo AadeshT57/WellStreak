@@ -2,7 +2,7 @@ import { Ban, CalendarDays, Check, History, MoreHorizontal, RefreshCw, RotateCcw
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/overlays';
-import { Card, Input, Select } from '@/components/ui/primitives';
+import { Card, Input, SearchClear, Select } from '@/components/ui/primitives';
 import { EmptyState, PageHeader, Pagination, QueryState, StatusBadge } from '@/components/ui/states';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
@@ -124,7 +124,8 @@ export default function GymMembersPage() {
           }}
         >
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
-          <Input className="pl-9" placeholder="Name or exact email, press Enter" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search members" />
+          <Input className={search ? 'pl-9 pr-9' : 'pl-9'} placeholder="Name or exact email, press Enter" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search members" />
+          <SearchClear show={Boolean(search)} onClear={() => { setSearch(''); set({ q: '' }); }} />
         </form>
         <Select className="md:w-44" value={filters.status} onChange={(e) => set({ status: e.target.value, expiringInDays: '' })} options={STATUS_FILTERS} aria-label="Filter by status" />
         <Select

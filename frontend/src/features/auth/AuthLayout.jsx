@@ -1,4 +1,4 @@
-import { Activity, Apple, CalendarCheck, Dumbbell, Flame, Footprints, GlassWater, Heart, LineChart, Scale, ShieldCheck, Sparkles, Target, Trophy, UserPlus, Users } from 'lucide-react';
+import { Activity, Apple, CalendarCheck, Dumbbell, Flame, GlassWater, Heart, LineChart, Scale, ShieldCheck, Sparkles, Target, Trophy, UserPlus, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Logo } from '@/components/layout/Logo';
@@ -26,13 +26,13 @@ const ASIDE = {
       feed: [
         { icon: Dumbbell, text: 'Bench press 5×5 logged', tone: TONE.primary },
         { icon: Flame, text: '420 kcal burned', tone: TONE.accent },
-        { icon: Footprints, text: '8,240 steps today', tone: TONE.teal },
+        { icon: Dumbbell, text: '12-day streak going', tone: TONE.teal },
         { icon: Trophy, text: 'New PR: Squat 100 kg', tone: TONE.accent },
         { icon: GlassWater, text: 'Water 1.8 L of 2.5 L', tone: TONE.primary },
         { icon: CalendarCheck, text: 'Arjun confirmed 6:30 PM', tone: TONE.teal },
       ],
       stats: [
-        { icon: Footprints, label: 'Steps', value: 8240, step: [20, 60], decimals: 0, tone: TONE.teal },
+        { icon: Dumbbell, label: 'Workouts', value: 4, step: [0, 0], decimals: 0, tone: TONE.teal },
         { icon: Flame, label: 'Kcal', value: 420, step: [1.5, 4.5], decimals: 0, tone: TONE.accent },
         { icon: GlassWater, label: 'Water', value: 1.8, step: [0.01, 0.03], decimals: 1, unit: 'L', tone: TONE.primary },
       ],
@@ -58,7 +58,7 @@ const ASIDE = {
         { icon: Sparkles, text: 'Day 1 streak started', tone: TONE.accent },
       ],
       stats: [
-        { icon: Footprints, label: 'Steps', value: 0, step: [30, 80], decimals: 0, tone: TONE.teal },
+        { icon: Dumbbell, label: 'Workouts', value: 0, step: [0, 1], decimals: 0, tone: TONE.teal },
         { icon: Flame, label: 'Kcal', value: 0, step: [2, 6], decimals: 0, tone: TONE.accent },
         { icon: GlassWater, label: 'Water', value: 0, step: [0.015, 0.04], decimals: 1, unit: 'L', tone: TONE.primary },
       ],
@@ -152,7 +152,8 @@ function LiveActivity({ rings: start, label, feed, stats }) {
   return (
     <div aria-hidden className="mt-6">
     <div className="flex items-center gap-8">
-      <div className="relative size-44 shrink-0">
+      <div className="flex w-44 shrink-0 flex-col items-center">
+      <div className="relative size-44">
         <svg viewBox="0 0 160 160" className="size-full -rotate-90" fill="none">
           {RING_TRACKS.map(({ r, className }, i) => (
             <g key={r} className={className} strokeWidth="12" strokeLinecap="round">
@@ -170,10 +171,11 @@ function LiveActivity({ rings: start, label, feed, stats }) {
             </g>
           ))}
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-          <span className="text-base font-bold tabular-nums tracking-tight">{Math.round(rings[0])}%</span>
-          <span className="mt-1 text-[0.5625rem] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="text-base font-bold tabular-nums leading-none tracking-tight">{Math.round(rings[0])}%</span>
         </div>
+      </div>
+      <span className="mt-2 text-center text-[0.5625rem] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
       </div>
 
       <div className="min-w-0 flex-1">

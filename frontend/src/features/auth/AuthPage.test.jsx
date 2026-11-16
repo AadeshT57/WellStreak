@@ -66,9 +66,10 @@ describe('Sign in', () => {
     expect(screen.getByRole('link', { name: /continue with google/i })).toHaveAttribute('href', '/api/v1/auth/google/start');
   });
 
-  it('explains Google sign-in failures from the callback', () => {
+  it('explains Google sign-in failures from the callback', async () => {
+    const { toast } = await import('sonner');
     renderLogin('/login?error=google_not_allowed');
-    expect(screen.getByRole('alert')).toHaveTextContent('Administrator accounts must sign in with their email and password.');
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Administrator accounts must sign in with their email and password.', { id: 'auth-google_not_allowed' }));
   });
 
   it('shows validation errors and does not submit an empty form', async () => {

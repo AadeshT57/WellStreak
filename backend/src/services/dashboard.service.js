@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import {
   BodyMeasurement,
+  Attendance,
   Booking,
   FitnessGoal,
   GymMembership,
@@ -11,8 +12,10 @@ import {
   Workout,
   WorkoutPlan,
 } from '../models/index.js';
-import { dateKeyInZone, zonedTimeToUtc, addDays } from '../utils/time.js';
-import { weeklySummary } from './fitness.service.js';
+import { dateKeyInZone, dayOfWeek, zonedTimeToUtc, addDays } from '../utils/time.js';
+import { checkInDue, getWater, memberNudges, weekBoard } from './daily.service.js';
+import { recommendForUser, weeklySummary } from './fitness.service.js';
+import { autoCloseVisits, expireMemberships } from './membership.service.js';
 import { memberStreak } from './streak.service.js';
 
 const oid = (id) => new mongoose.Types.ObjectId(String(id));
@@ -83,6 +86,8 @@ export async function activityTimeline(userId, { before = new Date(), limit = 20
 }
 
 export async function memberDashboard(userId) {
+  await expireMemberships({ member: userId });
+  await autoCloseVisits({ member: userId });
   const profile = await UserProfile.findOne({ user: userId }).lean();
   const tz = profile?.timezone || 'UTC';
   const todayKey = dateKeyInZone(new Date(), tz);
@@ -135,5 +140,29 @@ export async function memberDashboard(userId) {
     activePlans: { workout: workoutPlans, meal: mealPlans },
     streak,
     isNewUser: workoutCount + measurementCount + mealCount === 0,
+    openVisits: await Attendance.find({ member: userId, checkedOutAt: null }).sort({ checkedInAt: -1 }).limit(3).populate('gym', 'name').select('checkedInAt gym membership').lean(),
+    ...(await todayBundle(userId, tz, goals)),
+  };
+}
+
+async function todayBundle(userId, tz, goals) {
+  const [water, days, nudges, plan] = await Promise.all([
+    getWater(userId),
+    weekBoard(userId, tz),
+    memberNudges(userId),
+    recommendForUser(userId).catch(() => null),
+  ]);
+  const weekday = dayOfWeek(dateKeyInZone(new Date(), tz));
+  const session = plan?.available ? plan.week.find((day) => day.day === weekday) || null : null;
+  return {
+    water,
+    weekDays: days,
+    nudges,
+    targets: plan?.available ? plan.targets : null,
+    todaySession: session
+      ? { ...session, logged: (plan.loggedDays || []).includes(session.day), goalTitle: plan.goal.title }
+      : null,
+    todayMeals: plan?.available ? plan.meals : [],
+    checkIns: checkInDue(goals).map((goal) => ({ _id: goal._id, title: goal.title, unit: goal.unit, currentValue: goal.currentValue, targetValue: goal.targetValue })),
   };
 }

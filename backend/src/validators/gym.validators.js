@@ -123,9 +123,13 @@ export const inviteProfessionalSchema = z
 export const gymConnectionParams = z.object({ id: objectId, connectionId: objectId });
 
 export const checkInSchema = z.object({ gymId: objectId, token: z.string().trim().min(10).max(300) }).strict();
+export const checkOutSchema = z.object({ gymId: objectId, token: z.string().trim().min(10).max(300).optional(), attendanceId: objectId.optional() }).strict();
+export const memberCheckOutSchema = z.object({ membershipId: objectId }).strict();
+export const autoCheckoutSchema = z.object({ hours: z.union([z.literal(6), z.literal(12), z.literal(24)]) }).strict();
 export const attendanceQuery = z.object({
   ...paginationQuery,
   gymId: objectId.optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
+  open: z.enum(['1', 'true']).optional(),
 });

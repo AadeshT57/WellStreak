@@ -30,22 +30,27 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={title} description={description}>
+      <DialogContent
+        title={title}
+        description={description}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              <X /> Cancel
+            </Button>
+            <Button variant={destructive ? 'destructive' : 'default'} loading={busy} disabled={reasonRequired && !reason.trim()} onClick={run}>
+              {!busy && <ConfirmIcon />}
+              {confirmLabel}
+            </Button>
+          </>
+        }
+      >
         {withReason && (
-          <label className="mb-4 block space-y-1.5 text-sm">
+          <label className="block space-y-1.5 text-sm">
             <span className="font-medium">{reasonLabel}</span>
             <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
           </label>
         )}
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            <X /> Cancel
-          </Button>
-          <Button variant={destructive ? 'destructive' : 'default'} loading={busy} disabled={reasonRequired && !reason.trim()} onClick={run}>
-            {!busy && <ConfirmIcon />}
-            {confirmLabel}
-          </Button>
-        </div>
       </DialogContent>
     </Dialog>
   );

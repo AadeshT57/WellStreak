@@ -28,8 +28,17 @@ export function ActivateDialog({ membership, gymId, action, onOpenChange }) {
   const run = useAction((body) => api.patch(`/memberships/${membership._id}/status`, body), { invalidate: MEMBERSHIP_INVALIDATE(gymId), onSuccess: () => onOpenChange(false) });
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent title={action === 'approve' ? `Approve ${membership.member?.name}` : `Reactivate ${membership.member?.name}`} description="Choose the plan and start date. The member gets a digital pass immediately.">
+      <DialogContent
+        title={action === 'approve' ? `Approve ${membership.member?.name}` : `Reactivate ${membership.member?.name}`}
+        description="Choose the plan and start date. The member gets a digital pass immediately."
+        footer={
+          <Button type="submit" form="activate-membership-form" disabled={!planId} loading={run.isPending}>
+            {!run.isPending && (action === 'approve' ? <Check /> : <RotateCcw />)} {action === 'approve' ? 'Approve & activate' : 'Reactivate'}
+          </Button>
+        }
+      >
         <form
+          id="activate-membership-form"
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -49,11 +58,6 @@ export function ActivateDialog({ membership, gymId, action, onOpenChange }) {
             <span className="font-medium">Note to member (optional)</span>
             <Input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
           </label>
-          <div className="flex justify-end">
-            <Button type="submit" disabled={!planId} loading={run.isPending}>
-              {!run.isPending && (action === 'approve' ? <Check /> : <RotateCcw />)} {action === 'approve' ? 'Approve & activate' : 'Reactivate'}
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>
@@ -95,8 +99,17 @@ export function RenewDialog({ membership, gymId, onOpenChange }) {
   const run = useAction((body) => api.post(`/memberships/${membership._id}/renew`, body), { invalidate: MEMBERSHIP_INVALIDATE(gymId), onSuccess: () => onOpenChange(false) });
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent title={`Renew ${membership.member?.name}`} description={membership.endDate ? `Current end date: ${formatDate(membership.endDate)}. Renewal extends from that date if still active.` : undefined}>
+      <DialogContent
+        title={`Renew ${membership.member?.name}`}
+        description={membership.endDate ? `Current end date: ${formatDate(membership.endDate)}. Renewal extends from that date if still active.` : undefined}
+        footer={
+          <Button type="submit" form="renew-membership-form" disabled={!planId} loading={run.isPending}>
+            {!run.isPending && <RefreshCw />} Renew{plan ? ` for ${plan.durationDays} days` : ''}
+          </Button>
+        }
+      >
         <form
+          id="renew-membership-form"
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -119,11 +132,6 @@ export function RenewDialog({ membership, gymId, onOpenChange }) {
           </label>
           <Checkbox id="renew-pay" label="Record a payment" checked={withPayment} onChange={(e) => setWithPayment(e.target.checked)} />
           {withPayment && <PaymentFields value={payment} onChange={setPayment} />}
-          <div className="flex justify-end">
-            <Button type="submit" disabled={!planId} loading={run.isPending}>
-              {!run.isPending && <RefreshCw />} Renew{plan ? ` for ${plan.durationDays} days` : ''}
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>
@@ -230,33 +238,37 @@ export function NoteDialog({ title, confirmLabel, confirmIcon: ConfirmIcon, onCo
   const [busy, setBusy] = useState(false);
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent title={title}>
+      <DialogContent
+        title={title}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              <X /> Cancel
+            </Button>
+            <Button
+              variant={destructive ? 'destructive' : 'default'}
+              loading={busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  await onConfirm(note.trim() || undefined);
+                  onOpenChange(false);
+                } catch {
+                  // toast shown by caller
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {!busy && ConfirmIcon && <ConfirmIcon />} {confirmLabel}
+            </Button>
+          </>
+        }
+      >
         <label className="block space-y-1.5 text-sm">
           <span className="font-medium">Note to member (optional)</span>
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
         </label>
-        <div className="mt-4 flex justify-end gap-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            <X /> Cancel
-          </Button>
-          <Button
-            variant={destructive ? 'destructive' : 'default'}
-            loading={busy}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                await onConfirm(note.trim() || undefined);
-                onOpenChange(false);
-              } catch {
-                // toast shown by caller
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            {!busy && ConfirmIcon && <ConfirmIcon />} {confirmLabel}
-          </Button>
-        </div>
       </DialogContent>
     </Dialog>
   );

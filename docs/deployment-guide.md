@@ -163,7 +163,7 @@ del .env.production.local
 ```
 
 - `vercel link`: select the `wellstreak` project.
-- Indexes enforce double-booking prevention, one open membership per gym, one check-in per day and token lookups.
+- Indexes enforce double-booking prevention, one open membership per gym and token lookups.
 - `create-admin` makes a super administrator (all permissions, including managing other admins). If the email already has an account, the admin role is added to it; otherwise a verified account is created (password of at least 12 characters). The action is written to the audit log. Further admins are added in the app under **Admin → Team**.
 
 Repeat the index and exercise steps with `--environment=preview` for the Preview database.
@@ -179,7 +179,7 @@ Repeat the index and exercise steps with `--environment=preview` for the Preview
 - [ ] Upload a profile photo; it appears under `wellstreak/avatars/<userId>` in Cloudinary
 - [ ] Register a gym; it is pending and not in Discover. Approve it as admin; the owner is notified and it appears in Discover
 - [ ] Create a plan, request membership from another account, approve it as the owner
-- [ ] Check in a member's digital pass; a second check-in returns "already checked in"
+- [ ] Check in a member's digital pass. Scanning again straight away still admits them and does not add a second row. A return more than an hour later is a new check-in.
 - [ ] Book a session; booking the same slot from another account returns a conflict
 - [ ] **Settings → Cron Jobs:** run `daily-maintenance` manually and check the logs for a 200 response
 - [ ] On a phone: bottom navigation, the "More" sheet, a new tab opening in dark mode and the camera prompt on the scanner work

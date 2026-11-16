@@ -3,7 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
-import { env } from './config/env.js';
+import { env, isAllowedClientOrigin } from './config/env.js';
 import { connectDB } from './config/db.js';
 import { CLIENT_HEADER } from './middleware/csrf.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
@@ -23,7 +23,7 @@ export function createApp() {
     cors({
       origin(origin, cb) {
         // Non-browser clients (curl, server-to-server, Vercel cron) send no Origin header.
-        if (!origin || env.clientOrigins.includes(origin)) return cb(null, true);
+        if (!origin || isAllowedClientOrigin(origin)) return cb(null, true);
         return cb(null, false);
       },
       credentials: true,

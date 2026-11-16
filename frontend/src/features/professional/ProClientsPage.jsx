@@ -1,7 +1,7 @@
 import { Calendar, ChevronRight, Search, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { Avatar, Badge, Card, Input } from '@/components/ui/primitives';
+import { Avatar, Badge, Card, Input, SearchClear } from '@/components/ui/primitives';
 import { EmptyState, PageHeader, QueryState } from '@/components/ui/states';
 import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/lib/hooks';
@@ -25,7 +25,8 @@ export default function ProClientsPage({ type }) {
               {clients.length > 6 && (
                 <div className="relative mb-4 max-w-sm">
                   <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
-                  <Input className="pl-9" placeholder="Filter clients" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filter clients" />
+                  <Input className={q ? 'pl-9 pr-9' : 'pl-9'} placeholder="Filter clients" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Filter clients" />
+                  <SearchClear show={Boolean(q)} onClear={() => setQ('')} label="Clear filter" />
                 </div>
               )}
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">

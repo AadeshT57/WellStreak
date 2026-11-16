@@ -140,9 +140,12 @@ function mealPayload(f) {
   });
 }
 
+const named = (it) => Boolean(it?.name?.trim());
+
 function MealFields({ form, setForm }) {
   const setMeal = (mi, patch) => setForm((f) => ({ ...f, meals: f.meals.map((m, i) => (i === mi ? { ...m, ...patch } : m)) }));
   const setItem = (mi, ii, patch) => setMeal(mi, { items: form.meals[mi].items.map((it, i) => (i === ii ? { ...it, ...patch } : it)) });
+  const lastMealBlank = !form.meals.at(-1)?.items.some(named);
   return (
     <>
       <Labeled label="Duration (days)" className="sm:w-48">
@@ -176,14 +179,14 @@ function MealFields({ form, setForm }) {
               </div>
             ))}
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Button size="sm" variant="ghost" onClick={() => setMeal(mi, { items: [...m.items, emptyItem()] })}>
+              <Button size="sm" variant="ghost" disabled={!named(m.items.at(-1))} title={named(m.items.at(-1)) ? undefined : 'Name this food before adding another'} onClick={() => setMeal(mi, { items: [...m.items, emptyItem()] })}>
                 <Plus /> Add item
               </Button>
               <Input className="flex-1" value={m.instructions} placeholder="Meal instructions (optional)" maxLength={1000} onChange={(e) => setMeal(mi, { instructions: e.target.value })} aria-label="Meal instructions" />
             </div>
           </Card>
         ))}
-        <Button size="sm" variant="secondary" onClick={() => setForm((f) => ({ ...f, meals: [...f.meals, emptyMeal(MEAL_CATEGORIES[Math.min(f.meals.length, MEAL_CATEGORIES.length - 1)].value)] }))}>
+        <Button size="sm" variant="secondary" disabled={lastMealBlank} title={lastMealBlank ? 'Add a food to this meal before adding another' : undefined} onClick={() => setForm((f) => ({ ...f, meals: [...f.meals, emptyMeal(MEAL_CATEGORIES[Math.min(f.meals.length, MEAL_CATEGORIES.length - 1)].value)] }))}>
           <Plus /> Add meal
         </Button>
       </div>
@@ -222,9 +225,26 @@ export function PlanBuilderDialog({ type, open, onOpenChange, plan }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent wide title={plan ? 'Edit plan template' : `New ${isWorkout ? 'workout' : 'meal'} plan`} description="Templates live in your library. Assigning a template gives the client their own copy.">
+      <DialogContent
+        wide
+        title={plan ? 'Edit plan template' : `New ${isWorkout ? 'workout' : 'meal'} plan`}
+        description="Templates live in your library. Assigning a template gives the client their own copy."
+        footer={
+          form && (
+            <>
+              <Button variant="ghost" onClick={() => onOpenChange(false)}>
+                <X /> Cancel
+              </Button>
+              <Button type="submit" form="plan-template-form" loading={save.isPending}>
+                {!save.isPending && (plan ? <Save /> : <Plus />)}
+                {plan ? 'Save changes' : 'Create plan'}
+              </Button>
+            </>
+          )
+        }
+      >
         {form && (
-          <form className="space-y-4" onSubmit={submit}>
+          <form id="plan-template-form" className="space-y-4" onSubmit={submit}>
             <Labeled label="Plan name">
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} minLength={2} maxLength={120} required placeholder={isWorkout ? 'e.g. Beginner full body' : 'e.g. High-protein vegetarian'} />
             </Labeled>
@@ -232,15 +252,6 @@ export function PlanBuilderDialog({ type, open, onOpenChange, plan }) {
               <Textarea rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} maxLength={2000} />
             </Labeled>
             {isWorkout ? <WorkoutFields form={form} setForm={setForm} /> : <MealFields form={form} setForm={setForm} />}
-            <div className="flex justify-end gap-2 border-t border-border pt-4">
-              <Button variant="ghost" onClick={() => onOpenChange(false)}>
-                <X /> Cancel
-              </Button>
-              <Button type="submit" loading={save.isPending}>
-                {!save.isPending && (plan ? <Save /> : <Plus />)}
-                {plan ? 'Save changes' : 'Create plan'}
-              </Button>
-            </div>
           </form>
         )}
       </DialogContent>

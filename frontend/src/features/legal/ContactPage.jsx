@@ -29,16 +29,16 @@ const DETAILS = [
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-[76rem] px-4 pb-20 pt-10">
+    <div className="mx-auto w-full min-w-0 max-w-[76rem] px-4 pb-20 pt-10">
       <title>Contact · WellStreak</title>
       <header className="max-w-2xl">
         <p className="text-sm font-semibold text-primary">Contact</p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">We&apos;re here to help</h1>
-        <p className="mt-3 text-muted-foreground">Reach the WellStreak team by email. Click the address to copy it.</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">We&apos;re here to help</h1>
+        <p className="mt-3 text-pretty text-muted-foreground">Reach the WellStreak team by email. Click the address to copy it.</p>
       </header>
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-        <section aria-labelledby="contact-email" className="rounded-lg border border-border bg-card p-6 shadow-card">
+      <div className="mt-10 grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+        <section aria-labelledby="contact-email" className="min-w-0 rounded-lg border border-border bg-card p-6 shadow-card">
           <h2 id="contact-email" className="text-sm font-semibold text-muted-foreground">
             Email us
           </h2>
@@ -58,19 +58,19 @@ export default function ContactPage() {
           </dl>
         </section>
 
-        <section aria-labelledby="contact-topics">
+        <section aria-labelledby="contact-topics" className="min-w-0">
           <h2 id="contact-topics" className="sr-only">
             What we can help with
           </h2>
           <ul className="grid gap-4">
             {TOPICS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-4 rounded-lg border border-border bg-card p-5 shadow-card">
+              <li key={title} className="flex min-w-0 gap-4 rounded-lg border border-border bg-card p-5 shadow-card">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
                   <Icon className="size-5" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-semibold">{title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+                  <p className="mt-1 text-pretty text-sm text-muted-foreground">{text}</p>
                 </div>
               </li>
             ))}

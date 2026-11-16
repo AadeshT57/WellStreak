@@ -8,7 +8,9 @@ import {
   Booking,
   Connection,
   DataAccessGrant,
+  Bookmark,
   FitnessGoal,
+  FoodFavorite,
   Gym,
   GymMembership,
   MealPlan,
@@ -19,8 +21,10 @@ import {
   TrainerProfile,
   User,
   UserProfile,
+  WaterDay,
   Workout,
   WorkoutPlan,
+  WorkoutRoutine,
   professionalModel,
 } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -131,7 +135,7 @@ export async function requestDeletion(userId, body) {
 
 export async function exportData(userId) {
   const by = { user: userId };
-  const [user, profile, goals, workouts, measurements, nutrition, memberships, connections, grants, bookings, attendance, workoutPlans, mealPlans, notifications, trainer, nutritionist, verifications, gyms] =
+  const [user, profile, goals, workouts, measurements, nutrition, water, routines, favorites, bookmarks, memberships, connections, grants, bookings, attendance, workoutPlans, mealPlans, notifications, trainer, nutritionist, verifications, gyms] =
     await Promise.all([
       User.findById(userId).lean(),
       UserProfile.findOne(by).lean(),
@@ -139,6 +143,10 @@ export async function exportData(userId) {
       Workout.find(by).lean(),
       BodyMeasurement.find(by).lean(),
       NutritionLog.find(by).lean(),
+      WaterDay.find(by).lean(),
+      WorkoutRoutine.find(by).lean(),
+      FoodFavorite.find(by).lean(),
+      Bookmark.find(by).lean(),
       GymMembership.find({ member: userId }).populate('gym', 'name').lean(),
       Connection.find({ $or: [{ member: userId }, { professional: userId }] }).select('-notes').lean(),
       DataAccessGrant.find({ $or: [{ member: userId }, { grantee: userId }] }).lean(),
@@ -156,7 +164,7 @@ export async function exportData(userId) {
     exportedAt: new Date().toISOString(),
     account: publicUser(user),
     profile,
-    fitness: { goals, workouts, measurements, nutritionLogs: nutrition, streak: await memberStreak(userId, profile?.timezone), assignedWorkoutPlans: workoutPlans, assignedMealPlans: mealPlans },
+    fitness: { goals, workouts, measurements, nutritionLogs: nutrition, water, routines, favorites, bookmarks, streak: await memberStreak(userId, profile?.timezone), assignedWorkoutPlans: workoutPlans, assignedMealPlans: mealPlans },
     memberships,
     attendance,
     connections,

@@ -1,5 +1,6 @@
 import { Calendar, CalendarX, Globe } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { Input } from '@/components/ui/primitives';
 import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/lib/hooks';
@@ -14,6 +15,9 @@ export function SlotPicker({ professionalId, type, value, onChange }) {
   const [date, setDate] = useState(todayKey(timezone));
   const query = useApi(['slots', professionalId, type], '/bookings/slots', { params: { professionalId, type, date }, staleTime: 0 });
   const data = query.data;
+  useEffect(() => {
+    if (query.isError) toast.error("Couldn't load availability. Try another date.", { id: 'slots' });
+  }, [query.isError]);
 
   return (
     <div className="space-y-3">
@@ -24,6 +28,7 @@ export function SlotPicker({ professionalId, type, value, onChange }) {
         </span>
         <Input
           type="date"
+          className="min-w-0"
           value={date}
           min={todayKey(timezone)}
           onChange={(e) => {
@@ -34,13 +39,13 @@ export function SlotPicker({ professionalId, type, value, onChange }) {
         />
       </label>
       {query.isPending ? (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="h-9 animate-pulse rounded-md bg-elevated" />
           ))}
         </div>
       ) : query.isError ? (
-        <p className="text-sm text-danger">Couldn't load availability. Try another date.</p>
+        <p className="text-sm text-muted-foreground">Try another date.</p>
       ) : data.slots.length === 0 ? (
         <p className="flex items-center justify-center gap-2 rounded-md border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
           <CalendarX className="size-4 shrink-0" aria-hidden />
@@ -48,7 +53,7 @@ export function SlotPicker({ professionalId, type, value, onChange }) {
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Available times">
+          <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-4" role="radiogroup" aria-label="Available times">
             {data.slots.map((s) => {
               const selected = value === s.startAt;
               return (
@@ -58,14 +63,14 @@ export function SlotPicker({ professionalId, type, value, onChange }) {
                   role="radio"
                   aria-checked={selected}
                   onClick={() => onChange(s.startAt)}
-                  className={cn('h-9 cursor-pointer rounded-md border text-sm transition-colors', selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary/60')}
+                  className={cn('h-9 cursor-pointer rounded-md border px-2 text-sm tabular-nums transition-colors', selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border hover:border-primary/60 hover:bg-elevated')}
                 >
                   {formatTime(s.startAt, timezone)}
                 </button>
               );
             })}
           </div>
-          <p className="flex items-center gap-1.5 text-xs text-subtle">
+          <p className="flex items-start gap-1.5 text-xs text-pretty text-subtle">
             <Globe className="size-3.5 shrink-0" aria-hidden />
             {data.durationMinutes}-minute sessions · times shown in {timezone}
             {data.timezone !== timezone && ` (professional is in ${data.timezone})`}

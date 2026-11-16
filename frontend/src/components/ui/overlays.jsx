@@ -1,6 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
+import { Children } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
@@ -10,21 +11,21 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
-export function DialogContent({ className, children, title, description, wide = false, ...props }) {
+export function DialogContent({ className, children, title, description, wide = false, footer, footerClassName, ...props }) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] data-[state=open]:animate-fade-in" />
       <DialogPrimitive.Content
         className={cn(
-          'fixed z-50 flex max-h-[92dvh] w-full flex-col border border-border bg-card shadow-2xl data-[state=open]:animate-slide-up',
+          'fixed z-50 flex max-h-[92dvh] w-full flex-col overflow-hidden border border-border bg-card shadow-2xl data-[state=open]:animate-slide-up',
           'inset-x-0 bottom-0 rounded-t-xl sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl',
           wide ? 'sm:max-w-3xl' : 'sm:max-w-lg',
           className,
         )}
         {...props}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border p-5">
-          <div>
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border p-5">
+          <div className="min-w-0">
             <DialogPrimitive.Title className="text-lg font-semibold">{title}</DialogPrimitive.Title>
             {description ? (
               <DialogPrimitive.Description className="mt-1 text-sm text-muted-foreground">{description}</DialogPrimitive.Description>
@@ -33,12 +34,19 @@ export function DialogContent({ className, children, title, description, wide = 
             )}
           </div>
           <DialogPrimitive.Close asChild>
-            <Button variant="ghost" size="icon-sm" aria-label="Close">
+            <Button variant="ghost" size="icon-sm" className="shrink-0" aria-label="Close">
               <X />
             </Button>
           </DialogPrimitive.Close>
         </div>
-        <div className="scrollbar-thin overflow-y-auto p-5 safe-bottom">{children}</div>
+        {Children.toArray(children).length > 0 && (
+          <div className={cn('scrollbar-thin min-h-0 flex-1 overflow-y-auto p-5', !footer && 'pb-[max(1.25rem,env(safe-area-inset-bottom))]')}>{children}</div>
+        )}
+        {footer ? (
+          <div className={cn('flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-border bg-card px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]', footerClassName)}>
+            {footer}
+          </div>
+        ) : null}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );

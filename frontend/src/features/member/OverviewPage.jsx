@@ -1,4 +1,4 @@
-import { Activity, Apple, ArrowRight, Building2, CalendarCheck, CalendarDays, ClipboardList, Dumbbell, Flame, Plus, Scale, Sparkles, Target, Timer, UserRoundPen } from 'lucide-react';
+import { Activity, Apple, ArrowRight, Building2, CalendarCheck, CalendarDays, ClipboardList, Dumbbell, Flame, Plus, Scale, Sparkles, Target, UserRoundPen } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, CardContent, CardHeader, CardTitle } from '@/components/ui/primitives';
@@ -7,6 +7,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useApi } from '@/lib/hooks';
 import { formatDate, formatDateTime, formatNumber, titleCase } from '@/lib/utils';
 import { ActivityTimeline, GoalProgressRow } from './components';
+import { MacroBars, MilestoneBanner, NudgeList, TodaySession, WaterCounter, WeekStrip } from './daily';
+import { OpenVisitBanner } from './GymVisit';
 import { StreakCard } from './StreakCard';
 
 function greeting() {
@@ -75,9 +77,23 @@ export default function OverviewPage() {
   return (
     <>
       {header}
+      <OpenVisitBanner visits={d.openVisits} />
       {(d.isNewUser || !profile.onboardingCompleted) && <GettingStarted onboardingCompleted={profile.onboardingCompleted} />}
 
+      <MilestoneBanner streak={d.streak} />
       <StreakCard streak={d.streak} className="mb-6" />
+      {d.nudges?.length > 0 && (
+        <div className="mb-6">
+          <NudgeList nudges={d.nudges} />
+        </div>
+      )}
+
+      <div className="mb-6 grid gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <TodaySession session={d.todaySession} meals={d.todayMeals} />
+        </div>
+        <WaterCounter />
+      </div>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard
@@ -109,6 +125,9 @@ export default function OverviewPage() {
                   {d.goals.map((g) => (
                     <GoalProgressRow key={g._id} goal={g} timeZone={timezone} />
                   ))}
+                  <Link to={`/app/fitness?plan=${d.goals[0]._id}`} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+                    See the plan for {d.goals[0].title} <ArrowRight className="size-4" />
+                  </Link>
                 </div>
               ) : (
                 <EmptyState icon={Target} title="No active goals" description="Goals keep you focused. Set a target and a date." action={<Button asChild size="sm"><Link to="/app/fitness?newGoal=1"><Plus /> Create a goal</Link></Button>} />
@@ -121,18 +140,11 @@ export default function OverviewPage() {
               <CardHeader>
                 <CardTitle icon={CalendarDays}>This week</CardTitle>
               </CardHeader>
-              <CardContent className="grid grid-cols-3 gap-2 text-center">
-                {[
-                  { icon: Dumbbell, value: week.workouts, label: 'Workouts' },
-                  { icon: Timer, value: week.minutes, label: 'Minutes' },
-                  { icon: Flame, value: formatNumber(week.caloriesBurned), label: 'kcal burned', tone: 'text-accent' },
-                ].map(({ icon: Icon, value, label, tone = 'text-primary' }) => (
-                  <div key={label} className="rounded-md bg-background p-3">
-                    <Icon className={`mx-auto mb-1 size-4 ${tone}`} aria-hidden />
-                    <p className="text-lg font-bold">{value}</p>
-                    <p className="text-[11px] text-muted-foreground">{label}</p>
-                  </div>
-                ))}
+              <CardContent className="space-y-3">
+                <WeekStrip days={d.weekDays} />
+                <p className="text-center text-[11px] text-muted-foreground">
+                  {week.workouts} workouts · {week.minutes} min · {formatNumber(week.caloriesBurned)} kcal
+                </p>
               </CardContent>
             </Card>
             <Card>
@@ -144,17 +156,8 @@ export default function OverviewPage() {
                   </Link>
                 </Button>
               </CardHeader>
-              <CardContent className="grid grid-cols-3 gap-2 text-center">
-                {[
-                  { value: today.proteinG, label: 'Protein' },
-                  { value: today.carbsG, label: 'Carbs' },
-                  { value: today.fatsG, label: 'Fats' },
-                ].map(({ value, label }) => (
-                  <div key={label} className="rounded-md bg-background p-3">
-                    <p className="text-lg font-bold">{formatNumber(value)}g</p>
-                    <p className="text-[11px] text-muted-foreground">{label}</p>
-                  </div>
-                ))}
+              <CardContent>
+                <MacroBars eaten={today} targets={d.targets} />
               </CardContent>
             </Card>
           </div>

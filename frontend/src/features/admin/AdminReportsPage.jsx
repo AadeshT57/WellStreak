@@ -35,7 +35,15 @@ function ReportDialog({ report, onOpenChange }) {
   });
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent title={`Report: ${titleCase(report.reason)}`} description={`Filed by ${report.reporter?.name || 'a user'} · ${formatDateTime(report.createdAt, timezone)}`}>
+      <DialogContent
+        title={`Report: ${titleCase(report.reason)}`}
+        description={`Filed by ${report.reporter?.name || 'a user'} · ${formatDateTime(report.createdAt, timezone)}`}
+        footer={
+          <Button onClick={() => save.mutate()} loading={save.isPending}>
+            {!save.isPending && <Save />} Save
+          </Button>
+        }
+      >
         <div className="space-y-4 text-sm">
           <div className="flex items-center gap-2">
             <Badge>{titleCase(report.targetType)}</Badge>
@@ -55,11 +63,6 @@ function ReportDialog({ report, onOpenChange }) {
             <span className="font-medium">Resolution note (internal)</span>
             <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} />
           </label>
-          <div className="flex justify-end">
-            <Button onClick={() => save.mutate()} loading={save.isPending}>
-              {!save.isPending && <Save />} Save
-            </Button>
-          </div>
         </div>
       </DialogContent>
     </Dialog>

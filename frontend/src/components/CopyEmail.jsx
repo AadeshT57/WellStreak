@@ -50,9 +50,9 @@ export function CopyEmail({ email, className }) {
       type="button"
       onClick={copy}
       title="Copy email address"
-      className={cn('group inline-flex cursor-pointer items-center gap-1.5 break-all text-left font-medium text-primary', className)}
+      className={cn('group inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1.5 text-left font-medium text-primary', className)}
     >
-      <span className="select-all">{email}</span>
+      <span className="min-w-0 select-all [overflow-wrap:anywhere]">{email}</span>
       {copied ? <Check className="size-3.5 shrink-0" aria-hidden /> : <Copy className="size-3.5 shrink-0 opacity-60 group-hover:opacity-100" aria-hidden />}
       <span className="sr-only">{copied ? 'Copied' : 'Copy email address'}</span>
     </button>

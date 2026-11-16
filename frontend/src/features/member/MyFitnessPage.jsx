@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useSearchParams } from 'react-router';
 import { z } from 'zod';
+import { ConfirmDialog } from '@/components/ConfirmButton';
 import { Button } from '@/components/ui/button';
 import { Field, handleFormError } from '@/components/ui/form';
 import { Dialog, DialogContent, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/overlays';
@@ -15,7 +16,8 @@ import { api, unwrap } from '@/lib/api';
 import { GOAL_TYPES } from '@/lib/constants';
 import { dayToISO, isoToDay, useAction, useApi } from '@/lib/hooks';
 import { formatDate, titleCase } from '@/lib/utils';
-import { ActivityTimeline, goalProgress } from './components';
+import { ActivityTimeline, goalPace, goalProgress } from './components';
+import { GoalPlan } from './GoalPlan';
 
 const num = z.preprocess((v) => (v === '' || v == null ? undefined : Number(v)), z.number({ invalid_type_error: 'Enter a number' }).optional());
 const goalSchema = z.object({
@@ -28,7 +30,7 @@ const goalSchema = z.object({
   targetDate: z.string().optional(),
 });
 
-function GoalDialog({ open, onOpenChange, goal }) {
+function GoalDialog({ open, onOpenChange, goal, onCreated }) {
   const { timezone } = useAuth();
   const editing = Boolean(goal);
   const {
@@ -54,7 +56,10 @@ function GoalDialog({ open, onOpenChange, goal }) {
 
   const save = useAction((body) => (editing ? api.patch(`/fitness/goals/${goal._id}`, body) : api.post('/fitness/goals', body)), {
     invalidate: [['fitness']],
-    onSuccess: () => onOpenChange(false),
+    onSuccess: (created) => {
+      onOpenChange(false);
+      onCreated?.(created);
+    },
     onError: (err) => handleFormError(err, setError),
   });
 
@@ -71,8 +76,22 @@ function GoalDialog({ open, onOpenChange, goal }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={editing ? 'Edit goal' : 'New goal'} description="Measurable goals (with a start and target value) show a progress bar.">
-        <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
+      <DialogContent
+        title={editing ? 'Edit goal' : 'New goal'}
+        description="Measurable goals (with a start and target value) show a progress bar."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              <X /> Cancel
+            </Button>
+            <Button type="submit" form="goal-form" loading={isSubmitting}>
+              {!isSubmitting && (editing ? <Save /> : <Plus />)}
+              {editing ? 'Save changes' : 'Create goal'}
+            </Button>
+          </>
+        }
+      >
+        <form id="goal-form" onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
           <Field label="Goal type" error={errors.type} required>
             {(p) => <Select options={GOAL_TYPES} placeholder="Select a type" {...p} {...register('type')} />}
           </Field>
@@ -96,15 +115,6 @@ function GoalDialog({ open, onOpenChange, goal }) {
           <Field label="Notes" error={errors.description}>
             {(p) => <Textarea {...p} {...register('description')} />}
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              <X /> Cancel
-            </Button>
-            <Button type="submit" loading={isSubmitting}>
-              {!isSubmitting && (editing ? <Save /> : <Plus />)}
-              {editing ? 'Save changes' : 'Create goal'}
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>
@@ -120,16 +130,25 @@ function ProgressDialog({ goal, onOpenChange }) {
       setNote('');
     }
   }, [goal]);
-  const save = useAction((body) => api.patch(`/fitness/goals/${goal._id}`, body), { invalidate: [['fitness']], success: 'Progress updated', onSuccess: () => onOpenChange(false) });
+  const save = useAction((body) => api.post(`/fitness/goals/${goal._id}/check-in`, body), { invalidate: [['fitness']], success: 'Check-in saved', onSuccess: () => onOpenChange(false) });
   return (
     <Dialog open={Boolean(goal)} onOpenChange={(o) => !o && onOpenChange(false)}>
-      <DialogContent title="Update progress" description={goal?.title}>
+      <DialogContent
+        title="Update progress"
+        description={goal?.title}
+        footer={
+          <Button type="submit" form="goal-progress-form" loading={save.isPending}>
+            {!save.isPending && <Save />} Save
+          </Button>
+        }
+      >
         <form
+          id="goal-progress-form"
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
             if (value === '') return;
-            save.mutate({ currentValue: Number(value), progressNote: note || undefined });
+            save.mutate({ value: Number(value), note: note || undefined });
           }}
         >
           <label className="block space-y-1.5 text-sm">
@@ -158,11 +177,6 @@ function ProgressDialog({ goal, onOpenChange }) {
               </ul>
             </div>
           )}
-          <div className="flex justify-end">
-            <Button type="submit" loading={save.isPending}>
-              {!save.isPending && <Save />} Save
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>
@@ -175,7 +189,10 @@ function GoalsTab() {
   const [status, setStatus] = useState('active');
   const [editing, setEditing] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(params.get('newGoal') === '1');
+  const [planGoalId, setPlanGoalId] = useState(params.get('plan') || '');
   const [progressGoal, setProgressGoal] = useState(null);
+  const [completing, setCompleting] = useState(null);
+  const [celebrating, setCelebrating] = useState(null);
   const query = useApi(['fitness', 'goals'], '/fitness/goals', { params: { status, limit: 50 }, paged: true });
 
   const update = useAction(({ id, ...body }) => api.patch(`/fitness/goals/${id}`, body), { invalidate: [['fitness']] });
@@ -185,9 +202,25 @@ function GoalsTab() {
     setEditing(null);
     setDialogOpen(true);
   };
+  useEffect(() => {
+    const id = params.get('checkin');
+    if (!id || !query.data?.items) return;
+    const goal = query.data.items.find((item) => item._id === id);
+    if (goal) setProgressGoal(goal);
+  }, [params, query.data]);
+
+  const showPlan = (id, { scroll = true } = {}) => {
+    setPlanGoalId(id);
+    const next = new URLSearchParams(params);
+    if (id) next.set('plan', id);
+    else next.delete('plan');
+    setParams(next, { replace: true });
+    if (scroll && id) requestAnimationFrame(() => document.getElementById('goal-plan')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
 
   return (
     <>
+      <GoalPlan goalId={planGoalId} onGoalId={showPlan} />
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Select className="w-44" value={status} onChange={(e) => setStatus(e.target.value)} options={[{ value: 'active', label: 'Active goals' }, { value: 'completed', label: 'Completed' }, { value: 'abandoned', label: 'Abandoned' }, { value: '', label: 'All goals' }]} aria-label="Filter goals" />
         <Button onClick={openNew}>
@@ -245,11 +278,16 @@ function GoalsTab() {
                     <div className="mt-4 space-y-1.5">
                       <div className="flex justify-between text-xs text-muted-foreground">
                         <span>
-                          {g.currentValue ?? g.startValue} / {g.targetValue} {g.unit}
+                          {g.startValue != null ? `${g.startValue} → ${g.targetValue}` : `${g.currentValue ?? g.startValue} / ${g.targetValue}`} {g.unit}
                         </span>
                         <span>{Math.round(pct)}%</span>
                       </div>
                       <Progress value={pct} />
+                      {goalPace(g) && (
+                        <p className="text-xs text-subtle">
+                          Week {goalPace(g).week} of {goalPace(g).totalWeeks} · about {goalPace(g).perWeek.toFixed(1)} {g.unit || ''} a week
+                        </p>
+                      )}
                     </div>
                   )}
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
@@ -259,11 +297,14 @@ function GoalsTab() {
                     </p>
                     {g.status === 'active' && (
                       <div className="flex flex-wrap gap-2">
+                        <Button size="sm" variant="secondary" onClick={() => showPlan(g._id)}>
+                          <ClipboardList /> Plan
+                        </Button>
                         <Button size="sm" variant="secondary" onClick={() => setProgressGoal(g)}>
                           <TrendingUp /> Update
                         </Button>
-                        <Button size="sm" onClick={() => update.mutate({ id: g._id, status: 'completed' })} loading={update.isPending && update.variables?.id === g._id}>
-                          {!(update.isPending && update.variables?.id === g._id) && <CheckCircle2 />} Complete
+                        <Button size="sm" onClick={() => setCompleting(g)} loading={update.isPending && update.variables?.id === g._id && update.variables?.status === 'completed'}>
+                          {!(update.isPending && update.variables?.id === g._id && update.variables?.status === 'completed') && <CheckCircle2 />} Complete
                         </Button>
                       </div>
                     )}
@@ -277,12 +318,42 @@ function GoalsTab() {
       <GoalDialog
         open={dialogOpen}
         goal={editing}
+        onCreated={(created) => created?._id && showPlan(created._id)}
         onOpenChange={(o) => {
           setDialogOpen(o);
           if (!o && params.get('newGoal')) setParams({}, { replace: true });
         }}
       />
-      <ProgressDialog goal={progressGoal} onOpenChange={() => setProgressGoal(null)} />
+      <ProgressDialog
+        goal={progressGoal}
+        onOpenChange={() => {
+          setProgressGoal(null);
+          if (params.get('checkin')) {
+            const next = new URLSearchParams(params);
+            next.delete('checkin');
+            setParams(next, { replace: true });
+          }
+        }}
+      />
+      <ConfirmDialog
+        open={Boolean(completing)}
+        onOpenChange={(open) => !open && setCompleting(null)}
+        title="Mark this goal complete?"
+        description={completing ? `${completing.title} will move to your completed goals, and its workout and meal plan will be removed.` : undefined}
+        confirmLabel="Mark complete"
+        confirmIcon={CheckCircle2}
+        onConfirm={async () => {
+          const goal = completing;
+          await update.mutateAsync({ id: goal._id, status: 'completed' });
+          if (!planGoalId || planGoalId === goal._id) showPlan('', { scroll: false });
+          setCelebrating(goal);
+        }}
+      />
+      <Dialog open={Boolean(celebrating)} onOpenChange={(open) => !open && setCelebrating(null)}>
+        <DialogContent title="Goal complete" description={celebrating ? `${celebrating.title} is in your completed goals, and that plan has been cleared.` : undefined}>
+          <p className="text-sm text-muted-foreground">Nice work. If another goal is still active, its plan stays on this page.</p>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
@@ -366,7 +437,7 @@ export default function MyFitnessPage() {
   const initial = typeof window !== 'undefined' && window.location.hash === '#plans' ? 'plans' : params.get('tab') || 'goals';
   return (
     <>
-      <PageHeader title="My Fitness" description="Your goals, activity history and the plans your coaches assigned." />
+      <PageHeader title="My Fitness" description="Your goals, a plan to reach them, and the plans your coaches assigned." />
       <Tabs defaultValue={initial}>
         <TabsList>
           <TabsTrigger value="goals">

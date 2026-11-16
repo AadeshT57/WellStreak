@@ -21,7 +21,37 @@ function Detail({ id, onOpenChange, onAction }) {
   const query = useApi(['admin', 'verification', id], `/admin/verifications/${id}`);
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent wide title="Verification request">
+      <DialogContent
+        wide
+        title="Verification request"
+        footer={
+          query.data &&
+          (() => {
+            const v = query.data.verification;
+            const open = ['pending', 'more_info_requested'].includes(v.status);
+            if (!open && v.status === 'approved') return null;
+            return (
+              <>
+                {open && (
+                  <>
+                    <Button variant="destructive" onClick={() => onAction(v, 'reject')}>
+                      <XCircle /> Reject
+                    </Button>
+                    <Button variant="secondary" onClick={() => onAction(v, 'request_info')}>
+                      <MessageSquareMore /> Request info
+                    </Button>
+                  </>
+                )}
+                {v.status !== 'approved' && (
+                  <Button onClick={() => onAction(v, 'approve')}>
+                    <Check /> Approve
+                  </Button>
+                )}
+              </>
+            );
+          })()
+        }
+      >
         {query.isPending ? (
           <LoadingList rows={4} />
         ) : query.isError ? (
@@ -106,23 +136,6 @@ function Detail({ id, onOpenChange, onAction }) {
                     </ul>
                   </details>
                 )}
-                <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-4">
-                  {open && (
-                    <>
-                      <Button variant="destructive" onClick={() => onAction(v, 'reject')}>
-                        <XCircle /> Reject
-                      </Button>
-                      <Button variant="secondary" onClick={() => onAction(v, 'request_info')}>
-                        <MessageSquareMore /> Request info
-                      </Button>
-                    </>
-                  )}
-                  {v.status !== 'approved' && (
-                    <Button onClick={() => onAction(v, 'approve')}>
-                      <Check /> Approve
-                    </Button>
-                  )}
-                </div>
               </div>
             );
           })()

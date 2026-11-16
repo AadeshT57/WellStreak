@@ -48,8 +48,20 @@ function AdminDialog({ catalogue, admin, onClose }) {
       <DialogContent
         title={editing ? `Privileges for ${admin.name}` : 'Add an administrator'}
         description={editing ? 'Changes apply on their next request.' : 'The person must already have a verified WellStreak account with a password.'}
+        footer={
+          <>
+            <Button variant="ghost" onClick={onClose}>
+              <X /> Cancel
+            </Button>
+            <Button type="submit" form="admin-team-form" loading={save.isPending} disabled={!permissions.length || (!editing && !email.trim())}>
+              {!save.isPending && (editing ? <Save /> : <UserPlus />)}
+              {editing ? 'Save privileges' : 'Add administrator'}
+            </Button>
+          </>
+        }
       >
         <form
+          id="admin-team-form"
           className="space-y-5"
           onSubmit={(e) => {
             e.preventDefault();
@@ -62,15 +74,6 @@ function AdminDialog({ catalogue, admin, onClose }) {
             </Field>
           )}
           <PermissionChecklist catalogue={catalogue} value={permissions} onChange={setPermissions} />
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={onClose}>
-              <X /> Cancel
-            </Button>
-            <Button type="submit" loading={save.isPending} disabled={!permissions.length || (!editing && !email.trim())}>
-              {!save.isPending && (editing ? <Save /> : <UserPlus />)}
-              {editing ? 'Save privileges' : 'Add administrator'}
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>

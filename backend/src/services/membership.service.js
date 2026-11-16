@@ -1,6 +1,7 @@
+import mongoose from 'mongoose';
 import QRCode from 'qrcode';
 import { env } from '../config/env.js';
-import { Attendance, Gym, GymMembership, MembershipPlan } from '../models/index.js';
+import { Attendance, Gym, GymMembership, MembershipPlan, UserProfile } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { hmac, randomToken, safeEqual } from '../utils/crypto.js';
 import { paginate } from '../utils/pagination.js';
@@ -9,6 +10,11 @@ import { getOwnedGym, sameId } from './access.service.js';
 import { notify } from './notification.service.js';
 
 const PASS_TOKEN_TTL_SECONDS = 10 * 60;
+// Stepping out and straight back (a bag left by the door) is the same visit. A return after this is a new one.
+const SAME_VISIT_MS = 60 * 60 * 1000;
+export const AUTO_CHECKOUT_HOURS = [6, 12, 24];
+const DEFAULT_AUTO_HOURS = 6;
+const HOUR_MS = 60 * 60 * 1000;
 
 function snapshot(plan) {
   return { name: plan.name, durationDays: plan.durationDays, price: plan.price, currency: plan.currency };
@@ -54,13 +60,22 @@ export async function requestMembership(user, gymId, { planId, message }) {
 }
 
 export async function listMyMemberships(userId) {
-  const items = await GymMembership.find({ member: userId })
-    .sort({ isOpen: -1, createdAt: -1 })
-    .populate('gym', 'name logo address.city address.line1 contactPhone')
-    .lean({ virtuals: false });
+  await expireMemberships({ member: userId });
+  await autoCloseVisits({ member: userId });
+  const [items, openVisits, profile] = await Promise.all([
+    GymMembership.find({ member: userId }).sort({ isOpen: -1, createdAt: -1 }).populate('gym', 'name logo address.city address.line1 contactPhone').lean({ virtuals: false }),
+    Attendance.find({ member: userId, checkedOutAt: null }).sort({ checkedInAt: -1 }).select('membership checkedInAt').lean(),
+    UserProfile.findOne({ user: userId }).select('gymAutoCheckoutHours').lean(),
+  ]);
+  const openByMembership = new Map();
+  for (const visit of openVisits) {
+    const key = String(visit.membership);
+    if (!openByMembership.has(key)) openByMembership.set(key, { _id: visit._id, checkedInAt: visit.checkedInAt });
+  }
+  const autoCheckoutHours = hoursFor(profile);
   return items.map(({ payments, ...m }) => {
     const paid = (payments || []).filter((p) => p.status === 'paid').reduce((s, p) => s + p.amount, 0);
-    return { ...m, paymentSummary: { paid, due: m.planSnapshot?.price ?? 0 } };
+    return { ...m, paymentSummary: { paid, due: m.planSnapshot?.price ?? 0 }, openVisit: openByMembership.get(String(m._id)) || null, autoCheckoutHours };
   });
 }
 
@@ -261,52 +276,184 @@ function parsePassToken(token) {
   return passId;
 }
 
-export async function checkIn(user, { gymId, token }) {
+function hoursFor(profile) {
+  return AUTO_CHECKOUT_HOURS.includes(profile?.gymAutoCheckoutHours) ? profile.gymAutoCheckoutHours : DEFAULT_AUTO_HOURS;
+}
+
+function visitMinutes(from, to) {
+  return Math.max(0, Math.round((new Date(to) - new Date(from)) / 60000));
+}
+
+async function membershipFromPass(user, gymId, token) {
   const gym = await getOwnedGym(user.id, gymId);
   if (gym.status !== 'approved') throw ApiError.forbidden('Check-ins are available once your gym is approved');
-  const passId = parsePassToken(token);
-
-  const membership = await GymMembership.findOne({ passId }).select('+passId').populate('member', 'name');
+  const membership = await GymMembership.findOne({ passId: parsePassToken(token) }).select('+passId').populate('member', 'name');
   if (!membership) throw ApiError.notFound('Membership not found for this pass');
   if (!sameId(membership.gym, gym._id)) throw ApiError.forbidden('This pass belongs to a different gym');
+  return { gym, membership };
+}
+
+function visitPayload(attendance, membership, extra = {}) {
+  return {
+    attendance,
+    member: { name: membership.member?.name || membership.memberName },
+    membership: { planName: membership.planSnapshot?.name, endDate: membership.endDate },
+    minutes: attendance.checkedOutAt ? visitMinutes(attendance.checkedInAt, attendance.checkedOutAt) : null,
+    ...extra,
+  };
+}
+
+/** Closes visits that have run past the member's limit. The checkout time is the limit, not when the job happened to run. */
+export async function autoCloseVisits(scope = {}) {
+  const now = new Date();
+  const open = await Attendance.find({ ...scope, checkedOutAt: null, checkedInAt: { $lte: new Date(now.getTime() - DEFAULT_AUTO_HOURS * HOUR_MS) } })
+    .select('member checkedInAt')
+    .limit(500);
+  if (!open.length) return 0;
+  const memberIds = [...new Set(open.map((visit) => String(visit.member)))];
+  const profiles = await UserProfile.find({ user: { $in: memberIds } }).select('user gymAutoCheckoutHours').lean();
+  const hoursOf = new Map(profiles.map((profile) => [String(profile.user), hoursFor(profile)]));
+  let closed = 0;
+  for (const visit of open) {
+    const hours = hoursOf.get(String(visit.member)) ?? DEFAULT_AUTO_HOURS;
+    const dueAt = new Date(visit.checkedInAt.getTime() + hours * HOUR_MS);
+    if (dueAt > now) continue;
+    const claimed = await Attendance.updateOne({ _id: visit._id, checkedOutAt: null }, { $set: { checkedOutAt: dueAt, checkOutMethod: 'auto' } });
+    if (!claimed.modifiedCount) continue;
+    closed += 1;
+    await notify({
+      userId: visit.member,
+      type: 'attendance.auto_checkout',
+      category: 'membership',
+      title: 'Your gym visit was checked out automatically',
+      body: `No checkout was recorded, so the visit was closed after ${hours} hours.`,
+      link: '/app/memberships',
+    });
+  }
+  return closed;
+}
+
+export async function setAutoCheckoutHours(userId, hours) {
+  if (!AUTO_CHECKOUT_HOURS.includes(hours)) throw ApiError.badRequest('Choose 6, 12 or 24 hours');
+  await UserProfile.updateOne({ user: userId }, { $set: { gymAutoCheckoutHours: hours } }, { upsert: true, setDefaultsOnInsert: true });
+  return { hours };
+}
+
+export async function checkIn(user, { gymId, token }) {
+  const { gym, membership } = await membershipFromPass(user, gymId, token);
   const now = new Date();
   if (membership.status !== 'active') throw ApiError.forbidden(`Membership is ${membership.status}`);
   if (membership.startDate && membership.startDate > now) throw ApiError.forbidden('Membership has not started yet');
   if (!membership.endDate || membership.endDate < now) throw ApiError.forbidden('Membership has expired');
 
-  const dayKey = dateKeyInZone(now, gym.timezone || 'UTC');
-  try {
-    const attendance = await Attendance.create({ membership: membership._id, member: membership.member._id, gym: gym._id, dayKey, checkedInAt: now, checkedInBy: user._id });
-    return {
-      attendance,
-      member: { name: membership.member.name },
-      membership: { planName: membership.planSnapshot?.name, endDate: membership.endDate },
-    };
-  } catch (err) {
-    if (err?.code === 11000) throw ApiError.conflict(`${membership.member.name} has already checked in today`);
-    throw err;
-  }
+  await autoCloseVisits({ member: membership.member._id });
+  const openVisit = await Attendance.findOne({
+    membership: membership._id,
+    checkedOutAt: null,
+    checkedInAt: { $gte: new Date(now.getTime() - SAME_VISIT_MS) },
+  })
+    .sort({ checkedInAt: -1 })
+    .select('_id checkedInAt')
+    .lean();
+  if (openVisit) return visitPayload(openVisit, membership, { sameVisit: true });
+
+  // A scan after the same-visit window starts a new visit, so the earlier open one ends here.
+  await Attendance.updateMany({ membership: membership._id, checkedOutAt: null }, { $set: { checkedOutAt: now, checkOutMethod: 'auto' } });
+  const attendance = await Attendance.create({
+    membership: membership._id,
+    member: membership.member._id,
+    gym: gym._id,
+    dayKey: dateKeyInZone(now, gym.timezone || 'UTC'),
+    checkedInAt: now,
+    checkedInBy: user._id,
+  });
+  return visitPayload(attendance, membership, { sameVisit: false });
 }
 
-export function attendanceHistory(userId, query) {
+export async function checkOut(user, { gymId, token, attendanceId }) {
+  if (!token && !attendanceId) throw ApiError.badRequest('Scan a pass or choose someone who is inside');
+  const gym = await getOwnedGym(user.id, gymId);
+  if (gym.status !== 'approved') throw ApiError.forbidden('Check-ins are available once your gym is approved');
+  await autoCloseVisits({ gym: gym._id });
+
+  let visit;
+  let membership;
+  if (attendanceId) {
+    visit = await Attendance.findOne({ _id: attendanceId, gym: gym._id, checkedOutAt: null }).populate('member', 'name');
+    if (!visit) throw ApiError.badRequest('That member is not checked in');
+    membership = { member: visit.member, planSnapshot: {} };
+  } else {
+    const found = await membershipFromPass(user, gymId, token);
+    membership = found.membership;
+    visit = await Attendance.findOne({ membership: membership._id, gym: gym._id, checkedOutAt: null }).sort({ checkedInAt: -1 });
+    if (!visit) throw ApiError.badRequest(`${membership.member.name} is not checked in`);
+  }
+
+  const now = new Date();
+  visit.checkedOutAt = now;
+  visit.checkedOutBy = user._id;
+  visit.checkOutMethod = 'qr';
+  await visit.save();
+  return visitPayload(visit, membership);
+}
+
+export async function checkOutMine(userId, membershipId) {
+  await autoCloseVisits({ member: userId });
+  const membership = await GymMembership.findOne({ _id: membershipId, member: userId }).populate('gym', 'name');
+  if (!membership) throw ApiError.notFound('Membership not found');
+  const visit = await Attendance.findOne({ membership: membership._id, member: userId, checkedOutAt: null }).sort({ checkedInAt: -1 });
+  if (!visit) throw ApiError.badRequest('You are not checked in');
+  visit.checkedOutAt = new Date();
+  visit.checkedOutBy = userId;
+  visit.checkOutMethod = 'self';
+  await visit.save();
+  return { attendance: visit, minutes: visitMinutes(visit.checkedInAt, visit.checkedOutAt), gym: { name: membership.gym?.name } };
+}
+
+export async function attendanceHistory(userId, query) {
+  await autoCloseVisits({ member: userId });
   const filter = { member: userId };
   if (query.gymId) filter.gym = query.gymId;
   if (query.from || query.to) filter.checkedInAt = { ...(query.from && { $gte: query.from }), ...(query.to && { $lte: query.to }) };
-  return paginate(Attendance, filter, { page: query.page, limit: query.limit, sort: { checkedInAt: -1 }, populate: [{ path: 'gym', select: 'name' }] });
+  const result = await paginate(Attendance, filter, { page: query.page, limit: query.limit, sort: { checkedInAt: -1 }, populate: [{ path: 'gym', select: 'name' }] });
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const memberId = new mongoose.Types.ObjectId(String(userId));
+  const [summary, profile] = await Promise.all([
+    Attendance.aggregate([
+      { $match: { member: memberId, checkedOutAt: { $ne: null }, checkedInAt: { $gte: since } } },
+      { $group: { _id: null, minutes: { $sum: { $divide: [{ $subtract: ['$checkedOutAt', '$checkedInAt'] }, 60000] } }, visits: { $sum: 1 } } },
+    ]),
+    UserProfile.findOne({ user: userId }).select('gymAutoCheckoutHours').lean(),
+  ]);
+  result.meta.summary = {
+    days: 30,
+    minutes: Math.round(summary[0]?.minutes || 0),
+    visits: summary[0]?.visits || 0,
+    autoCheckoutHours: hoursFor(profile),
+  };
+  return result;
 }
 
 /* ============================ Scheduled maintenance ============================ */
-export async function expireMemberships() {
+/** Closes memberships whose period has ended. Optional scope limits the sweep to one gym or member. */
+export async function expireMemberships(scope = {}) {
   const now = new Date();
-  const due = await GymMembership.find({ status: 'active', endDate: { $lt: now } }).populate('gym', 'name').limit(1000);
+  const due = await GymMembership.find({ ...scope, status: 'active', endDate: { $lt: now } }).populate('gym', 'name').limit(1000);
+  let expired = 0;
   for (const m of due) {
-    m.status = 'expired';
-    m.passId = undefined;
-    m.history.push({ action: 'expired', status: 'expired' });
-    await m.save();
+    const claimed = await GymMembership.findOneAndUpdate(
+      { _id: m._id, status: 'active' },
+      {
+        $set: { status: 'expired', isOpen: false },
+        $unset: { passId: '' },
+        $push: { history: { action: 'expired', status: 'expired', at: now } },
+      },
+    );
+    if (!claimed) continue;
+    expired += 1;
     await notify({ userId: m.member, type: 'membership.expired', category: 'membership', title: `Your ${m.gym?.name || 'gym'} membership has expired`, link: '/app/memberships' });
   }
-  return due.length;
+  return expired;
 }
 
 export async function sendRenewalReminders(daysAhead) {

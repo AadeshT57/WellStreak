@@ -1,4 +1,4 @@
-import { env } from '../config/env.js';
+import { isAllowedClientOrigin } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 
 export const CLIENT_HEADER = 'x-wellstreak-client';
@@ -11,7 +11,7 @@ export const CLIENT_HEADER = 'x-wellstreak-client';
  */
 export function requireTrustedOrigin(req, _res, next) {
   const origin = req.headers.origin || refererOrigin(req.headers.referer);
-  if (!origin || !env.clientOrigins.includes(origin)) {
+  if (!origin || !isAllowedClientOrigin(origin)) {
     throw ApiError.forbidden('Request origin is not allowed', 'CSRF_ORIGIN');
   }
   if (req.headers[CLIENT_HEADER] !== 'web') {

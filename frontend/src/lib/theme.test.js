@@ -4,25 +4,25 @@ import { getThemeChoice, setThemeChoice, THEME_KEY } from './theme';
 describe('theme', () => {
   afterEach(() => sessionStorage.clear());
 
-  it('defaults to dark in a new tab', () => {
-    expect(getThemeChoice()).toBe('dark');
+  it('defaults to light in a new tab', () => {
+    expect(getThemeChoice()).toBe('light');
   });
 
   it('applies and remembers an explicit choice for the tab only', () => {
-    setThemeChoice('light');
-    expect(sessionStorage.getItem(THEME_KEY)).toBe('light');
+    setThemeChoice('dark');
+    expect(sessionStorage.getItem(THEME_KEY)).toBe('dark');
     expect(localStorage.getItem(THEME_KEY)).toBeNull();
-    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(document.documentElement.dataset.theme).toBe('dark');
     setThemeChoice('system');
     expect(sessionStorage.getItem(THEME_KEY)).toBe('system');
   });
 
-  it('forgets the stored value when switching back to dark, and ignores unknown values', () => {
-    setThemeChoice('light');
+  it('forgets the stored value when switching back to light, and ignores unknown values', () => {
     setThemeChoice('dark');
+    setThemeChoice('light');
     expect(sessionStorage.getItem(THEME_KEY)).toBeNull();
-    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('light');
     setThemeChoice('neon');
-    expect(getThemeChoice()).toBe('dark');
+    expect(getThemeChoice()).toBe('light');
   });
 });

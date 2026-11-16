@@ -30,6 +30,18 @@ export const Input = forwardRef(({ className, type = 'text', ...props }, ref) =>
 ));
 Input.displayName = 'Input';
 
+/** Cross shown on the right of a search field. Clears the text when pressed. */
+export function SearchClear({ show, onClear, label = 'Clear search' }) {
+  if (!show) return null;
+  return (
+    <button type="button" onClick={onClear} aria-label={label} className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-elevated hover:text-foreground">
+      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
+        <path d="M18 6 6 18M6 6l12 12" />
+      </svg>
+    </button>
+  );
+}
+
 export const Textarea = forwardRef(({ className, rows = 3, ...props }, ref) => (
   <textarea ref={ref} rows={rows} className={cn(fieldBase, 'py-2 resize-y min-h-20', className)} {...props} />
 ));

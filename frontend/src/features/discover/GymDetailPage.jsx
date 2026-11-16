@@ -12,6 +12,7 @@ import { api } from '@/lib/api';
 import { DAYS } from '@/lib/constants';
 import { useAction, useApi } from '@/lib/hooks';
 import { cn, formatCurrency, formatDate, titleCase } from '@/lib/utils';
+import { SaveToggle } from '../member/daily';
 
 function RequestDialog({ gym, plans, plan, onOpenChange }) {
   const [planId, setPlanId] = useState(plan?._id || '');
@@ -23,8 +24,22 @@ function RequestDialog({ gym, plans, plan, onOpenChange }) {
   });
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent title={`Join ${gym.name}`} description="Your request is sent to the gym. Memberships activate only after the gym approves them; payment is arranged directly with the gym.">
+      <DialogContent
+        title={`Join ${gym.name}`}
+        description="Your request is sent to the gym. Memberships activate only after the gym approves them; payment is arranged directly with the gym."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              <X /> Cancel
+            </Button>
+            <Button type="submit" form="join-gym-form" loading={request.isPending}>
+              {!request.isPending && <Send />} Send request
+            </Button>
+          </>
+        }
+      >
         <form
+          id="join-gym-form"
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -51,14 +66,6 @@ function RequestDialog({ gym, plans, plan, onOpenChange }) {
             <span className="font-medium">Message (optional)</span>
             <Textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={500} placeholder="e.g. Preferred start date or questions" />
           </label>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              <X /> Cancel
-            </Button>
-            <Button type="submit" loading={request.isPending}>
-              {!request.isPending && <Send />} Send request
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>
@@ -98,6 +105,7 @@ export default function GymDetailPage() {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  <SaveToggle kind="gym" target={gym._id} />
                   {myMembership && (
                     <Button asChild variant="secondary">
                       <Link to="/app/memberships">

@@ -85,16 +85,20 @@ const attendanceSchema = new Schema(
     member: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     gym: { type: Schema.Types.ObjectId, ref: 'Gym', required: true },
     checkedInAt: { type: Date, default: Date.now },
-    // Calendar day in the gym's timezone; one check-in per membership per day.
+    // Calendar day in the gym's timezone. A member may check in more than once that day.
     dayKey: { type: String, required: true },
     checkedInBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     method: { type: String, enum: ['qr'], default: 'qr' },
+    checkedOutAt: Date,
+    checkedOutBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    // qr: scanned at the desk. self: the member tapped Check out. auto: the visit ran past their limit.
+    checkOutMethod: { type: String, enum: ['qr', 'self', 'auto'] },
   },
   { timestamps: true },
 );
-attendanceSchema.index({ membership: 1, dayKey: 1 }, { unique: true });
 attendanceSchema.index({ gym: 1, checkedInAt: -1 });
 attendanceSchema.index({ member: 1, checkedInAt: -1 });
+attendanceSchema.index({ member: 1, checkedOutAt: 1, checkedInAt: -1 });
 cleanJson(attendanceSchema);
 
 export const Availability = mongoose.models.Availability || mongoose.model('Availability', availabilitySchema);

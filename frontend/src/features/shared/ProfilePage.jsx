@@ -373,7 +373,7 @@ function AppearanceTab() {
     <Card>
       <CardHeader>
         <CardTitle icon={Palette}>Appearance</CardTitle>
-        <CardDescription>Choose a theme. System follows your device&apos;s light or dark setting. Applies to this tab; new tabs open in dark.</CardDescription>
+        <CardDescription>Choose a theme. System follows your device&apos;s light or dark setting. Applies to this tab; new tabs open in light.</CardDescription>
       </CardHeader>
       <CardContent>
         <ThemePicker />

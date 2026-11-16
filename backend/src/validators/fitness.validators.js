@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GOAL_STATUS, GOAL_TYPES, MEAL_CATEGORIES, WORKOUT_CATEGORIES } from '../constants/index.js';
+import { DIETARY_PREFERENCES, GOAL_STATUS, GOAL_TYPES, MEAL_CATEGORIES, WORKOUT_CATEGORIES } from '../constants/index.js';
 import { objectId } from '../middleware/validate.js';
 import { paginationQuery } from '../utils/pagination.js';
 
@@ -29,6 +29,12 @@ export const goalSchema = z
     targetDate: opt(date),
   })
   .strict();
+export const recommendationQuery = z.object({
+  goalId: objectId.optional(),
+  workoutType: z.enum(WORKOUT_CATEGORIES).optional(),
+  diet: z.enum(DIETARY_PREFERENCES).optional(),
+});
+
 export const goalUpdateSchema = goalSchema
   .partial()
   .extend({
@@ -141,3 +147,17 @@ export const nutritionLogUpdateSchema = nutritionLogSchema.partial().strict();
 
 export const statsQuery = z.object({ weeks: z.coerce.number().int().min(1).max(52).default(8) });
 export const activityQuery = z.object({ before: date.optional(), limit: z.coerce.number().int().min(1).max(50).default(20) });
+
+export const waterSchema = z.object({ glasses: z.coerce.number().int().min(0).max(40) }).strict();
+export const historyQuery = z.object({ name: z.string().trim().min(2).max(120) });
+export const checkInSchema = z.object({ value: num(-100000, 100000), note: z.string().trim().max(300).optional() }).strict();
+export const routineSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    category: z.enum(WORKOUT_CATEGORIES),
+    exercises: z.array(workoutExerciseSchema).max(40).default([]),
+  })
+  .strict();
+export const routineUpdateSchema = routineSchema.partial().strict();
+export const bookmarkSchema = z.object({ kind: z.enum(['gym', 'trainer', 'nutritionist']), target: objectId }).strict();
+export const favoriteSchema = foodItemSchema;

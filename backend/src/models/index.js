@@ -7,7 +7,7 @@ export { TrainerProfile, NutritionistProfile, professionalModel } from './Profes
 export { ProfessionalVerification } from './ProfessionalVerification.js';
 export { Connection } from './Connection.js';
 export { DataAccessGrant } from './DataAccessGrant.js';
-export { FitnessGoal, Exercise, Workout, WorkoutPlan, BodyMeasurement, NutritionLog, MealPlan } from './fitness.js';
+export { FitnessGoal, Exercise, Workout, WorkoutPlan, BodyMeasurement, NutritionLog, MealPlan, WaterDay, WorkoutRoutine, Bookmark, FoodFavorite } from './fitness.js';
 export { Availability, Booking, Attendance } from './scheduling.js';
 export {
   Notification,

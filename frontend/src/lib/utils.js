@@ -37,6 +37,21 @@ export function formatDate(value, timeZone, opts = { dateStyle: 'medium' }) {
 export const formatDateTime = (value, timeZone) => formatDate(value, timeZone, { dateStyle: 'medium', timeStyle: 'short' });
 export const formatTime = (value, timeZone) => formatDate(value, timeZone, { timeStyle: 'short' });
 
+/** A number of minutes as "45 min" or "2h 10m". */
+export function formatMinutes(mins) {
+  const total = Math.max(0, Math.round(Number(mins) || 0));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (h <= 0) return `${m} min`;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+
+/** How long a gym visit lasted, from check-in to checkout (or to now, if still open). */
+export function formatStay(from, to = Date.now()) {
+  if (from == null || to == null) return null;
+  return formatMinutes((new Date(to) - new Date(from)) / 60000);
+}
+
 export function relativeTime(value) {
   if (!value) return '';
   const diff = (new Date(value).getTime() - Date.now()) / 1000;

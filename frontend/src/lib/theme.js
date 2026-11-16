@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Light / dark / system theme. Every new tab opens in dark; a choice made in a tab lives in sessionStorage,
+ * Light / dark / system theme. Every new tab opens in light; a choice made in a tab lives in sessionStorage,
  * so it survives refreshes of that tab only. public/theme-init.js applies it before paint.
  */
 export const THEME_KEY = 'fs_theme';
 export const THEME_CHOICES = ['light', 'dark', 'system'];
-export const DEFAULT_THEME = 'dark';
+export const DEFAULT_THEME = 'light';
 const META_COLORS = { light: '#f8f9fa', dark: '#0b0f19' };
 
 const listeners = new Set();

@@ -1,14 +1,15 @@
-import { Briefcase, Building2, Dumbbell, IndianRupee, LocateFixed, MapPin, Search, Utensils, X } from 'lucide-react';
+import { Bookmark, Briefcase, Building2, Dumbbell, IndianRupee, LocateFixed, MapPin, Search, Utensils, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/overlays';
-import { Avatar, Badge, Card, Input, Select } from '@/components/ui/primitives';
+import { Avatar, Badge, Card, Input, SearchClear, Select } from '@/components/ui/primitives';
 import { EmptyState, LoadingCards, PageHeader, Pagination, QueryState } from '@/components/ui/states';
 import { PLAN_TYPES } from '@/lib/constants';
 import { useApi } from '@/lib/hooks';
 import { cn, formatCurrency } from '@/lib/utils';
+import { SaveToggle, useSaved } from '../member/daily';
 
 function useDebounced(value, ms = 300) {
   const [v, setV] = useState(value);
@@ -21,9 +22,10 @@ function useDebounced(value, ms = 300) {
 
 function SearchInput({ value, onChange, placeholder, className }) {
   return (
-    <div className={cn('relative flex-1', className)}>
+    <div className={cn('relative w-full', className)}>
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
-      <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="pl-9" aria-label={placeholder} />
+      <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={cn('pl-9', value && 'pr-9')} aria-label={placeholder} />
+      <SearchClear show={Boolean(value)} onClear={() => onChange('')} />
     </div>
   );
 }
@@ -36,6 +38,7 @@ function GymsTab() {
   const [facilities, setFacilities] = useState([]);
   const [coords, setCoords] = useState(null);
   const [locating, setLocating] = useState(false);
+  const [permission, setPermission] = useState('unknown');
   const [page, setPage] = useState(1);
   const debouncedQ = useDebounced(q);
   const debouncedPrice = useDebounced(maxPrice);
@@ -45,21 +48,59 @@ function GymsTab() {
 
   useEffect(() => setPage(1), [debouncedQ, city, planType, debouncedPrice, facilities, coords]);
 
-  // Location is requested only when the user asks, used for this search, and never stored.
+  useEffect(() => {
+    let status;
+    let active = true;
+    if (!navigator.permissions?.query) {
+      setPermission('prompt');
+      return undefined;
+    }
+    navigator.permissions.query({ name: 'geolocation' }).then((result) => {
+      if (!active) return;
+      status = result;
+      setPermission(result.state);
+      result.onchange = () => setPermission(result.state);
+    }).catch(() => {
+      if (active) setPermission('prompt');
+    });
+    return () => {
+      active = false;
+      if (status) status.onchange = null;
+    };
+  }, []);
+
+  // Call getCurrentPosition only while Chrome is still willing to ask or has already allowed it.
+  // Calling it after a block opens the "Location access denied" bubble instead of Allow / Deny.
+  // The position is used for this search only and is never stored.
   const nearMe = () => {
-    if (coords) return setCoords(null);
-    if (!navigator.geolocation) return toast.error('Location is not available in this browser');
+    if (coords) {
+      setCoords(null);
+      return;
+    }
+    if (!navigator.geolocation) {
+      toast.error('Location is not available in this browser.', { id: 'near-me' });
+      return;
+    }
+    if (permission === 'denied') {
+      toast.error('Location is blocked for this site. Set Location to Ask in the address bar, then press Near me again.', { id: 'near-me' });
+      return;
+    }
+    const started = performance.now();
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        setPermission('granted');
         setCoords({ lat: Number(pos.coords.latitude.toFixed(3)), lng: Number(pos.coords.longitude.toFixed(3)) });
         setLocating(false);
       },
-      () => {
-        toast.error('Location permission was denied. You can still filter by city.');
+      (err) => {
         setLocating(false);
+        if (err.code !== err.PERMISSION_DENIED) return;
+        setPermission('denied');
+        if (performance.now() - started > 500) {
+          toast.error('Location permission was denied. You can still filter by city.', { id: 'near-me' });
+        }
       },
-      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
     );
   };
 
@@ -67,14 +108,16 @@ function GymsTab() {
 
   return (
     <>
-      <div className="mb-3 grid gap-2 sm:grid-cols-2 xl:flex">
-        <SearchInput className="sm:col-span-2" value={q} onChange={setQ} placeholder="Search gyms by name" />
-        <Select className="xl:w-44" value={city} onChange={(e) => setCity(e.target.value)} options={(filters.data?.cities || []).map((c) => ({ value: c.city, label: `${c.city} (${c.count})` }))} placeholder="All cities" aria-label="City" />
-        <Select className="xl:w-40" value={planType} onChange={(e) => setPlanType(e.target.value)} options={PLAN_TYPES} placeholder="Any plan" aria-label="Plan type" />
-        <Input className="xl:w-36" type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Max price" aria-label="Maximum price" />
-        <Button variant={coords ? 'default' : 'secondary'} onClick={nearMe} loading={locating}>
-          {!locating && <LocateFixed />} {coords ? 'Near me · on' : 'Near me'}
-        </Button>
+      <div className="mb-3 space-y-2">
+        <SearchInput value={q} onChange={setQ} placeholder="Search gyms by name" />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Select className="min-w-0" value={city} onChange={(e) => setCity(e.target.value)} options={(filters.data?.cities || []).map((c) => ({ value: c.city, label: `${c.city} (${c.count})` }))} placeholder="All cities" aria-label="City" />
+          <Select className="min-w-0" value={planType} onChange={(e) => setPlanType(e.target.value)} options={PLAN_TYPES} placeholder="Any plan" aria-label="Plan type" />
+          <Input className="min-w-0" type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Max price" aria-label="Maximum price" />
+          <Button variant={coords ? 'default' : 'secondary'} onClick={nearMe} loading={locating} disabled={permission === 'unknown'}>
+            {!locating && <LocateFixed />} {coords ? 'Near me · on' : 'Near me'}
+          </Button>
+        </div>
       </div>
       {filters.data?.facilities?.length > 0 && (
         <div className="scrollbar-thin mb-5 flex gap-2 overflow-x-auto pb-1">
@@ -93,33 +136,34 @@ function GymsTab() {
       <QueryState query={query} loading={<LoadingCards count={6} />} empty={<EmptyState icon={Building2} title="No gyms match your filters" description={coords ? 'No verified gyms within 15 km. Try turning off "Near me" or searching by city.' : 'Try a different search or clear some filters.'} />}>
         {({ items, meta }) => (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((g) => (
-                <Link key={g._id} to={`/app/discover/gyms/${g._id}`} className="group overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/50">
-                  <div className="relative h-32 bg-elevated">
+                <div key={g._id} className="relative flex h-full flex-col">
+                <SaveToggle kind="gym" target={g._id} className="absolute right-3 top-3 z-10 bg-card/90" />
+                <Link to={`/app/discover/gyms/${g._id}`} className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/50">
+                  <div className="relative h-32 shrink-0 bg-elevated">
                     {g.coverImage?.url ? <img src={g.coverImage.url} alt="" className="size-full object-cover" loading="lazy" /> : <div className="flex size-full items-center justify-center bg-gradient-to-br from-primary/15 to-transparent"><Building2 className="size-8 text-primary/60" aria-hidden /></div>}
                     <Avatar src={g.logo?.url} name={g.name} className="absolute -bottom-5 left-4 size-12 rounded-lg border-2 border-card" />
                   </div>
-                  <div className="p-4 pt-7">
-                    <h3 className="font-semibold group-hover:text-primary">{g.name}</h3>
+                  <div className="flex flex-1 flex-col p-4 pt-7">
+                    <h3 className="line-clamp-1 font-semibold group-hover:text-primary">{g.name}</h3>
                     <p className="flex items-center gap-1 text-xs text-muted-foreground">
                       <MapPin className="size-3 shrink-0" aria-hidden />
-                      {g.address?.city}, {g.address?.state}
+                      <span className="truncate">{g.address?.city}{g.address?.state ? `, ${g.address.state}` : ''}</span>
                     </p>
-                    {g.facilities?.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-1">
-                        {g.facilities.slice(0, 3).map((f) => (
-                          <Badge key={f}>{f}</Badge>
-                        ))}
-                        {g.facilities.length > 3 && <Badge>+{g.facilities.length - 3}</Badge>}
-                      </div>
-                    )}
-                    <p className="mt-3 flex items-center gap-1.5 text-sm">
+                    <div className="mt-3 flex min-h-14 flex-wrap content-start gap-1">
+                      {g.facilities?.slice(0, 3).map((f) => (
+                        <Badge key={f}>{f}</Badge>
+                      ))}
+                      {g.facilities?.length > 3 && <Badge>+{g.facilities.length - 3}</Badge>}
+                    </div>
+                    <p className="mt-auto flex items-center gap-1.5 pt-3 text-sm">
                       <IndianRupee className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
                       {g.pricing ? <span>From <span className="font-semibold text-primary">{formatCurrency(g.pricing.minPrice, g.pricing.currency)}</span> · {g.pricing.plans} plan{g.pricing.plans === 1 ? '' : 's'}</span> : <span className="text-muted-foreground">Plans coming soon</span>}
                     </p>
                   </div>
                 </Link>
+                </div>
               ))}
             </div>
             <Pagination meta={meta} onPage={setPage} />
@@ -147,16 +191,14 @@ function ProfessionalsTab({ type }) {
 
   return (
     <>
-      <div className="mb-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
-        <div className="sm:col-span-2">
-          <SearchInput value={q} onChange={setQ} placeholder={`Search ${type}s by name`} />
-        </div>
-        <Select value={specialization} onChange={(e) => setSpecialization(e.target.value)} options={(filters.data?.specializations || []).map((s) => ({ value: s, label: s }))} placeholder="Any specialization" aria-label="Specialization" />
-        <Select value={city} onChange={(e) => setCity(e.target.value)} options={(filters.data?.cities || []).map((s) => ({ value: s, label: s }))} placeholder="Any city" aria-label="City" />
-        <Select value={minExperience} onChange={(e) => setMinExperience(e.target.value)} options={[1, 3, 5, 10].map((n) => ({ value: n, label: `${n}+ years` }))} placeholder="Any experience" aria-label="Experience" />
-        <div className="flex gap-2">
-          <Select value={mode} onChange={(e) => setMode(e.target.value)} options={[{ value: 'online', label: 'Online' }, { value: 'in_person', label: 'In person' }]} placeholder="Any mode" aria-label="Session mode" />
-          <Select value={sort} onChange={(e) => setSort(e.target.value)} options={[{ value: 'experience', label: 'Most experienced' }, { value: 'fee', label: 'Lowest fee' }, { value: 'name', label: 'Name' }]} aria-label="Sort" />
+      <div className="mb-5 space-y-2">
+        <SearchInput value={q} onChange={setQ} placeholder={`Search ${type}s by name`} />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          <Select className="min-w-0" value={specialization} onChange={(e) => setSpecialization(e.target.value)} options={(filters.data?.specializations || []).map((s) => ({ value: s, label: s }))} placeholder="Any specialization" aria-label="Specialization" />
+          <Select className="min-w-0" value={city} onChange={(e) => setCity(e.target.value)} options={(filters.data?.cities || []).map((s) => ({ value: s, label: s }))} placeholder="Any city" aria-label="City" />
+          <Select className="min-w-0" value={minExperience} onChange={(e) => setMinExperience(e.target.value)} options={[1, 3, 5, 10].map((n) => ({ value: n, label: `${n}+ years` }))} placeholder="Any experience" aria-label="Experience" />
+          <Select className="min-w-0" value={mode} onChange={(e) => setMode(e.target.value)} options={[{ value: 'online', label: 'Online' }, { value: 'in_person', label: 'In person' }]} placeholder="Any mode" aria-label="Session mode" />
+          <Select className="min-w-0" value={sort} onChange={(e) => setSort(e.target.value)} options={[{ value: 'experience', label: 'Most experienced' }, { value: 'fee', label: 'Lowest fee' }, { value: 'name', label: 'Name' }]} aria-label="Sort" />
         </div>
       </div>
       <QueryState query={query} loading={<LoadingCards count={6} />} empty={<EmptyState icon={Icon} title={`No ${type}s match`} description="Try widening your filters. Only verified professionals are listed." />}>
@@ -164,7 +206,9 @@ function ProfessionalsTab({ type }) {
           <>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {items.map((p) => (
-                <Link key={p._id} to={`/app/discover/${type}s/${p.user}`} className="group rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/50">
+                <div key={p._id} className="relative">
+                <SaveToggle kind={type} target={p.user} className="absolute right-3 top-3 z-10" />
+                <Link to={`/app/discover/${type}s/${p.user}`} className="group block rounded-lg border border-border bg-card p-5 pr-24 transition-colors hover:border-primary/50">
                   <div className="flex items-start gap-3">
                     <Avatar src={p.avatar?.url} name={p.account?.name} className="size-14" />
                     <div className="min-w-0">
@@ -192,6 +236,7 @@ function ProfessionalsTab({ type }) {
                     {p.offersInPerson && <span>In person</span>}
                   </div>
                 </Link>
+                </div>
               ))}
             </div>
             <Pagination meta={meta} onPage={setPage} />
@@ -202,9 +247,28 @@ function ProfessionalsTab({ type }) {
   );
 }
 
+function SavedTab() {
+  const { items, pending } = useSaved();
+  if (pending) return <LoadingCards count={3} />;
+  if (!items.length) return <EmptyState icon={Bookmark} title="Nothing saved yet" description="Save a gym, trainer or nutritionist from Discover and it will stay in this list." />;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {items.map((item) => (
+        <div key={item._id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card p-4">
+          <Link to={item.to} className="min-w-0">
+            <p className="truncate font-semibold">{item.name}</p>
+            <p className="text-xs text-muted-foreground">{item.subtitle}</p>
+          </Link>
+          <SaveToggle kind={item.kind} target={item.target} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function DiscoverPage() {
   const [params, setParams] = useSearchParams();
-  const tab = ['gyms', 'trainers', 'nutritionists'].includes(params.get('tab')) ? params.get('tab') : 'gyms';
+  const tab = ['gyms', 'trainers', 'nutritionists', 'saved'].includes(params.get('tab')) ? params.get('tab') : 'gyms';
   return (
     <>
       <PageHeader title="Discover" description="Find verified gyms, trainers and nutritionists. Connect only when you're ready." />
@@ -219,6 +283,9 @@ export default function DiscoverPage() {
           <TabsTrigger value="nutritionists">
             <Utensils /> Nutritionists
           </TabsTrigger>
+          <TabsTrigger value="saved">
+            <Bookmark /> Saved
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="gyms">
           <GymsTab />
@@ -228,6 +295,9 @@ export default function DiscoverPage() {
         </TabsContent>
         <TabsContent value="nutritionists">
           <ProfessionalsTab type="nutritionist" />
+        </TabsContent>
+        <TabsContent value="saved">
+          <SavedTab />
         </TabsContent>
       </Tabs>
     </>

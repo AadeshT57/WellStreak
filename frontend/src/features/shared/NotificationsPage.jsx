@@ -9,12 +9,14 @@ import { api } from '@/lib/api';
 import { useAction, useApi } from '@/lib/hooks';
 import { cn, relativeTime } from '@/lib/utils';
 import { UNREAD_KEY } from '@/components/layout/NotificationBell';
+import { NudgeList } from '../member/daily';
 
 export default function NotificationsPage() {
   const navigate = useNavigate();
   const [unreadOnly, setUnreadOnly] = useState('false');
   const [page, setPage] = useState(1);
   const query = useApi(['notifications', 'list'], '/notifications', { params: { unreadOnly, page, limit: 20 }, paged: true, placeholderData: (p) => p, refetchInterval: 60_000 });
+  const nudges = useApi(['fitness', 'nudges'], '/fitness/nudges');
   const markRead = useAction((id) => api.patch(`/notifications/${id}/read`), { invalidate: [['notifications'], UNREAD_KEY], silent: true });
   const markAll = useAction(() => api.patch('/notifications/read-all'), { invalidate: [['notifications'], UNREAD_KEY] });
 
@@ -51,6 +53,9 @@ export default function NotificationsPage() {
           </TabsTrigger>
         </TabsList>
       </Tabs>
+      <div className="mb-4">
+        <NudgeList nudges={nudges.data || []} />
+      </div>
       <QueryState query={query} empty={<EmptyState icon={Bell} title={unreadOnly === 'true' ? "You're all caught up" : 'No notifications yet'} description="We'll let you know when something needs your attention." />}>
         {({ items, meta }) => (
           <>

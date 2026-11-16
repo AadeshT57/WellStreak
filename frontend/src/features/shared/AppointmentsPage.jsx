@@ -20,18 +20,21 @@ function RescheduleDialog({ booking, onOpenChange }) {
   const propose = useAction((body) => api.patch(`/bookings/${booking._id}`, body), { invalidate: INVALIDATE, success: 'New time proposed', onSuccess: () => onOpenChange(false) });
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent title="Propose a new time" description="The other party must accept the new time. Until then, the original time stays reserved.">
+      <DialogContent
+        title="Propose a new time"
+        description="The other party must accept the new time. Until then, the original time stays reserved."
+        footer={
+          <Button disabled={!slot} loading={propose.isPending} onClick={() => propose.mutate({ action: 'propose_reschedule', startAt: slot, ...(reason.trim() ? { reason: reason.trim() } : {}) })}>
+            {!propose.isPending && <Send />} Send proposal
+          </Button>
+        }
+      >
         <div className="space-y-4">
           <SlotPicker professionalId={booking.professional._id} type={booking.professionalType} value={slot} onChange={setSlot} />
           <label className="block space-y-1.5 text-sm">
             <span className="font-medium">Reason (optional)</span>
             <Input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
           </label>
-          <div className="flex justify-end">
-            <Button disabled={!slot} loading={propose.isPending} onClick={() => propose.mutate({ action: 'propose_reschedule', startAt: slot, ...(reason.trim() ? { reason: reason.trim() } : {}) })}>
-              {!propose.isPending && <Send />} Send proposal
-            </Button>
-          </div>
         </div>
       </DialogContent>
     </Dialog>
@@ -46,8 +49,18 @@ function DetailsDialog({ booking, action, onOpenChange }) {
   const confirming = action === 'confirm';
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent title={confirming ? 'Confirm appointment' : 'Appointment details'} description={confirming ? 'Optionally add the location or meeting link now — you can update it later.' : undefined}>
+      <DialogContent
+        title={confirming ? 'Confirm appointment' : 'Appointment details'}
+        description={confirming ? 'Optionally add the location or meeting link now — you can update it later.' : undefined}
+        footer={
+          <Button type="submit" form="appointment-form" loading={save.isPending}>
+            {!save.isPending && (confirming ? <Check /> : <Save />)}
+            {confirming ? 'Confirm' : 'Save'}
+          </Button>
+        }
+      >
         <form
+          id="appointment-form"
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -71,12 +84,6 @@ function DetailsDialog({ booking, action, onOpenChange }) {
               <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />
             </label>
           )}
-          <div className="flex justify-end">
-            <Button type="submit" loading={save.isPending}>
-              {!save.isPending && (confirming ? <Check /> : <Save />)}
-              {confirming ? 'Confirm' : 'Save'}
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>

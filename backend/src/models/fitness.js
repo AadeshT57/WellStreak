@@ -213,6 +213,60 @@ mealPlanSchema.index({ createdBy: 1, isTemplate: 1, createdAt: -1 });
 mealPlanSchema.index({ assignedTo: 1, status: 1 });
 cleanJson(mealPlanSchema);
 
+/* ---------------- Water (one row per calendar day) ---------------- */
+const waterDaySchema = new Schema(
+  {
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    date: { type: Date, required: true },
+    glasses: { type: Number, min: 0, max: 40, default: 0 },
+  },
+  { timestamps: true },
+);
+waterDaySchema.index({ user: 1, date: 1 }, { unique: true });
+cleanJson(waterDaySchema);
+
+/* ---------------- Member workout routine ---------------- */
+const routineSchema = new Schema(
+  {
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    category: { type: String, enum: WORKOUT_CATEGORIES, required: true },
+    exercises: { type: [workoutExerciseSchema], default: [] },
+  },
+  { timestamps: true },
+);
+routineSchema.index({ user: 1, createdAt: -1 });
+cleanJson(routineSchema);
+
+/* ---------------- Saved gyms and coaches ---------------- */
+const bookmarkSchema = new Schema(
+  {
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    kind: { type: String, enum: ['gym', 'trainer', 'nutritionist'], required: true },
+    target: { type: Schema.Types.ObjectId, required: true },
+  },
+  { timestamps: true },
+);
+bookmarkSchema.index({ user: 1, kind: 1, target: 1 }, { unique: true });
+cleanJson(bookmarkSchema);
+
+/* ---------------- Favourite foods ---------------- */
+const foodFavoriteSchema = new Schema(
+  {
+    user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    quantity: { type: Number, min: 0, max: 100000 },
+    unit: { type: String, trim: true, maxlength: 20 },
+    calories: { type: Number, min: 0, max: 20000 },
+    proteinG: { type: Number, min: 0, max: 2000 },
+    carbsG: { type: Number, min: 0, max: 2000 },
+    fatsG: { type: Number, min: 0, max: 2000 },
+  },
+  { timestamps: true },
+);
+foodFavoriteSchema.index({ user: 1, name: 1 }, { unique: true });
+cleanJson(foodFavoriteSchema);
+
 export const FitnessGoal = mongoose.models.FitnessGoal || mongoose.model('FitnessGoal', fitnessGoalSchema);
 export const Exercise = mongoose.models.Exercise || mongoose.model('Exercise', exerciseSchema);
 export const Workout = mongoose.models.Workout || mongoose.model('Workout', workoutSchema);
@@ -220,3 +274,7 @@ export const WorkoutPlan = mongoose.models.WorkoutPlan || mongoose.model('Workou
 export const BodyMeasurement = mongoose.models.BodyMeasurement || mongoose.model('BodyMeasurement', bodyMeasurementSchema);
 export const NutritionLog = mongoose.models.NutritionLog || mongoose.model('NutritionLog', nutritionLogSchema);
 export const MealPlan = mongoose.models.MealPlan || mongoose.model('MealPlan', mealPlanSchema);
+export const WaterDay = mongoose.models.WaterDay || mongoose.model('WaterDay', waterDaySchema);
+export const WorkoutRoutine = mongoose.models.WorkoutRoutine || mongoose.model('WorkoutRoutine', routineSchema);
+export const Bookmark = mongoose.models.Bookmark || mongoose.model('Bookmark', bookmarkSchema);
+export const FoodFavorite = mongoose.models.FoodFavorite || mongoose.model('FoodFavorite', foodFavoriteSchema);

@@ -26,4 +26,7 @@ membershipRouter.patch(
 export const attendanceRouter = Router();
 attendanceRouter.use(authenticate);
 attendanceRouter.post('/check-in', requireRoles(ROLES.GYM_OWNER), qrCheckInLimiter, validate({ body: v.checkInSchema }), ctrl.checkIn);
+attendanceRouter.post('/check-out', requireRoles(ROLES.GYM_OWNER), qrCheckInLimiter, validate({ body: v.checkOutSchema }), ctrl.checkOut);
+attendanceRouter.post('/check-out/me', validate({ body: v.memberCheckOutSchema }), ctrl.checkOutMine);
+attendanceRouter.patch('/auto-checkout', validate({ body: v.autoCheckoutSchema }), ctrl.setAutoCheckout);
 attendanceRouter.get('/history', validate({ query: v.attendanceQuery }), ctrl.attendanceHistory);

@@ -1,3 +1,4 @@
+import * as daily from '../services/daily.service.js';
 import * as dashboard from '../services/dashboard.service.js';
 import * as fitness from '../services/fitness.service.js';
 import { memberStreak } from '../services/streak.service.js';
@@ -16,6 +17,8 @@ const list = (fn) => async (req, res) => {
 export const dashboardOverview = async (req, res) => sendSuccess(res, { data: await dashboard.memberDashboard(uid(req)) });
 export const streak = async (req, res) => sendSuccess(res, { data: await memberStreak(uid(req)) });
 export const activity = async (req, res) => sendSuccess(res, { data: await dashboard.activityTimeline(uid(req), q(req)) });
+
+export const recommendations = async (req, res) => sendSuccess(res, { data: await fitness.recommendForUser(uid(req), q(req)) });
 
 export const listGoals = list(fitness.listGoals);
 export const createGoal = async (req, res) => sendSuccess(res, { status: 201, message: 'Goal created', data: await fitness.createGoal(uid(req), b(req)) });
@@ -59,3 +62,26 @@ export const deleteNutritionLog = async (req, res) => {
   await fitness.deleteNutritionLog(uid(req), id(req));
   return sendSuccess(res, { message: 'Meal deleted' });
 };
+
+export const checkInGoal = async (req, res) => sendSuccess(res, { message: 'Check-in saved', data: await fitness.checkInGoal(uid(req), id(req), b(req)) });
+export const water = async (req, res) => sendSuccess(res, { data: await daily.getWater(uid(req)) });
+export const setWater = async (req, res) => sendSuccess(res, { message: 'Water updated', data: await daily.setWater(uid(req), b(req).glasses) });
+export const nudges = async (req, res) => sendSuccess(res, { data: await daily.memberNudges(uid(req)) });
+export const exerciseHistory = async (req, res) => sendSuccess(res, { data: await daily.exerciseHistory(uid(req), q(req).name) });
+export const recentFoods = async (req, res) => sendSuccess(res, { data: await daily.recentFoods(uid(req)) });
+export const copyYesterday = async (req, res) => sendSuccess(res, { message: 'Yesterday’s meals copied', data: await daily.copyYesterday(uid(req)) });
+export const listFavorites = async (req, res) => sendSuccess(res, { data: await daily.listFavorites(uid(req)) });
+export const saveFavorite = async (req, res) => sendSuccess(res, { status: 201, message: 'Saved to favourites', data: await daily.saveFavorite(uid(req), b(req)) });
+export const deleteFavorite = async (req, res) => {
+  await daily.deleteFavorite(uid(req), id(req));
+  return sendSuccess(res, { message: 'Favourite removed' });
+};
+export const listRoutines = async (req, res) => sendSuccess(res, { data: await daily.listRoutines(uid(req)) });
+export const createRoutine = async (req, res) => sendSuccess(res, { status: 201, message: 'Routine saved', data: await daily.createRoutine(uid(req), b(req)) });
+export const updateRoutine = async (req, res) => sendSuccess(res, { message: 'Routine updated', data: await daily.updateRoutine(uid(req), id(req), b(req)) });
+export const deleteRoutine = async (req, res) => {
+  await daily.deleteRoutine(uid(req), id(req));
+  return sendSuccess(res, { message: 'Routine deleted' });
+};
+export const listBookmarks = async (req, res) => sendSuccess(res, { data: await daily.listBookmarks(uid(req)) });
+export const toggleBookmark = async (req, res) => sendSuccess(res, { data: await daily.toggleBookmark(uid(req), b(req)) });

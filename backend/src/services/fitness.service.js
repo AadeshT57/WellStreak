@@ -1,8 +1,10 @@
 import mongoose from 'mongoose';
 import { BodyMeasurement, Exercise, FitnessGoal, NutritionLog, UserProfile, Workout, WorkoutPlan } from '../models/index.js';
-import { ApiError } from '../utils/ApiError.js';
 import { buildSort, escapeRegex, paginate } from '../utils/pagination.js';
 import { addDays, startOfUtcDay } from '../utils/time.js';
+import { ApiError } from '../utils/ApiError.js';
+
+export { recommendForUser } from './recommendation.service.js';
 
 const oid = (id) => new mongoose.Types.ObjectId(String(id));
 
@@ -69,6 +71,20 @@ export async function updateGoal(userId, id, body) {
 export async function deleteGoal(userId, id) {
   const res = await FitnessGoal.deleteOne({ _id: id, user: userId });
   if (!res.deletedCount) throw ApiError.notFound('Goal not found');
+}
+
+/** Weekly number update. A body-weight goal also records a weigh-in. */
+export async function checkInGoal(userId, id, { value, note }) {
+  const goal = await findOwned(FitnessGoal, userId, id, 'Goal');
+  if (goal.status !== 'active') throw ApiError.badRequest('Only an active goal can be checked in');
+  goal.currentValue = value;
+  goal.progress.push({ value, note, at: new Date() });
+  await goal.save();
+  if (goal.unit === 'kg' && ['weight_loss', 'muscle_gain'].includes(goal.type)) {
+    await BodyMeasurement.create({ user: userId, date: new Date(), weightKg: value });
+    await syncCurrentWeight(userId);
+  }
+  return goal;
 }
 
 /* ============================ Exercises ============================ */

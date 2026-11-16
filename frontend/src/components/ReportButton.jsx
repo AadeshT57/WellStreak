@@ -32,8 +32,18 @@ export function ReportButton({ targetType, targetId, label = 'Report' }) {
         <Flag /> {label}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title="Report a problem" description="Reports are reviewed by the WellStreak team. The reported party is not told who reported them.">
+        <DialogContent
+          title="Report a problem"
+          description="Reports are reviewed by the WellStreak team. The reported party is not told who reported them."
+          footer={
+            <Button type="submit" form="report-form" loading={submit.isPending} disabled={!reason}>
+              {!submit.isPending && <Send />}
+              Submit report
+            </Button>
+          }
+        >
           <form
+            id="report-form"
             className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
@@ -48,12 +58,6 @@ export function ReportButton({ targetType, targetId, label = 'Report' }) {
               <span className="font-medium">Details (optional)</span>
               <Textarea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={2000} />
             </label>
-            <div className="flex justify-end">
-              <Button type="submit" loading={submit.isPending} disabled={!reason}>
-                {!submit.isPending && <Send />}
-                Submit report
-              </Button>
-            </div>
           </form>
         </DialogContent>
       </Dialog>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AuditLog, GymMembership, Notification } from '../src/models/index.js';
+import { Attendance, AuditLog, GymMembership, Notification } from '../src/models/index.js';
 import { api, bearer, createGym, createUser } from './helpers.js';
 
 const gymBody = {
@@ -90,6 +90,23 @@ describe('membership lifecycle', () => {
     expect(mine.body.data[0].status).toBe('active');
   });
 
+  it('expires a membership once its period has ended', async () => {
+    const owner = await createUser();
+    const member = await createUser();
+    const { gym, plan } = await createGym(owner);
+    const req = await api().post(`/api/v1/gyms/${gym._id}/membership-requests`).set(bearer(member.token)).send({ planId: String(plan._id) });
+    await api().patch(`/api/v1/memberships/${req.body.data._id}/status`).set(bearer(owner.token)).send({ action: 'approve' });
+    await GymMembership.updateOne({ _id: req.body.data._id }, { $set: { endDate: new Date(Date.now() - 24 * 60 * 60 * 1000) } });
+
+    const roster = await api().get(`/api/v1/gyms/${gym._id}/members`).set(bearer(owner.token));
+    expect(roster.status).toBe(200);
+    expect(roster.body.data[0].status).toBe('expired');
+    expect(await Notification.exists({ user: member.user._id, type: 'membership.expired' })).toBeTruthy();
+
+    const activeOnly = await api().get(`/api/v1/gyms/${gym._id}/members`).set(bearer(owner.token)).query({ status: 'active' });
+    expect(activeOnly.body.data).toHaveLength(0);
+  });
+
   it('does not allow members to request membership at unapproved gyms', async () => {
     const owner = await createUser();
     const member = await createUser();
@@ -108,7 +125,7 @@ describe('QR attendance', () => {
     return { owner, member, gym, membershipId: req.body.data._id };
   }
 
-  it('issues an opaque signed pass and checks the member in once per day', async () => {
+  it('issues an opaque signed pass and allows another visit the same day', async () => {
     const { owner, member, gym, membershipId } = await activeMember();
     const pass = await api().get(`/api/v1/memberships/${membershipId}/pass`).set(bearer(member.token));
     expect(pass.status).toBe(200);
@@ -123,10 +140,54 @@ describe('QR attendance', () => {
     expect(first.body.data.member.name).toBe('Riya Member');
 
     const second = await api().post('/api/v1/attendance/check-in').set(bearer(owner.token)).send({ gymId: String(gym._id), token });
-    expect(second.status).toBe(409);
+    expect(second.status).toBe(201);
+    expect(second.body.data.sameVisit).toBe(true);
+
+    const refreshed = await api().get(`/api/v1/memberships/${membershipId}/pass`).set(bearer(member.token));
+    const withNewCode = await api().post('/api/v1/attendance/check-in').set(bearer(owner.token)).send({ gymId: String(gym._id), token: refreshed.body.data.token });
+    expect(withNewCode.status).toBe(201);
+    expect(withNewCode.body.data.sameVisit).toBe(true);
+
+    await Attendance.updateOne({ _id: first.body.data.attendance._id }, { $set: { checkedInAt: new Date(Date.now() - 61 * 60 * 1000) } });
+    const later = await api().post('/api/v1/attendance/check-in').set(bearer(owner.token)).send({ gymId: String(gym._id), token });
+    expect(later.status).toBe(201);
+    expect(later.body.data.sameVisit).toBe(false);
 
     const history = await api().get('/api/v1/attendance/history').set(bearer(member.token));
-    expect(history.body.data).toHaveLength(1);
+    expect(history.body.data).toHaveLength(2);
+  });
+
+  it('checks out at the desk or from the member, and closes a forgotten visit after 6 hours', async () => {
+    const { owner, member, gym, membershipId } = await activeMember();
+    const { token } = (await api().get(`/api/v1/memberships/${membershipId}/pass`).set(bearer(member.token))).body.data;
+    await api().post('/api/v1/attendance/check-in').set(bearer(owner.token)).send({ gymId: String(gym._id), token });
+
+    const out = await api().post('/api/v1/attendance/check-out').set(bearer(owner.token)).send({ gymId: String(gym._id), token });
+    expect(out.status).toBe(200);
+    expect(out.body.data.attendance.checkOutMethod).toBe('qr');
+
+    const again = await api().post('/api/v1/attendance/check-in').set(bearer(owner.token)).send({ gymId: String(gym._id), token });
+    expect(again.status).toBe(201);
+    expect(again.body.data.sameVisit).toBe(false);
+    const self = await api().post('/api/v1/attendance/check-out/me').set(bearer(member.token)).send({ membershipId });
+    expect(self.status).toBe(200);
+    expect(self.body.data.attendance.checkOutMethod).toBe('self');
+
+    const forgotten = await api().post('/api/v1/attendance/check-in').set(bearer(owner.token)).send({ gymId: String(gym._id), token });
+    await Attendance.updateOne({ _id: forgotten.body.data.attendance._id }, { $set: { checkedInAt: new Date(Date.now() - 7 * 60 * 60 * 1000) } });
+    const history = await api().get('/api/v1/attendance/history').set(bearer(member.token));
+    const closed = history.body.data.find((row) => row._id === forgotten.body.data.attendance._id);
+    expect(closed.checkOutMethod).toBe('auto');
+    expect(new Date(closed.checkedOutAt) - new Date(closed.checkedInAt)).toBe(6 * 60 * 60 * 1000);
+    expect(history.body.meta.summary.autoCheckoutHours).toBe(6);
+
+    expect((await api().patch('/api/v1/attendance/auto-checkout').set(bearer(member.token)).send({ hours: 12 })).status).toBe(200);
+    const longer = await api().post('/api/v1/attendance/check-in').set(bearer(owner.token)).send({ gymId: String(gym._id), token });
+    await Attendance.updateOne({ _id: longer.body.data.attendance._id }, { $set: { checkedInAt: new Date(Date.now() - 7 * 60 * 60 * 1000) } });
+    const stillOpen = await api().get('/api/v1/attendance/history').set(bearer(member.token));
+    const kept = stillOpen.body.data.find((row) => row._id === longer.body.data.attendance._id);
+    expect(kept.checkedOutAt).toBeUndefined();
+    expect(stillOpen.body.meta.summary.autoCheckoutHours).toBe(12);
   });
 
   it('rejects tampered tokens, other gyms\' passes and inactive memberships', async () => {

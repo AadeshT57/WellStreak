@@ -23,6 +23,7 @@ const GoogleCompletePage = page(() => import('./features/auth/GoogleSignIn').the
 // Member
 const MemberOverview = page(() => import('./features/member/OverviewPage'));
 const OnboardingPage = page(() => import('./features/member/OnboardingPage'));
+const LogPage = page(() => import('./features/member/LogPage'));
 const MyFitnessPage = page(() => import('./features/member/MyFitnessPage'));
 const WorkoutsPage = page(() => import('./features/member/WorkoutsPage'));
 const NutritionPage = page(() => import('./features/member/NutritionPage'));
@@ -120,6 +121,7 @@ export default function App() {
             <Route element={<SuspenseOutlet />}>
               <Route element={<RequireRole role="member" />}>
                 <Route index element={<MemberOverview />} />
+                <Route path="log" element={<LogPage />} />
                 <Route path="fitness" element={<MyFitnessPage />} />
                 <Route path="workouts" element={<WorkoutsPage />} />
                 <Route path="nutrition" element={<NutritionPage />} />

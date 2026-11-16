@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Camera, CameraOff, CheckCircle2, ClipboardCheck, Clock, Keyboard, LogIn, ScanLine, XCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { Camera, CameraOff, CheckCircle2, ClipboardCheck, Clock, Keyboard, LogIn, LogOut, ScanLine, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, Input } from '@/components/ui/primitives';
@@ -7,7 +8,7 @@ import { EmptyState, PageHeader, Pagination, QueryState } from '@/components/ui/
 import { useAuth } from '@/context/AuthContext';
 import { api, apiError, unwrap } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
-import { cn, formatDate, formatDateTime } from '@/lib/utils';
+import { cn, formatDate, formatStay, formatTime } from '@/lib/utils';
 import { GymSelector, NoGym, useSelectedGym } from './useSelectedGym';
 
 const scannerSupported = typeof window !== 'undefined' && 'BarcodeDetector' in window && Boolean(navigator.mediaDevices?.getUserMedia);
@@ -43,7 +44,9 @@ function QrScanner({ onScan, paused }) {
           }
         }, 400);
       } catch (err) {
-        setError(err?.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access or enter the code manually.' : 'Could not start the camera.');
+        const message = err?.name === 'NotAllowedError' ? 'Camera permission was denied. Allow camera access or enter the code manually.' : 'Could not start the camera.';
+        setError(message);
+        toast.error(message, { id: 'camera' });
       }
     })();
     return () => {
@@ -72,9 +75,15 @@ function ResultPanel({ result, timezone }) {
       <div className="text-sm">
         {ok ? (
           <>
-            <p className="font-semibold">{result.data.member.name} checked in</p>
+            <p className="font-semibold">
+              {result.kind === 'out' ? `${result.data.member.name} checked out` : result.data.sameVisit ? `${result.data.member.name} can enter` : `${result.data.member.name} checked in`}
+            </p>
             <p className="text-muted-foreground">
-              {result.data.membership.planName} · valid until {formatDate(result.data.membership.endDate, timezone)}
+              {result.kind === 'out'
+                ? formatStay(result.data.attendance.checkedInAt, result.data.attendance.checkedOutAt)
+                : result.data.sameVisit
+                  ? 'Same visit. This entry is not recorded again.'
+                  : `${result.data.membership.planName} · valid until ${formatDate(result.data.membership.endDate, timezone)}`}
             </p>
           </>
         ) : (
@@ -97,8 +106,10 @@ export default function GymAttendancePage() {
   const [manual, setManual] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
-  const lastScan = useRef({ value: null, at: 0 });
+  const [mode, setMode] = useState('in');
+  const seen = useRef({ value: null, at: 0 });
   const history = useApi(['gym-attendance', gymId], gymId ? `/gyms/${gymId}/attendance` : null, { params: { page, limit: 20 }, paged: true, placeholderData: (prev) => prev });
+  const inside = useApi(['gym-inside', gymId], gymId ? `/gyms/${gymId}/attendance` : null, { params: { open: '1', limit: 20 }, paged: true });
 
   const checkIn = useCallback(
     async (token) => {
@@ -108,12 +119,63 @@ export default function GymAttendancePage() {
       try {
         const data = unwrap(await api.post('/attendance/check-in', { gymId, token: value }));
         setResult({ kind: 'success', data });
+        if (data.sameVisit) toast.success(`${data.member.name} can enter`, { description: 'Same visit. This entry is not recorded again.' });
+        else toast.success(`${data.member.name} checked in`, { description: `${data.membership.planName} · valid until ${formatDate(data.membership.endDate, timezone)}` });
         setManual('');
-        qc.invalidateQueries({ queryKey: ['gym-attendance', gymId] });
-        qc.invalidateQueries({ queryKey: ['gym-dashboard', gymId] });
+        if (!data.sameVisit) {
+          qc.invalidateQueries({ queryKey: ['gym-attendance', gymId] });
+          qc.invalidateQueries({ queryKey: ['gym-inside', gymId] });
+          qc.invalidateQueries({ queryKey: ['gym-dashboard', gymId] });
+        }
       } catch (err) {
         const { message, status } = apiError(err);
-        setResult({ kind: status === 409 ? 'duplicate' : 'error', message });
+        const duplicate = status === 409;
+        setResult({ kind: duplicate ? 'duplicate' : 'error', message });
+        if (duplicate) toast.warning(message || 'Already checked in');
+        else toast.error(message || 'Check-in refused');
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, gymId, qc, timezone],
+  );
+
+  const checkOut = useCallback(
+    async (token) => {
+      const value = token.trim();
+      if (!value || busy) return;
+      setBusy(true);
+      try {
+        const data = unwrap(await api.post('/attendance/check-out', { gymId, token: value }));
+        setResult({ kind: 'out', data });
+        toast.success(`${data.member.name} checked out`, { description: formatStay(data.attendance.checkedInAt, data.attendance.checkedOutAt) });
+        setManual('');
+        qc.invalidateQueries({ queryKey: ['gym-attendance', gymId] });
+        qc.invalidateQueries({ queryKey: ['gym-inside', gymId] });
+        qc.invalidateQueries({ queryKey: ['gym-dashboard', gymId] });
+      } catch (err) {
+        const { message } = apiError(err);
+        setResult({ kind: 'error', message });
+        toast.error(message || 'Checkout refused');
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, gymId, qc],
+  );
+
+  const checkOutRow = useCallback(
+    async (attendanceId) => {
+      if (busy) return;
+      setBusy(true);
+      try {
+        const data = unwrap(await api.post('/attendance/check-out', { gymId, attendanceId }));
+        setResult({ kind: 'out', data });
+        toast.success(`${data.member.name} checked out`, { description: formatStay(data.attendance.checkedInAt, data.attendance.checkedOutAt) });
+        qc.invalidateQueries({ queryKey: ['gym-attendance', gymId] });
+        qc.invalidateQueries({ queryKey: ['gym-inside', gymId] });
+      } catch (err) {
+        toast.error(apiError(err).message || 'Checkout refused');
       } finally {
         setBusy(false);
       }
@@ -123,13 +185,15 @@ export default function GymAttendancePage() {
 
   const onScan = useCallback(
     (value) => {
-      // The same QR stays in frame for a while; ignore repeats for a few seconds.
+      // While the same code stays in front of the camera, scan it once. Coming back later scans again.
       const now = Date.now();
-      if (lastScan.current.value === value && now - lastScan.current.at < 5000) return;
-      lastScan.current = { value, at: now };
-      checkIn(value);
+      const heldInFrame = seen.current.value === value && now - seen.current.at < 2500;
+      seen.current = { value, at: now };
+      if (heldInFrame) return;
+      if (mode === 'out') checkOut(value);
+      else checkIn(value);
     },
-    [checkIn],
+    [checkIn, checkOut, mode],
   );
 
   if (!gymId) return <NoGym />;
@@ -137,17 +201,25 @@ export default function GymAttendancePage() {
 
   return (
     <>
-      <PageHeader title="Attendance" description="Scan a member's digital pass to check them in. Passes are verified on the server." actions={<GymSelector gyms={gyms} gymId={gymId} setGymId={setGymId} />} />
+      <PageHeader title="Attendance" description="Scan a pass to check a member in or out. A visit with no checkout closes automatically after their limit, 6 hours unless they chose 12 or 24." actions={<GymSelector gyms={gyms} gymId={gymId} setGymId={setGymId} />} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         <Card>
           <CardHeader>
-            <CardTitle icon={ScanLine}>Check in</CardTitle>
+            <CardTitle icon={ScanLine}>{mode === 'out' ? 'Check out' : 'Check in'}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {!approved ? (
               <p className="text-sm text-muted-foreground">Check-ins are available once your gym has been approved by WellStreak.</p>
             ) : (
               <>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button variant={mode === 'in' ? 'default' : 'secondary'} onClick={() => setMode('in')}>
+                    <LogIn /> Check in
+                  </Button>
+                  <Button variant={mode === 'out' ? 'default' : 'secondary'} onClick={() => setMode('out')}>
+                    <LogOut /> Check out
+                  </Button>
+                </div>
                 {scannerSupported ? (
                   <>
                     {cameraOn && <QrScanner onScan={onScan} paused={busy} />}
@@ -162,7 +234,8 @@ export default function GymAttendancePage() {
                   className="space-y-2"
                   onSubmit={(e) => {
                     e.preventDefault();
-                    checkIn(manual);
+                    if (mode === 'out') checkOut(manual);
+                    else checkIn(manual);
                   }}
                 >
                   <label htmlFor="manual-token" className="flex items-center gap-2 text-sm font-medium">
@@ -171,7 +244,7 @@ export default function GymAttendancePage() {
                   <div className="flex gap-2">
                     <Input id="manual-token" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="FS1.…" autoComplete="off" />
                     <Button type="submit" loading={busy} disabled={!manual.trim()}>
-                      {!busy && <LogIn />} Check in
+                      {mode === 'out' ? <LogOut /> : <LogIn />} {mode === 'out' ? 'Check out' : 'Check in'}
                     </Button>
                   </div>
                 </form>
@@ -181,25 +254,58 @@ export default function GymAttendancePage() {
           </CardContent>
         </Card>
 
-        <div>
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-            <Clock className="size-4" aria-hidden /> Recent check-ins
-          </h2>
-          <QueryState query={history} isEmpty={(d) => !d.items.length} empty={<EmptyState icon={ClipboardCheck} title="No check-ins yet" description="Check-ins appear here as members scan in." />}>
-            {({ items, meta }) => (
-              <>
-                <Card className="divide-y divide-border">
-                  {items.map((a) => (
-                    <div key={a._id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                      <span className="font-medium">{a.member?.name || 'Former member'}</span>
-                      <span className="text-muted-foreground">{formatDateTime(a.checkedInAt, timezone)}</span>
-                    </div>
-                  ))}
-                </Card>
-                <Pagination meta={meta} onPage={setPage} />
-              </>
-            )}
-          </QueryState>
+        <div className="space-y-6">
+          {inside.data?.items?.length > 0 && (
+            <div>
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+                <LogIn className="size-4" aria-hidden /> Inside now
+              </h2>
+              <Card className="divide-y divide-border">
+                {inside.data.items.map((a) => (
+                  <div key={a._id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                    <span>
+                      <span className="block font-medium">{a.member?.name || 'Former member'}</span>
+                      <span className="text-xs text-muted-foreground">
+                        Since {formatTime(a.checkedInAt, timezone)} · {formatStay(a.checkedInAt)}
+                      </span>
+                    </span>
+                    <Button size="sm" variant="secondary" loading={busy} onClick={() => checkOutRow(a._id)}>
+                      {!busy && <LogOut />} Check out
+                    </Button>
+                  </div>
+                ))}
+              </Card>
+            </div>
+          )}
+          <div>
+            <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+              <Clock className="size-4" aria-hidden /> Recent visits
+            </h2>
+            <QueryState query={history} isEmpty={(d) => !d.items.length} empty={<EmptyState icon={ClipboardCheck} title="No visits yet" description="Check-ins and checkouts appear here as members scan." />}>
+              {({ items, meta }) => (
+                <>
+                  <Card className="divide-y divide-border">
+                    {items.map((a) => (
+                      <div key={a._id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                        <span className="font-medium">{a.member?.name || 'Former member'}</span>
+                        <span className="text-right text-muted-foreground">
+                          <span className="block">
+                            {formatTime(a.checkedInAt, timezone)}
+                            {a.checkedOutAt ? ` – ${formatTime(a.checkedOutAt, timezone)}` : ' · Inside'}
+                          </span>
+                          <span className="block text-xs">
+                            {a.checkedOutAt ? formatStay(a.checkedInAt, a.checkedOutAt) : formatStay(a.checkedInAt)}
+                            {a.checkOutMethod === 'auto' ? ' · Closed automatically' : ''}
+                          </span>
+                        </span>
+                      </div>
+                    ))}
+                  </Card>
+                  <Pagination meta={meta} onPage={setPage} />
+                </>
+              )}
+            </QueryState>
+          </div>
         </div>
       </div>
     </>

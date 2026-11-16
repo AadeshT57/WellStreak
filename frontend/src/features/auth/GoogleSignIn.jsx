@@ -1,5 +1,6 @@
-import { AlertCircle } from 'lucide-react';
+import { useEffect } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
+import { toast } from 'sonner';
 import { FullPageLoader } from '@/components/layout/guards';
 import { buttonVariants } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
@@ -57,12 +58,10 @@ export function GoogleButton({ label = 'Continue with Google', next, rememberMe 
 
 export function AuthErrorAlert({ code }) {
   const message = code && GOOGLE_ERRORS[code];
-  if (!message) return null;
-  return (
-    <div role="alert" className="flex items-start gap-2 rounded-md border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm text-danger">
-      <AlertCircle className="mt-0.5 size-4 shrink-0" /> {message}
-    </div>
-  );
+  useEffect(() => {
+    if (message) toast.error(message, { id: `auth-${code}` });
+  }, [code, message]);
+  return null;
 }
 
 /** Landing page after the backend callback set the session cookie; the normal session restore signs the user in. */

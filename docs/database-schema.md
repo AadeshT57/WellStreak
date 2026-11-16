@@ -117,9 +117,9 @@ Indexes:
 - `{ gym, status, endDate }`, `{ member, status }`, `{ status, endDate }` (expiry cron).
 
 ### Attendance
-`membership`, `member`, `gym`, `checkedInAt`, `dayKey` (`YYYY-MM-DD` in the gym's timezone), `checkedInBy`, `method: 'qr'`.
+`membership`, `member`, `gym`, `checkedInAt`, `dayKey` (`YYYY-MM-DD` in the gym's timezone), `checkedInBy`, `method: 'qr'`, `checkedOutAt`, `checkedOutBy`, `checkOutMethod` (`qr`, `self`, or `auto`).
 
-Indexes: `{ membership, dayKey }` **unique** (one check-in per day; duplicates return 409); `{ gym, checkedInAt: -1 }`; `{ member, checkedInAt: -1 }`.
+Indexes: `{ gym, checkedInAt: -1 }`; `{ member, checkedInAt: -1 }`; `{ member, checkedOutAt, checkedInAt: -1 }`. A scan within 60 minutes of an open visit does not insert a row. A later return does. If nobody checks out, the visit closes at check-in plus the member's limit (6 hours by default, or 12 or 24).
 
 ## Connections and permissions
 

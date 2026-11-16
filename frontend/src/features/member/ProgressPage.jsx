@@ -58,8 +58,21 @@ function MeasurementDialog({ open, onOpenChange, entry }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title={editing ? 'Edit entry' : 'Record measurements'} description="Fill in whatever you measured. Values are for personal tracking only and are not a clinical assessment.">
-        <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
+      <DialogContent
+        title={editing ? 'Edit entry' : 'Record measurements'}
+        description="Fill in whatever you measured. Values are for personal tracking only and are not a clinical assessment."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              <X /> Cancel
+            </Button>
+            <Button type="submit" form="measurement-form" loading={isSubmitting}>
+              {!isSubmitting && <Save />} Save
+            </Button>
+          </>
+        }
+      >
+        <form id="measurement-form" onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
           <Field label="Date" error={errors.date} required>
             {(p) => <Input type="date" max={todayKey(timezone)} {...p} {...register('date')} />}
           </Field>
@@ -71,14 +84,6 @@ function MeasurementDialog({ open, onOpenChange, entry }) {
             ))}
           </div>
           <Field label="Notes">{(p) => <Textarea rows={2} {...p} {...register('notes')} />}</Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              <X /> Cancel
-            </Button>
-            <Button type="submit" loading={isSubmitting}>
-              {!isSubmitting && <Save />} Save
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>

@@ -19,7 +19,12 @@ export function useUnreadCount() {
 
 export function NotificationBell({ className }) {
   const { data } = useUnreadCount();
-  const count = data?.count || 0;
+  const nudges = useQuery({
+    queryKey: ['fitness', 'nudges'],
+    queryFn: async () => unwrap(await api.get('/fitness/nudges')),
+    staleTime: 30_000,
+  });
+  const count = (data?.count || 0) + (nudges.data?.length || 0);
   return (
     <Link
       to="/app/notifications"

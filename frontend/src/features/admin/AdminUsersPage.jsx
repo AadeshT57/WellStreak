@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ConfirmDialog } from '@/components/ConfirmButton';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/overlays';
-import { Badge, Card, Input, RoleBadge, Select } from '@/components/ui/primitives';
+import { Badge, Card, Input, RoleBadge, SearchClear, Select } from '@/components/ui/primitives';
 import { EmptyState, LoadingList, PageHeader, Pagination, QueryState, StatusBadge } from '@/components/ui/states';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
@@ -143,7 +143,8 @@ export default function AdminUsersPage() {
           }}
         >
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
-          <Input className="pl-9" placeholder="Name or email, press Enter" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search users" />
+          <Input className={search ? 'pl-9 pr-9' : 'pl-9'} placeholder="Name or email, press Enter" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search users" />
+          <SearchClear show={Boolean(search)} onClear={() => { setSearch(''); set({ q: '' }); }} />
         </form>
         <Select className="md:w-44" value={filters.role} onChange={(e) => set({ role: e.target.value })} options={ROLE_FILTER} aria-label="Filter by role" />
         <Select className="md:w-48" value={filters.status} onChange={(e) => set({ status: e.target.value })} options={STATUS_FILTER} aria-label="Filter by status" />

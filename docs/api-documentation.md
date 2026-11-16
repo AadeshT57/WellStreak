@@ -142,7 +142,10 @@ Every route is scoped to the caller's own data.
 
 | Method | Path | Access | Description |
 |---|---|---|---|
-| POST | `/check-in` | Gym owner | `{ gymId, token }`. Verifies the signature, expiry, gym ownership, membership status and dates. 409 if already checked in today (gym timezone). 60/min |
+| POST | `/check-in` | Gym owner | `{ gymId, token }`. Verifies the signature, expiry, gym ownership, membership status and dates. A valid pass is always admitted. A scan within 60 minutes of an open visit is the same visit (`sameVisit: true`, no new row). A later return is a new check-in. 60/min |
+| POST | `/check-out` | Gym owner | `{ gymId, token }` or `{ gymId, attendanceId }`. Closes the open visit. |
+| POST | `/check-out/me` | Member | `{ membershipId }`. The member checks themselves out. |
+| PATCH | `/auto-checkout` | User | `{ hours: 6 \| 12 \| 24 }`. Default is 6. A visit still open after that many hours is closed at check-in plus the limit. |
 | GET | `/history` | User | The caller's check-ins (`?gymId&from&to&page`) |
 
 ## Professionals `/trainers` and `/nutritionists`

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Apple, Beef, CalendarDays, ChevronLeft, ChevronRight, Clock, Droplet, Flame, Pencil, Plus, Save, Trash2, TrendingUp, Utensils, Wheat, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Apple, Beef, CalendarDays, ChevronLeft, ChevronRight, Clock, Copy, Droplet, Flame, Pencil, Plus, Save, Star, Trash2, TrendingUp, Utensils, Wheat, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -18,6 +18,8 @@ import { useAction, useApi } from '@/lib/hooks';
 import { formatDate, formatNumber, titleCase, todayKey } from '@/lib/utils';
 import { chartTooltip } from './chartTheme';
 import { MealIcon } from './components';
+import { MacroBars, WaterCounter } from './daily';
+import { clearMeal, peekMeal } from './prefill';
 
 const toNum = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? undefined : Number(v));
 const MACROS = ['calories', 'proteinG', 'carbsG', 'fatsG'];
@@ -42,7 +44,7 @@ const localTime = (iso) => {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
-export function MealDialog({ open, onOpenChange, log, day }) {
+export function MealDialog({ open, onOpenChange, log, day, draft }) {
   const editing = Boolean(log);
   const {
     register,
@@ -50,9 +52,15 @@ export function MealDialog({ open, onOpenChange, log, day }) {
     handleSubmit,
     reset,
     setError,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema), defaultValues: { mealCategory: '', time: '', notes: '', items: [emptyItem] } });
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
+  const items = watch('items') || [];
+  const lastItemBlank = !String(items.at(-1)?.name || '').trim();
+  const recent = useApi(['fitness', 'recent-foods'], '/fitness/recent-foods', { enabled: open && !log });
+  const favorites = useApi(['fitness', 'favorites'], '/fitness/favorites', { enabled: open && !log });
+  const saveFavorite = useAction((body) => api.post('/fitness/favorites', body), { invalidate: [['fitness', 'favorites']], success: 'Saved to favourites' });
 
   useEffect(() => {
     if (!open) return;
@@ -64,9 +72,9 @@ export function MealDialog({ open, onOpenChange, log, day }) {
             notes: log.notes || '',
             items: log.items.map((i) => Object.fromEntries(Object.keys(emptyItem).map((k) => [k, i[k] ?? '']))),
           }
-        : { mealCategory: '', time: localTime(new Date().toISOString()), notes: '', items: [emptyItem] },
+        : { mealCategory: draft?.mealCategory || '', time: localTime(new Date().toISOString()), notes: '', items: draft?.items?.length ? draft.items : [emptyItem] },
     );
-  }, [open, log, reset]);
+  }, [open, log, draft, reset]);
 
   const save = useAction((body) => (editing ? api.patch(`/fitness/nutrition-logs/${log._id}`, body) : api.post('/fitness/nutrition-logs', body)), {
     invalidate: [['fitness']],
@@ -90,14 +98,52 @@ export function MealDialog({ open, onOpenChange, log, day }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent wide title={editing ? 'Edit meal' : 'Log a meal'} description={`For ${formatDate(`${day}T12:00:00`, undefined, { dateStyle: 'full' })}. Enter nutrition values where you know them.`}>
-        <form onSubmit={handleSubmit(submit)} className="space-y-5" noValidate>
+      <DialogContent
+        wide
+        title={editing ? 'Edit meal' : 'Log a meal'}
+        description={`For ${formatDate(`${day}T12:00:00`, undefined, { dateStyle: 'full' })}. Enter nutrition values where you know them.`}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              <X /> Cancel
+            </Button>
+            <Button type="submit" form="meal-form" loading={isSubmitting}>
+              {!isSubmitting && <Save />}
+              {editing ? 'Save changes' : 'Save meal'}
+            </Button>
+          </>
+        }
+      >
+        <form id="meal-form" onSubmit={handleSubmit(submit)} className="space-y-5" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Meal" error={errors.mealCategory} required>
               {(p) => <Select options={MEAL_CATEGORIES} placeholder="Select a meal" {...p} {...register('mealCategory')} />}
             </Field>
             <Field label="Time">{(p) => <Input type="time" {...p} {...register('time')} />}</Field>
           </div>
+
+          {!editing && (
+            <div className="space-y-2">
+              {favorites.data?.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {favorites.data.map((food) => (
+                    <Button key={food._id} size="sm" variant="secondary" onClick={() => append({ ...emptyItem, ...Object.fromEntries(Object.keys(emptyItem).map((key) => [key, food[key] ?? ''])) })}>
+                      <Star /> {food.name}
+                    </Button>
+                  ))}
+                </div>
+              )}
+              {recent.data?.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {recent.data.map((food) => (
+                    <Button key={food.name} size="sm" variant="ghost" onClick={() => append({ ...emptyItem, ...Object.fromEntries(Object.keys(emptyItem).map((key) => [key, food[key] ?? ''])) })}>
+                      {food.name}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="space-y-3">
             <h3 className="flex items-center gap-1.5 text-sm font-semibold">
@@ -109,6 +155,20 @@ export function MealDialog({ open, onOpenChange, log, day }) {
               <div key={f.id} className="rounded-md border border-border p-3">
                 <div className="flex gap-2">
                   <Input placeholder="Food (e.g. Oats with milk)" aria-label="Food name" aria-invalid={Boolean(errors.items?.[i]?.name)} {...register(`items.${i}.name`)} />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Save this food"
+                    disabled={!String(items[i]?.name || '').trim()}
+                    onClick={() => {
+                      const item = items[i];
+                      const body = { name: item.name.trim() };
+                      for (const key of ['quantity', 'unit', ...MACROS]) if (item[key] !== '' && item[key] != null) body[key] = key === 'unit' ? item[key] : Number(item[key]);
+                      saveFavorite.mutate(body);
+                    }}
+                  >
+                    <Star />
+                  </Button>
                   <Button variant="ghost" size="icon" onClick={() => remove(i)} disabled={fields.length === 1} aria-label="Remove item">
                     <X />
                   </Button>
@@ -124,7 +184,7 @@ export function MealDialog({ open, onOpenChange, log, day }) {
                 </div>
               </div>
             ))}
-            <Button variant="secondary" size="sm" onClick={() => append(emptyItem)}>
+            <Button variant="secondary" size="sm" disabled={lastItemBlank} title={lastItemBlank ? 'Name the food above before adding another' : undefined} onClick={() => append({ ...emptyItem })}>
               <Plus /> Add food item
             </Button>
           </div>
@@ -132,15 +192,6 @@ export function MealDialog({ open, onOpenChange, log, day }) {
           <Field label="Notes" error={errors.notes}>
             {(p) => <Textarea {...p} {...register('notes')} />}
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              <X /> Cancel
-            </Button>
-            <Button type="submit" loading={isSubmitting}>
-              {!isSubmitting && <Save />}
-              {editing ? 'Save changes' : 'Save meal'}
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>
@@ -180,8 +231,11 @@ export default function NutritionPage() {
   const [params, setParams] = useSearchParams();
   const today = todayKey();
   const [day, setDay] = useState(today);
-  const [dialog, setDialog] = useState({ open: params.get('new') === '1', log: null });
+  const [dialog, setDialog] = useState({ open: params.get('new') === '1', log: null, draft: null });
   const [deleting, setDeleting] = useState(null);
+  const opened = useRef(false);
+  const plan = useApi(['fitness', 'plan', 'targets'], '/fitness/recommendations');
+  const copyMeals = useAction(() => api.post('/fitness/nutrition-logs/copy-yesterday'), { invalidate: [['fitness']] });
   const range = useMemo(() => ({ from: new Date(`${day}T00:00:00`).toISOString(), to: new Date(`${day}T23:59:59.999`).toISOString(), limit: 50 }), [day]);
   const query = useApi(['fitness', 'nutrition-logs'], '/fitness/nutrition-logs', { params: range, paged: true });
   const remove = useAction((id) => api.delete(`/fitness/nutrition-logs/${id}`), { invalidate: [['fitness']] });
@@ -192,15 +246,45 @@ export default function NutritionPage() {
     return t;
   }, [query.data]);
 
+  useEffect(() => {
+    if (opened.current) return;
+    const staged = peekMeal();
+    if (!staged) return;
+    opened.current = true;
+    setDialog({ open: true, log: null, draft: staged });
+  }, []);
+
   const newButton = (
-    <Button onClick={() => setDialog({ open: true, log: null })}>
+    <Button onClick={() => setDialog({ open: true, log: null, draft: null })}>
       <Plus /> Log meal
     </Button>
   );
 
   return (
     <>
-      <PageHeader title="Nutrition" description="Log what you eat. WellStreak shows totals only — it doesn't give medical or dietary prescriptions." actions={newButton} />
+      <PageHeader
+        title="Nutrition"
+        description="Log what you eat. Targets come from your active goal and stay general wellness guidance."
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => copyMeals.mutate()} loading={copyMeals.isPending}>
+              {!copyMeals.isPending && <Copy />} Same as yesterday
+            </Button>
+            {newButton}
+          </div>
+        }
+      />
+      <div className="mb-6 grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle icon={Flame}>Against your plan</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <MacroBars eaten={totals} targets={plan.data?.available ? plan.data.targets : null} />
+          </CardContent>
+        </Card>
+        <WaterCounter />
+      </div>
 
       <div className="mb-4 flex items-center gap-2">
         <Button variant="secondary" size="icon" onClick={() => setDay((d) => shiftDay(d, -1))} aria-label="Previous day">
@@ -243,7 +327,7 @@ export default function NutritionPage() {
                         </p>
                       </div>
                       <div className="flex">
-                        <Button variant="ghost" size="icon-sm" onClick={() => setDialog({ open: true, log })} aria-label="Edit meal">
+                        <Button variant="ghost" size="icon-sm" onClick={() => setDialog({ open: true, log, draft: null })} aria-label="Edit meal">
                           <Pencil />
                         </Button>
                         <Button variant="ghost" size="icon-sm" onClick={() => setDeleting(log)} aria-label="Delete meal">
@@ -277,8 +361,10 @@ export default function NutritionPage() {
       <MealDialog
         open={dialog.open}
         log={dialog.log}
+        draft={dialog.draft}
         day={day}
         onOpenChange={(o) => {
+          if (!o) clearMeal();
           setDialog((d) => ({ ...d, open: o }));
           if (!o && params.get('new')) setParams({}, { replace: true });
         }}

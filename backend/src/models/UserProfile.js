@@ -31,6 +31,8 @@ const userProfileSchema = new Schema(
     city: { type: String, trim: true, maxlength: 80 },
     state: { type: String, trim: true, maxlength: 80 },
     timezone: { type: String, default: 'UTC' },
+    // A forgotten gym visit is closed after this many hours. Members can choose 12 or 24.
+    gymAutoCheckoutHours: { type: Number, enum: [6, 12, 24], default: 6 },
     onboardingCompleted: { type: Boolean, default: false },
     notificationPreferences: {
       email: channelPrefs,

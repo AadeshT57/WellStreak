@@ -1,4 +1,4 @@
-import { LogOut, MailCheck, MailWarning, Menu, UserCircle } from 'lucide-react';
+import { LogOut, MailCheck, MailWarning, Menu, PanelLeftClose, PanelLeftOpen, UserCircle } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { toast } from 'sonner';
@@ -15,23 +15,35 @@ import { NAVIGATION } from './navigation';
 import { NotificationBell } from './NotificationBell';
 import { RoleSwitcher } from './RoleSwitcher';
 
-function NavItem({ item, onNavigate, compact = false }) {
+const SIDEBAR_KEY = 'fs-sidebar-collapsed';
+
+function readCollapsed() {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function NavItem({ item, onNavigate, compact = false, rail = false }) {
   const Icon = item.icon;
   return (
     <NavLink
       to={item.to}
       end={item.end}
       onClick={onNavigate}
+      title={rail ? item.label : undefined}
       className={({ isActive }) =>
         cn(
-          'group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+          'group flex items-center gap-3 rounded-md px-3 py-[0.5625rem] text-sm font-semibold transition-colors',
           isActive ? 'bg-primary-soft text-primary' : 'text-muted-foreground hover:bg-elevated hover:text-foreground',
-          compact && 'flex-col gap-1 px-1 py-1.5 text-[11px]',
+          compact && 'flex-col gap-1 px-1 py-1.5 text-[11px] font-medium',
+          rail && 'justify-center px-0',
         )
       }
     >
-      <Icon className={cn('shrink-0', compact ? 'size-5' : 'size-4')} />
-      <span className={cn(compact && 'max-w-16 truncate')}>{item.label}</span>
+      <Icon className={cn('shrink-0', compact ? 'size-5' : 'size-[1.125rem]')} />
+      <span className={cn(compact && 'max-w-16 truncate', rail && 'sr-only')}>{item.label}</span>
     </NavLink>
   );
 }
@@ -97,44 +109,72 @@ function UserMenu() {
 export function AppShell() {
   const { activeRole, adminCan } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
   const location = useLocation();
   const items = (NAVIGATION[activeRole] || NAVIGATION.member).filter((i) => !i.permission || adminCan(i.permission));
   const primary = items.filter((i) => i.primary).slice(0, 4);
   const current = [...items].sort((a, b) => b.to.length - a.to.length).find((i) => (i.end ? location.pathname === i.to : location.pathname.startsWith(i.to)));
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+
+  const toggleSidebar = () => {
+    setCollapsed((open) => {
+      try {
+        localStorage.setItem(SIDEBAR_KEY, open ? '0' : '1');
+      } catch {
+        // The choice lasts for this visit when storage is blocked.
+      }
+      return !open;
+    });
+  };
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className={cn('min-h-dvh lg:grid lg:grid-rows-[3.75rem_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200', collapsed ? 'lg:grid-cols-[4.5rem_1fr]' : 'lg:grid-cols-[16rem_1fr]')}>
       <title>{current ? `${current.label} · WellStreak` : 'WellStreak'}</title>
       <a href="#main-content" className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
+      <header className="sticky top-0 z-30 flex h-15 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur lg:col-span-2 lg:px-4">
+        <button
+          type="button"
+          className="hidden size-10 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-elevated lg:inline-flex"
+          onClick={toggleSidebar}
+          aria-expanded={!collapsed}
+          aria-controls="primary-nav"
+          aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
+          title={collapsed ? 'Expand navigation' : 'Collapse navigation'}
+        >
+          <ToggleIcon className="size-5" aria-hidden />
+        </button>
+        <Link to="/app" aria-label="WellStreak home" className="min-w-0">
+          <Logo />
+        </Link>
+        <div className="flex-1" />
+        <ThemeToggle />
+        <NotificationBell />
+        <UserMenu />
+      </header>
+
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border bg-card/40 lg:flex">
-        <div className="flex h-15 shrink-0 items-center border-b border-border px-5">
-          <Link to="/app" aria-label="WellStreak home">
-            <Logo />
-          </Link>
+      <aside id="primary-nav" className="sticky top-15 hidden h-[calc(100dvh-3.75rem)] flex-col overflow-x-hidden border-r border-border bg-card/40 lg:flex">
+        <div className={cn('pb-3 pt-4', collapsed ? 'px-2' : 'px-3')}>
+          <RoleSwitcher rail={collapsed} />
         </div>
-        <div className="px-3 pb-3 pt-4">
-          <RoleSwitcher />
-        </div>
-        <nav className="scrollbar-thin flex-1 space-y-0.5 overflow-y-auto px-3 pb-4" aria-label="Main">
-          {items.map((item) => (
-            <NavItem key={item.to} item={item} />
+        <nav className={cn('scrollbar-thin flex-1 space-y-0.5 overflow-y-auto overflow-x-hidden pb-4', collapsed ? 'px-2' : 'px-3')} aria-label="Main">
+          {items.map((item, index) => (
+            <div key={item.to}>
+              {item.group === 'more' && items[index - 1]?.group !== 'more' &&
+                (collapsed ? (
+                  <div className="mx-2 my-3 h-px bg-border" role="separator" />
+                ) : (
+                  <p className="px-3 pb-1 pt-4 text-xs font-bold uppercase tracking-[0.1em] text-subtle">More</p>
+                ))}
+              <NavItem item={item} rail={collapsed} />
+            </div>
           ))}
         </nav>
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-15 items-center gap-3 border-b border-border bg-background/85 px-3 backdrop-blur lg:pl-4 lg:pr-6">
-          <Link to="/app" className="lg:hidden" aria-label="WellStreak home">
-            <Logo />
-          </Link>
-          <div className="flex-1" />
-          <ThemeToggle />
-          <NotificationBell />
-          <UserMenu />
-        </header>
         <AnnouncementBanner />
         <VerifyEmailBanner />
 

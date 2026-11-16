@@ -93,6 +93,20 @@ const clientOrigins = cfg.CLIENT_URL.split(',')
   .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
+/** Vite often moves off 5173 when that port is taken. Development accepts any loopback origin. */
+export function isAllowedClientOrigin(origin) {
+  if (!origin) return false;
+  if (clientOrigins.includes(origin)) return true;
+  if (cfg.NODE_ENV !== 'development') return false;
+  try {
+    const { protocol, hostname } = new URL(origin);
+    const loopback = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+    return loopback && (protocol === 'http:' || protocol === 'https:');
+  } catch {
+    return false;
+  }
+}
+
 export const env = Object.freeze({
   ...cfg,
   isProduction: cfg.NODE_ENV === 'production',

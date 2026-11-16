@@ -80,8 +80,22 @@ function PlanDialog({ open, onOpenChange, plan, gymId }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent wide title={editing ? 'Edit plan' : 'New membership plan'} description="Existing members keep the terms they signed up with; changes apply to new memberships and renewals.">
-        <form onSubmit={handleSubmit(submit)} className="grid gap-4 sm:grid-cols-2" noValidate>
+      <DialogContent
+        wide
+        title={editing ? 'Edit plan' : 'New membership plan'}
+        description="Existing members keep the terms they signed up with; changes apply to new memberships and renewals."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              <X /> Cancel
+            </Button>
+            <Button type="submit" form="gym-plan-form" loading={isSubmitting}>
+              {!isSubmitting && (editing ? <Save /> : <Plus />)} {editing ? 'Save plan' : 'Create plan'}
+            </Button>
+          </>
+        }
+      >
+        <form id="gym-plan-form" onSubmit={handleSubmit(submit)} className="grid gap-4 sm:grid-cols-2" noValidate>
           <Field label="Plan name" error={errors.name} required className="sm:col-span-2">
             {(p) => <Input placeholder="e.g. Monthly Unlimited" {...p} {...register('name')} />}
           </Field>
@@ -111,14 +125,6 @@ function PlanDialog({ open, onOpenChange, plan, gymId }) {
           <Field label="Terms & conditions" className="sm:col-span-2">
             {(p) => <Textarea rows={3} {...p} {...register('terms')} />}
           </Field>
-          <div className="flex justify-end gap-2 sm:col-span-2">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              <X /> Cancel
-            </Button>
-            <Button type="submit" loading={isSubmitting}>
-              {!isSubmitting && (editing ? <Save /> : <Plus />)} {editing ? 'Save plan' : 'Create plan'}
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>

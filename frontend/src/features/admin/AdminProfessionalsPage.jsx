@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { ConfirmDialog } from '@/components/ConfirmButton';
 import { Button } from '@/components/ui/button';
-import { Avatar, Badge, Card, Input, Select } from '@/components/ui/primitives';
+import { Avatar, Badge, Card, Input, SearchClear, Select } from '@/components/ui/primitives';
 import { EmptyState, PageHeader, Pagination, QueryState, StatusBadge } from '@/components/ui/states';
 import { api } from '@/lib/api';
 import { useAction, useApi } from '@/lib/hooks';
@@ -51,7 +51,8 @@ export default function AdminProfessionalsPage({ type }) {
           }}
         >
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" />
-          <Input className="pl-9" placeholder="Search by name" value={search} onChange={(e) => setSearch(e.target.value)} aria-label={`Search ${label.toLowerCase()}`} />
+          <Input className={search ? 'pl-9 pr-9' : 'pl-9'} placeholder="Search by name" value={search} onChange={(e) => setSearch(e.target.value)} aria-label={`Search ${label.toLowerCase()}`} />
+          <SearchClear show={Boolean(search)} onClear={() => { setSearch(''); set({ q: '' }); }} />
         </form>
         <Select className="md:w-52" value={filters.status} onChange={(e) => set({ status: e.target.value })} options={STATUS_FILTER} aria-label="Filter by status" />
       </Card>

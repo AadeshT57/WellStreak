@@ -24,8 +24,17 @@ function InviteDialog({ open, onOpenChange, gymId }) {
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Invite a professional" description="They must already have a WellStreak account with the trainer or nutritionist role. They keep their own account and can accept or decline.">
+      <DialogContent
+        title="Invite a professional"
+        description="They must already have a WellStreak account with the trainer or nutritionist role. They keep their own account and can accept or decline."
+        footer={
+          <Button type="submit" form="invite-professional-form" loading={invite.isPending}>
+            {!invite.isPending && <Send />} Send invitation
+          </Button>
+        }
+      >
         <form
+          id="invite-professional-form"
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -51,11 +60,6 @@ function InviteDialog({ open, onOpenChange, gymId }) {
             <span className="font-medium">Message (optional)</span>
             <Textarea value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} maxLength={500} />
           </label>
-          <div className="flex justify-end">
-            <Button type="submit" loading={invite.isPending}>
-              {!invite.isPending && <Send />} Send invitation
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>

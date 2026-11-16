@@ -3,7 +3,7 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 @custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
 
-/* Dark is the default (gym floors, live workouts); public/theme-init.js sets data-theme before paint. */
+/* Unscoped tokens are the dark palette. A first visit uses data-theme="light"; theme-init.js sets it before paint. */
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
@@ -277,6 +277,43 @@ html[data-theme='light'] select option:checked {
   to { transform: translate3d(2rem, -1.5rem, 0) scale(1.15); }
 }
 
+/* Landing hero card: the week chart keeps moving, like a live training readout. */
+@keyframes hero-card-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-live-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.8); opacity: 0; }
+}
+@keyframes hero-streak {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  40% { transform: scale(1.15) rotate(-8deg); }
+  70% { transform: scale(0.95) rotate(6deg); }
+}
+.hero-card {
+  animation: hero-card-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes hero-bar-in {
+  from { opacity: 0.4; transform: scaleY(0); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+.hero-bar {
+  height: 100%;
+  transform-origin: bottom;
+  animation-name: hero-bar-in;
+  animation-duration: 1.15s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--i) * 40ms);
+}
+.hero-live-ping {
+  animation: hero-live-ping 1.6s ease-out infinite;
+}
+.hero-streak {
+  animation: hero-streak 2.4s ease-in-out infinite;
+}
+
 /* Soft brand wash behind the sign-in story. The pools trade corners between Sign in and Create account. */
 .auth-orb {
   position: absolute;
@@ -307,6 +344,121 @@ html[data-theme='light'] select option:checked {
 :root[data-theme='light'] .auth-orb-a span { background: color-mix(in srgb, var(--color-primary) 18%, transparent); }
 :root[data-theme='light'] .auth-orb-b span { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
 
+/* Full-width top bar. Slides in from the right edge, rests edge to edge, then leaves to the left. */
+[data-sonner-toaster][data-y-position='top'][data-x-position] {
+  left: 0;
+  right: 0;
+  top: 0;
+  width: auto;
+  max-width: none;
+  transform: none;
+  pointer-events: none;
+  --width: 100%;
+  --offset-top: 0px;
+  --offset-right: 0px;
+  --offset-left: 0px;
+  --mobile-offset-top: 0px;
+  --mobile-offset-right: 0px;
+  --mobile-offset-left: 0px;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast] {
+  left: 0;
+  right: 0;
+  width: auto;
+  max-width: none;
+  opacity: 1;
+  transition: opacity 180ms ease, height 180ms;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast][data-styled='true'] {
+  min-height: 4rem;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 4rem 0.75rem 1.25rem;
+  border-radius: 0;
+  border-inline: 0;
+  border-top: 0;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast] [data-icon] {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: inherit;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast] [data-icon] svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast] [data-content],
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast] [data-title],
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast] [data-description] {
+  align-items: flex-start;
+  text-align: left;
+  color: inherit;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast][data-type='success'] {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast][data-type='error'] {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast][data-type='warning'] {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #1c1917;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast][data-styled='true'] [data-close-button] {
+  left: auto;
+  right: 0.85rem;
+  top: 50%;
+  width: 2.25rem;
+  height: 2.25rem;
+  transform: translateY(-50%);
+  border-color: transparent;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  color: inherit;
+  pointer-events: auto;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast][data-styled='true'] [data-close-button] svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast][data-mounted='false'] {
+  --y: translateX(100%);
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast][data-mounted='true']:not([data-removed='true']) {
+  --y: translateX(0);
+  animation: toast-cover 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-sonner-toaster][data-y-position='top'] [data-sonner-toast][data-removed='true'] {
+  --y: translateX(-100%);
+  animation: none;
+  transition: transform 180ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms ease;
+}
+
+@keyframes toast-cover {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -316,7 +468,11 @@ html[data-theme='light'] select option:checked {
   }
   .auth-ping,
   .auth-heartbeat,
-  .auth-ecg {
+  .auth-ecg,
+  .hero-card,
+  .hero-bar,
+  .hero-live-ping,
+  .hero-streak {
     animation: none;
   }
 }

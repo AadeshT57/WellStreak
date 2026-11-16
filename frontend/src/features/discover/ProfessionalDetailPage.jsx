@@ -12,6 +12,7 @@ import { DAYS, DEFAULT_SCOPES, SCOPES } from '@/lib/constants';
 import { useAction, useApi } from '@/lib/hooks';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import { SlotPicker } from '../shared/SlotPicker';
+import { SaveToggle } from '../member/daily';
 
 function ConnectDialog({ proType, professionalId, name, onOpenChange }) {
   const [scopes, setScopes] = useState(DEFAULT_SCOPES[proType]);
@@ -24,8 +25,22 @@ function ConnectDialog({ proType, professionalId, name, onOpenChange }) {
   const toggle = (s) => setScopes((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent title={`Connect with ${name}`} description="Choose what they may see once they accept. You can change or revoke this at any time from My Connections.">
+      <DialogContent
+        title={`Connect with ${name}`}
+        description="Choose what they may see once they accept. You can change or revoke this at any time from My Connections."
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              <X /> Cancel
+            </Button>
+            <Button type="submit" form="connect-form" loading={connect.isPending}>
+              {!connect.isPending && <Send />} Send request
+            </Button>
+          </>
+        }
+      >
         <form
+          id="connect-form"
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
@@ -41,14 +56,6 @@ function ConnectDialog({ proType, professionalId, name, onOpenChange }) {
             <span className="font-medium">Introduce yourself (optional)</span>
             <Textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={1000} placeholder="Your goals, experience, availability…" />
           </label>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              <X /> Cancel
-            </Button>
-            <Button type="submit" loading={connect.isPending}>
-              {!connect.isPending && <Send />} Send request
-            </Button>
-          </div>
         </form>
       </DialogContent>
     </Dialog>
@@ -68,7 +75,20 @@ function BookDialog({ proType, professionalId, name, profile, onOpenChange }) {
   });
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent title={`Book with ${name}`} description={profile.fee ? `${formatCurrency(profile.fee, profile.currency)} per session, paid directly to the professional.` : 'Session fee to be agreed with the professional.'}>
+      <DialogContent
+        title={`Book with ${name}`}
+        description={profile.fee ? `${formatCurrency(profile.fee, profile.currency)} per session, paid directly to the professional.` : 'Session fee to be agreed with the professional.'}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => onOpenChange(false)}>
+              <X /> Cancel
+            </Button>
+            <Button disabled={!slot} loading={book.isPending} onClick={() => book.mutate({ professionalId, professionalType: proType, startAt: slot, mode, ...(note.trim() ? { memberNote: note.trim() } : {}) })}>
+              {!book.isPending && <CalendarPlus />} Request booking
+            </Button>
+          </>
+        }
+      >
         <div className="space-y-4">
           <SlotPicker professionalId={professionalId} type={proType} value={slot} onChange={setSlot} />
           {modes.length > 1 && (
@@ -81,14 +101,6 @@ function BookDialog({ proType, professionalId, name, profile, onOpenChange }) {
             <span className="font-medium">Note (optional)</span>
             <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} placeholder="What would you like to focus on?" />
           </label>
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => onOpenChange(false)}>
-              <X /> Cancel
-            </Button>
-            <Button disabled={!slot} loading={book.isPending} onClick={() => book.mutate({ professionalId, professionalType: proType, startAt: slot, mode, ...(note.trim() ? { memberNote: note.trim() } : {}) })}>
-              {!book.isPending && <CalendarPlus />} Request booking
-            </Button>
-          </div>
         </div>
       </DialogContent>
     </Dialog>
@@ -122,6 +134,7 @@ export default function ProfessionalDetailPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <h1 className="text-2xl font-bold tracking-tight">{name}</h1>
+                      {!isSelf && <SaveToggle kind={proType} target={id} />}
                       <Badge tone="success">
                         <ShieldCheck className="size-3" aria-hidden /> Verified
                       </Badge>
@@ -251,17 +264,26 @@ export default function ProfessionalDetailPage() {
                 <CardContent>
                   {availability?.weekly?.length ? (
                     <>
-                      <ul className="space-y-1.5 text-sm">
-                        {[...availability.weekly]
-                          .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.start.localeCompare(b.start))
-                          .map((w, i) => (
-                            <li key={i} className="flex justify-between">
-                              <span className="text-muted-foreground">{DAYS[w.dayOfWeek]}</span>
-                              <span>
-                                {w.start} – {w.end}
-                              </span>
-                            </li>
-                          ))}
+                      <ul className="space-y-2.5 text-sm">
+                        {Object.entries(
+                          [...availability.weekly]
+                            .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.start.localeCompare(b.start))
+                            .reduce((groups, w) => {
+                              (groups[w.dayOfWeek] ??= []).push(w);
+                              return groups;
+                            }, {}),
+                        ).map(([day, slots]) => (
+                          <li key={day} className="flex items-start justify-between gap-4">
+                            <span className="text-muted-foreground">{DAYS[day]}</span>
+                            <span className="text-right leading-5 tabular-nums">
+                              {slots.map((w) => (
+                                <span key={`${w.start}-${w.end}`} className="block">
+                                  {w.start} – {w.end}
+                                </span>
+                              ))}
+                            </span>
+                          </li>
+                        ))}
                       </ul>
                       <p className="mt-3 text-xs text-subtle">
                         {availability.sessionDurationMinutes}-minute sessions · {availability.timezone}

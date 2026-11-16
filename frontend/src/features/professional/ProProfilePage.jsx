@@ -54,6 +54,7 @@ function ProfileForm({ type, profile }) {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const save = useAction((body) => api.patch(`${apiBase(type)}/profile`, body), { invalidate: [proKey(type, 'profile')], onError: (err) => handleFormError(err) });
   const setCert = (i, patch) => setForm((f) => ({ ...f, certifications: f.certifications.map((c, idx) => (idx === i ? { ...c, ...patch } : c)) }));
+  const lastCertBlank = form.certifications.length > 0 && !form.certifications.at(-1).name.trim();
 
   return (
     <Card>
@@ -97,7 +98,7 @@ function ProfileForm({ type, profile }) {
                 </Button>
               </div>
             ))}
-            <Button size="sm" variant="ghost" onClick={() => setForm((f) => ({ ...f, certifications: [...f.certifications, { name: '', issuer: '', year: '' }] }))}>
+            <Button size="sm" variant="ghost" disabled={lastCertBlank} title={lastCertBlank ? 'Name this certification before adding another' : undefined} onClick={() => setForm((f) => ({ ...f, certifications: [...f.certifications, { name: '', issuer: '', year: '' }] }))}>
               <Plus /> Add certification
             </Button>
           </div>

@@ -12,8 +12,25 @@ router.get('/dashboard', ctrl.dashboardOverview);
 router.get('/streak', ctrl.streak);
 router.get('/activity', validate({ query: v.activityQuery }), ctrl.activity);
 
+router.get('/recommendations', validate({ query: v.recommendationQuery }), ctrl.recommendations);
+router.get('/nudges', ctrl.nudges);
+router.get('/water', ctrl.water);
+router.put('/water', validate({ body: v.waterSchema }), ctrl.setWater);
+router.get('/exercise-history', validate({ query: v.historyQuery }), ctrl.exerciseHistory);
+router.get('/recent-foods', ctrl.recentFoods);
+router.get('/favorites', ctrl.listFavorites);
+router.post('/favorites', validate({ body: v.favoriteSchema }), ctrl.saveFavorite);
+router.delete('/favorites/:id', validate({ params: idParams }), ctrl.deleteFavorite);
+router.get('/routines', ctrl.listRoutines);
+router.post('/routines', validate({ body: v.routineSchema }), ctrl.createRoutine);
+router.patch('/routines/:id', validate({ params: idParams, body: v.routineUpdateSchema }), ctrl.updateRoutine);
+router.delete('/routines/:id', validate({ params: idParams }), ctrl.deleteRoutine);
+router.get('/bookmarks', ctrl.listBookmarks);
+router.post('/bookmarks', validate({ body: v.bookmarkSchema }), ctrl.toggleBookmark);
+
 router.get('/goals', validate({ query: v.listQuery }), ctrl.listGoals);
 router.post('/goals', validate({ body: v.goalSchema }), ctrl.createGoal);
+router.post('/goals/:id/check-in', validate({ params: idParams, body: v.checkInSchema }), ctrl.checkInGoal);
 router.patch('/goals/:id', validate({ params: idParams, body: v.goalUpdateSchema }), ctrl.updateGoal);
 router.delete('/goals/:id', validate({ params: idParams }), ctrl.deleteGoal);
 
@@ -36,6 +53,7 @@ router.delete('/measurements/:id', validate({ params: idParams }), ctrl.deleteMe
 
 router.get('/nutrition-logs', validate({ query: v.listQuery }), ctrl.listNutritionLogs);
 router.get('/nutrition-logs/summary', validate({ query: v.listQuery }), ctrl.nutritionSummary);
+router.post('/nutrition-logs/copy-yesterday', ctrl.copyYesterday);
 router.post('/nutrition-logs', validate({ body: v.nutritionLogSchema }), ctrl.createNutritionLog);
 router.patch('/nutrition-logs/:id', validate({ params: idParams, body: v.nutritionLogUpdateSchema }), ctrl.updateNutritionLog);
 router.delete('/nutrition-logs/:id', validate({ params: idParams }), ctrl.deleteNutritionLog);

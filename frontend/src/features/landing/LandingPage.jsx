@@ -16,6 +16,7 @@ import {
   Users,
   Utensils,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
@@ -81,70 +82,155 @@ const FAQS = [
   { q: 'Is this medical advice?', a: 'No. WellStreak supports general wellness. Always consult a qualified medical professional about health conditions.' },
 ];
 
-function AppMockup() {
-  const bars = [40, 65, 30, 80, 55, 90, 70];
+const HERO_SCENES = [
+  {
+    id: 'training',
+    kicker: 'Good evening',
+    title: "Aarav's week",
+    badge: '12-day streak',
+    BadgeIcon: Flame,
+    stats: [
+      ['Workouts', '4 / 5'],
+      ['Calories', '1,820'],
+      ['Weight', '78.4 kg'],
+    ],
+    chart: 'Training minutes',
+    bars: [40, 65, 30, 80, 55, 90, 70],
+    live: 5,
+    rows: [
+      { icon: CalendarCheck, title: 'Strength session with Arjun', meta: 'Today · 6:30 PM', status: 'Confirmed', tone: 'text-success' },
+      { icon: QrCode, title: 'Iron Temple Gym pass', meta: 'Quarterly plan · 54 days left', status: 'Show', tone: 'text-primary' },
+    ],
+  },
+  {
+    id: 'nutrition',
+    kicker: 'Shared with Meera',
+    title: 'Nutrition check-in',
+    badge: 'Meals visible',
+    BadgeIcon: Utensils,
+    stats: [
+      ['Meals', '3 / 4'],
+      ['Protein', '92 g'],
+      ['Water', '1.8 L'],
+    ],
+    chart: 'Calories logged',
+    bars: [48, 62, 55, 70, 64, 58, 92],
+    live: 6,
+    rows: [
+      { icon: Utensils, title: 'Lunch reviewed by Meera', meta: 'Today · 1:10 PM', status: 'Seen', tone: 'text-success' },
+      { icon: Target, title: 'Protein goal', meta: '92 of 110 g today', status: 'On track', tone: 'text-success' },
+    ],
+  },
+];
+
+function Crossfade({ active, items, className = '', align = 'start' }) {
+  const end = align === 'end';
   return (
-    <div className="relative" aria-hidden>
+    <span className={`grid ${end ? 'w-max shrink-0 justify-items-end text-right' : 'min-w-0'} ${className}`}>
+      {items.map((item, i) => (
+        <span
+          key={i}
+          className={`col-start-1 row-start-1 transition-opacity duration-700 ease-in-out ${end ? 'whitespace-nowrap' : 'truncate'} ${i === active ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        >
+          {item}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function AppMockup() {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const id = window.setInterval(() => setIndex((n) => (n + 1) % HERO_SCENES.length), 2000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const scene = HERO_SCENES[index];
+
+  return (
+    <div className="relative py-6 sm:px-8 sm:py-8" aria-hidden>
       <div className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-primary/10 blur-2xl" />
-      <div className="relative rounded-xl border border-border bg-card p-5 shadow-2xl shadow-black/10">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs text-subtle">Good evening</p>
-            <p className="font-semibold">Aarav&apos;s week</p>
+      <div className="hero-card relative rounded-xl border border-border bg-card p-5 shadow-2xl shadow-black/10">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <Crossfade active={index} className="text-xs text-subtle" items={HERO_SCENES.map((s) => s.kicker)} />
+            <Crossfade active={index} className="font-semibold" items={HERO_SCENES.map((s) => s.title)} />
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-accent/12 px-2.5 py-1 text-xs font-semibold text-accent">
-            <Flame className="size-3.5" /> 12-day streak
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/12 px-2.5 py-1 text-xs font-semibold text-accent">
+            <Crossfade
+              active={index}
+              items={HERO_SCENES.map((s) => {
+                const BadgeIcon = s.BadgeIcon;
+                return <BadgeIcon className="hero-streak size-3.5" />;
+              })}
+            />
+            <Crossfade active={index} items={HERO_SCENES.map((s) => s.badge)} />
           </span>
         </div>
 
         <div className="mt-5 grid grid-cols-3 gap-3">
-          {[
-            ['Workouts', '4 / 5'],
-            ['Calories', '1,820'],
-            ['Weight', '78.4 kg'],
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-lg border border-border bg-background/60 p-3">
-              <p className="text-[11px] text-subtle">{label}</p>
-              <p className="mt-1 text-sm font-bold">{value}</p>
+          {[0, 1, 2].map((slot) => (
+            <div key={slot} className="rounded-lg border border-border bg-background/60 p-3">
+              <Crossfade active={index} className="text-[11px] text-subtle" items={HERO_SCENES.map((s) => s.stats[slot][0])} />
+              <Crossfade active={index} className="mt-1 text-sm font-bold" items={HERO_SCENES.map((s) => s.stats[slot][1])} />
             </div>
           ))}
         </div>
 
         <div className="mt-5 rounded-lg border border-border bg-background/60 p-4">
-          <p className="text-xs font-medium text-muted-foreground">Training minutes</p>
-          <div className="mt-3 flex h-24 gap-2">
-            {bars.map((h, i) => (
+          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <Crossfade active={index} items={HERO_SCENES.map((s) => s.chart)} />
+            <span className="relative flex size-1.5 shrink-0">
+              <span className="hero-live-ping absolute inline-flex size-full rounded-full bg-primary" />
+              <span className="relative size-1.5 rounded-full bg-primary" />
+            </span>
+          </p>
+          <div key={scene.id} className="mt-3 flex h-24 gap-2">
+            {scene.bars.map((h, i) => (
               <div key={i} className="flex h-full flex-1 flex-col items-center gap-1.5">
                 <div className="flex w-full flex-1 items-end">
-                  <div className={i === 5 ? 'w-full rounded-t bg-primary' : 'w-full rounded-t bg-primary/35'} style={{ height: `${h}%` }} />
+                  <div className="flex h-full w-full origin-bottom items-end" style={{ transform: `scaleY(${h / 100})` }}>
+                    <div
+                      className={`hero-bar w-full rounded-t ${i === scene.live ? 'bg-primary' : 'bg-primary/35'}`}
+                      style={{ '--i': i }}
+                    />
+                  </div>
                 </div>
-                <span className="text-[10px] text-subtle">{'MTWTFSS'[i]}</span>
+                <span className="text-[10px] text-subtle">{['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'][i]}</span>
               </div>
             ))}
           </div>
         </div>
 
         <div className="mt-4 space-y-2">
-          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
-            <span className="flex size-8 items-center justify-center rounded-md bg-primary-soft text-primary">
-              <CalendarCheck className="size-4" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">Strength session with Arjun</p>
-              <p className="text-xs text-subtle">Today · 6:30 PM</p>
+          {[0, 1].map((slot) => (
+            <div key={slot} className="flex items-center gap-3 rounded-lg border border-border p-3">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
+                <Crossfade
+                  active={index}
+                  items={HERO_SCENES.map((s) => {
+                    const Icon = s.rows[slot].icon;
+                    return <Icon className="size-4" />;
+                  })}
+                />
+              </span>
+              <div className="min-w-0 flex-1">
+                <Crossfade active={index} className="text-sm font-medium" items={HERO_SCENES.map((s) => s.rows[slot].title)} />
+                <Crossfade active={index} className="text-xs text-subtle" items={HERO_SCENES.map((s) => s.rows[slot].meta)} />
+              </div>
+              <Crossfade
+                active={index}
+                align="end"
+                className="text-xs font-semibold"
+                items={HERO_SCENES.map((s) => (
+                  <span className={s.rows[slot].tone}>{s.rows[slot].status}</span>
+                ))}
+              />
             </div>
-            <span className="text-xs font-semibold text-success">Confirmed</span>
-          </div>
-          <div className="flex items-center gap-3 rounded-lg border border-border p-3">
-            <span className="flex size-8 items-center justify-center rounded-md bg-primary-soft text-primary">
-              <QrCode className="size-4" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">Iron Temple Gym pass</p>
-              <p className="text-xs text-subtle">Quarterly plan · 54 days left</p>
-            </div>
-            <span className="text-xs font-semibold text-primary">Show</span>
-          </div>
+          ))}
         </div>
       </div>
     </div>
@@ -173,7 +259,7 @@ export default function LandingPage() {
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute -top-40 left-1/3 size-[40rem] -translate-x-1/2 rounded-full bg-primary/12 blur-3xl" />
         <div className="pointer-events-none absolute -top-24 right-0 size-[28rem] rounded-full bg-accent/8 blur-3xl" />
-        <div className="relative mx-auto grid max-w-[76rem] grid-cols-1 items-center gap-14 px-4 pb-20 pt-16 lg:grid-cols-[1.1fr_1fr]">
+        <div className="relative mx-auto grid max-w-[76rem] grid-cols-1 items-center gap-14 px-4 pb-20 pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-24">
           <div>
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary-soft px-3 py-1 text-xs font-medium text-primary">
               <Users className="size-3.5" /> For members, gyms, trainers and nutritionists
@@ -198,7 +284,7 @@ export default function LandingPage() {
                 </Button>
               )}
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
               {['Workout, meal and weigh-in streaks', 'Signed QR gym passes', 'Trainer and nutritionist bookings'].map((t) => (
                 <li key={t} className="flex items-center gap-2">
                   <Check className="size-4 text-primary" /> {t}

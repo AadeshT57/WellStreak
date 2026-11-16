@@ -140,7 +140,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 2. **Database Access:** add a database user with *Read and write to any database* (or scoped to `wellstreak`).
 3. **Network Access:** allow your development IP. For Vercel, Atlas needs `0.0.0.0/0` because Vercel functions do not have fixed egress IPs on Hobby/Pro plans; compensate with a strong generated password and a dedicated user. (Vercel Secure Compute or Atlas private endpoints remove this need on paid plans.)
 4. **Connect → Drivers:** copy the `mongodb+srv://` URI, add the database name (`/wellstreak`) and set it as `MONGODB_URI`.
-5. Run `npm run sync-indexes` once against each new database (Preview/Production) so unique and partial indexes exist before traffic arrives. Several business rules — one open membership per gym, no double booking, one check-in per day — rely on them.
+5. Run `npm run sync-indexes` once against each new database (Preview/Production) so unique and partial indexes exist before traffic arrives. Several business rules — one open membership per gym and no double booking — rely on them. Run it again after a release that drops an index, including the old one-check-in-per-day rule.
 6. Transactions are used for multi-document writes; Atlas clusters are replica sets, so this works out of the box.
 
 ## Cloudinary setup
@@ -206,7 +206,7 @@ Vite loads `.env.local` over `.env`. Use `.env.local` for local-only values.
 | Variable | Notes |
 |---|---|
 | `VITE_API_BASE_URL` | Keep `/api/v1` (the default). Vite proxies it locally; in production the same Vercel project serves it |
-| `VITE_SUPPORT_EMAIL` | Contact and grievance address shown in the footer, Privacy Policy and Terms (defaults to `support@wellstreak.app`) |
+| `VITE_SUPPORT_EMAIL` | Contact and grievance address shown in the footer, Privacy Policy and Terms (defaults to `aadeshtawte05@gmail.com`) |
 
 Never commit `.env` files. Configure separate values for local, Vercel **Preview** and Vercel **Production** (different databases and secrets).
 
@@ -292,7 +292,7 @@ Full step-by-step instructions, cron notes and a verification checklist are in [
 |---|---|
 | API exits on start with *Invalid environment configuration* | Read the listed keys; secrets must be ≥ 32 characters and `MONGODB_URI` must be set |
 | Login works but a reload signs you out | The refresh cookie is not being sent. Use the same-origin `/api` rewrite, or set `COOKIE_SAMESITE=none` (HTTPS) for cross-site API calls |
-| `403 Request origin is not allowed` | Add the exact client origin (scheme + host + port) to `CLIENT_URL` |
+| `403 Request origin is not allowed` | In development, `localhost` and `127.0.0.1` are allowed on any port. Elsewhere, add the exact origin (scheme + host + port) to `CLIENT_URL` |
 | CORS error in the browser | Same as above; the API only allows origins listed in `CLIENT_URL` |
 | `503 uploads are not configured` | Set the three `CLOUDINARY_*` variables on the API |
 | Emails are not arriving | Check `EMAIL_PROVIDER`, the provider key, a verified sender/domain and the `EmailLog` collection for `lastError` |

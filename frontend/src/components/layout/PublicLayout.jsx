@@ -44,7 +44,7 @@ function SiteHeader() {
         {onLanding && (
           <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex" aria-label="Page sections">
             {LANDING_SECTIONS.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              <a key={s.id} href={`#${s.id}`} className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground">
                 {s.label}
               </a>
             ))}
@@ -178,7 +178,7 @@ export function PublicLayout() {
       </a>
       <AnnouncementBar />
       <SiteHeader />
-      <main id="main-content" className="flex-1" tabIndex={-1}>
+      <main id="main-content" className="w-full min-w-0 flex-1" tabIndex={-1}>
         <Outlet />
       </main>
       <SiteFooter />

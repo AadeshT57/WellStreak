@@ -33,25 +33,31 @@ function SharingDialog({ connection, grant, onOpenChange }) {
 
   return (
     <Dialog open={Boolean(connection)} onOpenChange={(o) => !o && onOpenChange(false)}>
-      <DialogContent title="Data sharing" description={connection ? `Choose what ${connection.professional?.name} can see. Changes apply immediately.` : ''}>
+      <DialogContent
+        title="Data sharing"
+        description={connection ? `Choose what ${connection.professional?.name} can see. Changes apply immediately.` : ''}
+        footerClassName="justify-between"
+        footer={
+          <>
+            {grant ? (
+              <Button variant="destructive" onClick={() => revoke.mutate(grant._id)} loading={revoke.isPending}>
+                {!revoke.isPending && <ShieldOff />} Stop sharing everything
+              </Button>
+            ) : (
+              <span />
+            )}
+            <Button onClick={() => save.mutate({ connectionId: connection._id, scopes })} loading={save.isPending}>
+              {!save.isPending && <Save />} Save
+            </Button>
+          </>
+        }
+      >
         <div className="space-y-3">
           {SCOPES.map(({ scope, label }) => (
             <Checkbox key={scope} id={`scope-${scope}`} label={label} description={scope === 'notes:write' ? 'Allow them to add coaching notes to your profile' : scope === 'plans:read' ? 'See every plan assigned to you, including from other coaches' : undefined} checked={scopes.includes(scope)} onChange={() => toggle(scope)} />
           ))}
         </div>
         <p className="mt-4 rounded-md bg-background p-3 text-xs text-muted-foreground">Professionals always see plans they assigned to you. Anything else requires your permission here, and you can revoke it at any time.</p>
-        <div className="mt-5 flex flex-wrap justify-between gap-2">
-          {grant ? (
-            <Button variant="destructive" onClick={() => revoke.mutate(grant._id)} loading={revoke.isPending}>
-              {!revoke.isPending && <ShieldOff />} Stop sharing everything
-            </Button>
-          ) : (
-            <span />
-          )}
-          <Button onClick={() => save.mutate({ connectionId: connection._id, scopes })} loading={save.isPending}>
-            {!save.isPending && <Save />} Save
-          </Button>
-        </div>
       </DialogContent>
     </Dialog>
   );

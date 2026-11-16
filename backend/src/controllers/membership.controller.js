@@ -23,7 +23,23 @@ export const pass = async (req, res) => sendSuccess(res, { data: await membershi
 
 export async function checkIn(req, res) {
   const data = await memberships.checkIn(req.user, b(req));
-  return sendSuccess(res, { status: 201, message: `Checked in ${data.member.name}`, data });
+  const message = data.sameVisit ? `${data.member.name} can enter again. This is the same visit.` : `Checked in ${data.member.name}`;
+  return sendSuccess(res, { status: 201, message, data });
+}
+
+export async function checkOut(req, res) {
+  const data = await memberships.checkOut(req.user, b(req));
+  return sendSuccess(res, { message: `${data.member.name} checked out`, data });
+}
+
+export async function checkOutMine(req, res) {
+  const data = await memberships.checkOutMine(req.user.id, b(req).membershipId);
+  return sendSuccess(res, { message: 'Checked out', data });
+}
+
+export async function setAutoCheckout(req, res) {
+  const data = await memberships.setAutoCheckoutHours(req.user.id, b(req).hours);
+  return sendSuccess(res, { message: `Visits now close automatically after ${data.hours} hours`, data });
 }
 
 export async function attendanceHistory(req, res) {

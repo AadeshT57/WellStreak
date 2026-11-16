@@ -56,6 +56,46 @@ describe('independent member fitness tracking', () => {
     expect(timeline.body.data.items.some((e) => e.title.startsWith('Goal completed'))).toBe(true);
   });
 
+  it('recommends workouts and meals from the goal, body and chosen style', async () => {
+    const member = await createUser();
+    await UserProfile.updateOne(
+      { user: member.user._id },
+      { dateOfBirth: new Date('1995-04-12'), gender: 'male', heightCm: 176, currentWeightKg: 84, activityLevel: 'moderate', experienceLevel: 'intermediate', dietaryPreference: 'eggetarian', preferredWorkoutTypes: ['strength', 'cardio'] },
+    );
+    const goal = await api().post('/api/v1/fitness/goals').set(bearer(member.token)).send({ type: 'weight_loss', title: 'Reach 76 kg', unit: 'kg', startValue: 84, targetValue: 76, targetDate: new Date(Date.now() + 90 * 86400000).toISOString() });
+    const plan = await api().get('/api/v1/fitness/recommendations').set(bearer(member.token));
+    expect(plan.status).toBe(200);
+    expect(plan.body.data.focus.workoutType).toBe('strength');
+    expect(plan.body.data.profile.bmi).toBeGreaterThan(25);
+    expect(plan.body.data.week.some((day) => day.exercises.some((exercise) => exercise.name === 'Barbell Back Squat'))).toBe(true);
+    expect(plan.body.data.meals.some((meal) => meal.items.some((item) => item.name === 'Boiled eggs'))).toBe(true);
+    expect(plan.body.data.meals.every((meal) => meal.items.every((item) => item.name !== 'Grilled chicken'))).toBe(true);
+    expect(plan.body.data.targets.calories).toBeGreaterThan(1500);
+
+    const yoga = await api().get('/api/v1/fitness/recommendations').query({ goalId: goal.body.data._id, workoutType: 'yoga' }).set(bearer(member.token));
+    expect(yoga.body.data.week[0].exercises.map((exercise) => exercise.name)).toContain('Sun Salutation');
+    expect(yoga.body.data.week.flatMap((day) => day.exercises.map((exercise) => exercise.name))).not.toContain('Barbell Back Squat');
+
+    const vegan = await api().get('/api/v1/fitness/recommendations').query({ diet: 'vegan' }).set(bearer(member.token));
+    const veganNames = vegan.body.data.meals.flatMap((meal) => meal.items.map((item) => item.name));
+    expect(veganNames).toContain('Tofu');
+    expect(veganNames.some((name) => ['Boiled eggs', 'Paneer', 'Grilled chicken', 'Grilled fish', 'Curd', 'Milk', 'Oats with milk'].includes(name))).toBe(false);
+
+    await UserProfile.updateOne({ user: member.user._id }, { heightCm: 170, currentWeightKg: 120, experienceLevel: 'advanced' });
+    const hiit = await api().get('/api/v1/fitness/recommendations').query({ workoutType: 'hiit' }).set(bearer(member.token));
+    const hiitNames = hiit.body.data.week.flatMap((day) => day.exercises.map((exercise) => exercise.name));
+    expect(hiit.body.data.plan.jointFriendly).toBe(true);
+    expect(hiitNames).not.toContain('Burpee');
+    expect(hiitNames).toContain('Kettlebell Swing');
+
+    await api().patch(`/api/v1/fitness/goals/${goal.body.data._id}`).set(bearer(member.token)).send({ status: 'completed' });
+    const finished = await api().get('/api/v1/fitness/recommendations').query({ goalId: goal.body.data._id }).set(bearer(member.token));
+    expect(finished.body.data).toMatchObject({ available: false });
+
+    const empty = await api().get('/api/v1/fitness/recommendations').set(bearer((await createUser()).token));
+    expect(empty.body.data).toMatchObject({ available: false });
+  });
+
   it('exports personal data', async () => {
     const member = await createUser();
     const res = await api().get('/api/v1/users/me/export').set(bearer(member.token)).responseType('blob');
@@ -104,6 +144,47 @@ describe('platform and cron', () => {
     expect(kept.body.data.week).toHaveLength(7);
     expect((await api().get('/api/v1/fitness/dashboard').set(bearer(member.token))).body.data.streak.current).toBe(2);
     expect((await api().get('/api/v1/fitness/streak').set(bearer(other.token))).body.data.current).toBe(0);
+  });
+
+  it('tracks water, routines, exercise history, copied meals and a check-in', async () => {
+    const member = await createUser();
+    const water = await api().put('/api/v1/fitness/water').set(bearer(member.token)).send({ glasses: 3 });
+    expect(water.status).toBe(200);
+    expect(water.body.data.ml).toBe(750);
+    expect((await api().get('/api/v1/fitness/streak').set(bearer(member.token))).body.data.loggedToday).toBe(true);
+
+    const routine = await api().post('/api/v1/fitness/routines').set(bearer(member.token)).send({
+      name: 'Push',
+      category: 'strength',
+      exercises: [{ name: 'Bench', sets: [{ reps: 5, weightKg: 60 }] }],
+    });
+    expect(routine.status).toBe(201);
+    expect((await api().get('/api/v1/fitness/routines').set(bearer(member.token))).body.data).toHaveLength(1);
+
+    await api().post('/api/v1/fitness/workouts').set(bearer(member.token)).send({
+      title: 'Push',
+      category: 'strength',
+      date: new Date().toISOString(),
+      exercises: [{ name: 'Bench', sets: [{ reps: 5, weightKg: 80 }] }],
+    });
+    const history = await api().get('/api/v1/fitness/exercise-history').query({ name: 'Bench' }).set(bearer(member.token));
+    expect(history.body.data.best.weightKg).toBe(80);
+
+    const yesterday = new Date();
+    yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+    yesterday.setUTCHours(12, 0, 0, 0);
+    await api().post('/api/v1/fitness/nutrition-logs').set(bearer(member.token)).send({ date: yesterday.toISOString(), mealCategory: 'breakfast', items: [{ name: 'Oats', calories: 300 }] });
+    const copied = await api().post('/api/v1/fitness/nutrition-logs/copy-yesterday').set(bearer(member.token));
+    expect(copied.body.data.copied).toBe(1);
+
+    const goal = await api().post('/api/v1/fitness/goals').set(bearer(member.token)).send({ type: 'weight_loss', title: 'Cut', unit: 'kg', startValue: 80, targetValue: 74 });
+    const check = await api().post(`/api/v1/fitness/goals/${goal.body.data._id}/check-in`).set(bearer(member.token)).send({ value: 79 });
+    expect(check.status).toBe(200);
+    expect(check.body.data.currentValue).toBe(79);
+
+    const dash = await api().get('/api/v1/fitness/dashboard').set(bearer(member.token));
+    expect(dash.body.data.water.glasses).toBe(3);
+    expect(dash.body.data.weekDays).toHaveLength(7);
   });
 
   it('returns consistent error envelopes', async () => {

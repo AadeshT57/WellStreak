@@ -16,6 +16,7 @@ import {
 } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { escapeRegex } from '../utils/pagination.js';
+import { shiftDateKey } from '../utils/streak.js';
 import { addDays, dateKeyInZone, zonedTimeToUtc } from '../utils/time.js';
 import { assertDataAccess, getClientConnection, sameId } from './access.service.js';
 import * as fitness from './fitness.service.js';
@@ -192,7 +193,32 @@ export async function getClient(userId, type, memberId) {
 
   const Plan = type === 'trainer' ? WorkoutPlan : MealPlan;
   const plans = await Plan.find({ createdBy: userId, assignedTo: memberId }).sort({ createdAt: -1 }).lean();
-  return { connectionId: connection._id, acceptedAt: connection.acceptedAt, member, scopes, profile: visibleProfile, plans };
+  const adherence = await clientAdherence(memberId, type, scopes, plans);
+  return { connectionId: connection._id, acceptedAt: connection.acceptedAt, member, scopes, profile: visibleProfile, plans, adherence };
+}
+
+/** This week's logged days against the active plan's weekly frequency. */
+async function clientAdherence(memberId, type, scopes, plans) {
+  const need = type === 'trainer' ? SCOPES.WORKOUTS_READ : SCOPES.NUTRITION_READ;
+  if (!scopes.includes(need)) return null;
+  const profile = await UserProfile.findOne({ user: memberId }).select('timezone').lean();
+  const tz = profile?.timezone || 'UTC';
+  const today = dateKeyInZone(new Date(), tz);
+  const dates = [];
+  for (let i = 6; i >= 0; i -= 1) dates.push(shiftDateKey(today, -i));
+  const start = zonedTimeToUtc(dates[0], '00:00', tz);
+  const end = addDays(zonedTimeToUtc(today, '00:00', tz), 1);
+  const Model = type === 'trainer' ? Workout : NutritionLog;
+  const logs = await Model.find({ user: memberId, date: { $gte: start, $lt: end } }).select('date').lean();
+  const logged = new Set(logs.map((row) => dateKeyInZone(row.date, tz)));
+  const active = plans.filter((plan) => plan.status === 'active');
+  const planned = type === 'trainer' ? active.reduce((max, plan) => Math.max(max, plan.frequencyPerWeek || 0), 0) || null : active.length ? 7 : null;
+  return {
+    days: dates.map((date) => ({ date, logged: logged.has(date) })),
+    logged: [...logged].length,
+    planned,
+    label: type === 'trainer' ? 'sessions logged' : 'days with a meal',
+  };
 }
 
 const WEIGHT_FIELDS = ['date', 'weightKg', 'bodyFatPct'];
